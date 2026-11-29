@@ -89,6 +89,8 @@ public class HomeScreen extends FrameLayout {
             {"tv.twitch.android.viewer", "twitch"}, {"tv.twitch.android.app", "twitch"},
             {"com.tubitv", "tubi"}, {"com.tubitv.ott", "tubi"},
             {"org.jellyfin.androidtv", "jellyfin"}, {"org.xbmc.kodi", "kodi"},
+            {"com.zdf.android.mediathek", "zdf"},
+            {"de.swr.ard.avp.mobile.android.amazon", "ard"},
         };
         for (String[] e : m) LOGOS.put(e[0], e[1]);
     }
