@@ -210,9 +210,9 @@ final class MoveMode {
         menuIndex = -1;
         updateMoveMenu();
         // Both tiles keep where they are on screen and glide to their new places, also when keys come quickly.
-        float w = s.px(s.tileW()), movingX = moving.getTranslationX(), otherX = other.getTranslationX();
+        float w = s.dockStepPx(), movingX = moving.getTranslationX(), otherX = other.getTranslationX();
         s.dockRow.removeView(moving);
-        s.dockRow.addView(moving, j, new LinearLayout.LayoutParams(s.px(s.tileW()), s.px(s.tileH())));
+        s.dockRow.addView(moving, j, s.dockTileParams());
         s.fixDockEdges(); // the tile that was last may not be any more
         moving.setTranslationX(movingX - delta * w);
         other.setTranslationX(otherX + delta * w);

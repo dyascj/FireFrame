@@ -47,15 +47,19 @@ final class Folders {
         minis.setColumnCount(shownApps.size() <= 1 ? 1 : 2);
         for (String p : shownApps) {
             ImageView icon = new ImageView(s.ctx);
-            String logo = HomeScreen.LOGOS.get(p);
+            String logo = s.colorIcons() ? null : HomeScreen.LOGOS.get(p);
             if (logo != null) {
                 icon.setImageBitmap(s.logo(logo));
                 icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             } else {
                 try { icon.setImageDrawable(s.pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException e) { continue; }
-                icon.setColorFilter(s.grey());
-                icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                s.rounded(icon, 8);
+                if (s.colorIcons()) {
+                    icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                } else {
+                    icon.setColorFilter(s.grey());
+                    icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    s.rounded(icon, 8);
+                }
             }
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = s.px(mini);
