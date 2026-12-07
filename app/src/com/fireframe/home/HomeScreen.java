@@ -617,7 +617,7 @@ public class HomeScreen extends FrameLayout {
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) glass.getLayoutParams();
             int width = Math.round(fromWidth + (to.width - fromWidth) * f);
             lp.width = width;
-            lp.leftMargin = Math.round(1920f / 2 - width / 2f);
+            lp.leftMargin = Math.round((px(1920) - width) / 2f); // width is in real pixels, so the centre is too
             lp.topMargin = to.topMargin;
             lp.height = to.height;
             glass.setLayoutParams(lp);
