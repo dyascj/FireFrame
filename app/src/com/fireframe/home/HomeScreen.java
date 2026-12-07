@@ -18,6 +18,7 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Outline;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -118,6 +119,8 @@ public class HomeScreen extends FrameLayout {
     ImageView wallView, wallFade; // wallFade fades the next photo in over wallView
     GlassView glass;
     LinearLayout dockRow;
+    HorizontalScrollView dockScroller;
+    TextView arrowLeft, arrowRight; // with separate tiles: more apps off to that side
     TextView caption, clock, dateLine;
     final SettingsPages settings = new SettingsPages(this);
     final Look look = new Look(this);
@@ -152,6 +155,7 @@ public class HomeScreen extends FrameLayout {
     static int lastDock; // the dock app last focused, in either copy
     int seenDockVersion = -1;
     int builtTileW; // the dock tile width the dock was last built with
+    String builtLook; // the dock style and icons it was built with: changed in the other copy, it is built again
     boolean dockBuilt;
     ValueAnimator dockAnim;
 
@@ -250,17 +254,29 @@ public class HomeScreen extends FrameLayout {
 
         // The dock: a frosted glass bar, its apps scrolling sideways inside it.
         glass = new GlassView(this, 46, look.glassTint());
-        HorizontalScrollView scroller = new HorizontalScrollView(ctx);
-        scroller.setHorizontalScrollBarEnabled(false);
-        scroller.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        scroller.setPadding(px(15), px(15), px(15), px(15));
-        scroller.setClipToPadding(false);
+        dockScroller = new HorizontalScrollView(ctx) {
+            @Override
+            protected int computeScrollDeltaToGetChildRectOnScreen(Rect r) {
+                return dockTiles() ? tileScrollDelta(r) : super.computeScrollDeltaToGetChildRectOnScreen(r);
+            }
+
+            @Override
+            protected void onScrollChanged(int l, int t, int oldl, int oldt) {
+                super.onScrollChanged(l, t, oldl, oldt);
+                updateArrows();
+            }
+        };
+        dockScroller.setHorizontalScrollBarEnabled(false);
+        dockScroller.setOverScrollMode(View.OVER_SCROLL_NEVER);
         dockRow = new LinearLayout(ctx);
         dockRow.setClipChildren(false); // focused tiles grow a little past the row
-        scroller.setClipChildren(false);
-        scroller.addView(dockRow, new FrameLayout.LayoutParams(-2, -1));
-        glass.addView(scroller, new FrameLayout.LayoutParams(-1, -1));
+        dockRow.addOnLayoutChangeListener((rv, l1, t1, r1, b1, l0, t0, r0, b0) -> updateArrows());
+        dockScroller.setClipChildren(false);
+        dockScroller.addView(dockRow, new FrameLayout.LayoutParams(-2, -1));
+        glass.addView(dockScroller, new FrameLayout.LayoutParams(-1, -1));
         base.addView(glass, at(100, 910 - (tileH() + 30), 1720, tileH() + 30));
+        arrowLeft = dockArrow("‹");
+        arrowRight = dockArrow("›");
 
         wall.showWallpaper(wall.wallpaperKey());
         buildDock();
@@ -371,7 +387,7 @@ public class HomeScreen extends FrameLayout {
         Updater.check(ctx, () -> showCaption(String.format(L.t("FireFrame %s is out. Update it from Settings, top right."), Updater.available(ctx))));
         if (reset) while (!layers.isEmpty()) closeLayer();
         if (!wall.wallpaperKey().equals(wall.shownWallpaper) || wall.seenPhotoVersion != Wallpapers.photoVersion) wall.showWallpaper(wall.wallpaperKey());
-        if ((appsChanged || seenDockVersion != dockVersion || builtTileW != tileW()) && layers.isEmpty()) buildDock();
+        if ((appsChanged || seenDockVersion != dockVersion || builtTileW != tileW() || !dockLook().equals(builtLook)) && layers.isEmpty()) buildDock();
         if (!layers.isEmpty() || dockRow.getChildCount() == 0) return;
         View f = findFocus();
         // Both copies keep focus on the same dock app, so swapping one for the other can't be seen.
@@ -397,6 +413,14 @@ public class HomeScreen extends FrameLayout {
         if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
             if (e.getAction() == KeyEvent.ACTION_UP && !layers.isEmpty()) closeLayer();
             return true; // home screen: nothing behind it
+        }
+        if (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && e.getAction() == KeyEvent.ACTION_DOWN && layers.isEmpty()
+                && "on".equals(prefs.getString("down_apps", "off"))) {
+            View f = findFocus();
+            if (f != null && f.getParent() == dockRow) {
+                openDrawer(f);
+                return true;
+            }
         }
         return super.dispatchKeyEvent(e);
     }
@@ -461,6 +485,52 @@ public class HomeScreen extends FrameLayout {
     int tileW() { return compact() ? 240 : 288; }
     int tileH() { return compact() ? 168 : 200; }
 
+    // Dock style "Separate tiles": no glass bar, the tiles sit lower with a gap between them, and only whole tiles
+    // are in view: the dock scrolls one tile at a time and arrows show that more apps are off to the side.
+    boolean dockTiles() { return "tiles".equals(prefs.getString("dock_style", "glass")); }
+    boolean colorIcons() { return "color".equals(prefs.getString("icons", "white")); }
+    String dockLook() { return prefs.getString("dock_style", "glass") + "," + prefs.getString("icons", "white"); }
+    int dockGapPx() { return dockTiles() ? px(8) : 0; } // on each side of a tile
+    int dockStepPx() { return px(tileW()) + 2 * dockGapPx(); }
+    int dockVisible() { return Math.max(1, (px(1920) - 2 * px(70)) / dockStepPx()); } // 70 leaves the screen edges to the arrows
+
+    LinearLayout.LayoutParams dockTileParams() {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(tileW()), px(tileH()));
+        lp.setMargins(dockGapPx(), 0, dockGapPx(), 0);
+        return lp;
+    }
+
+    // Separate tiles: scroll just far enough to bring the selected tile into view, always by whole tiles.
+    int tileScrollDelta(Rect r) {
+        int step = dockStepPx(), x = dockScroller.getScrollX(), n = dockVisible();
+        int maxFirst = Math.max(0, dockRow.getChildCount() - n);
+        int i = (r.centerX() - dockScroller.getPaddingLeft()) / step;
+        int first = Math.min(maxFirst, Math.round((float) x / step));
+        if (i < first) first = i;
+        else if (i >= first + n) first = i - n + 1;
+        return Math.max(0, Math.min(maxFirst, first)) * step - x;
+    }
+
+    TextView dockArrow(String symbol) {
+        TextView a = new TextView(ctx);
+        style(a, 48, medium);
+        a.setText(symbol);
+        a.setGravity(Gravity.CENTER);
+        a.setShadowLayer(px(8), 0, 0, 0xCC000000);
+        a.setVisibility(View.GONE);
+        base.addView(a, at(0, 0, 50, 50));
+        return a;
+    }
+
+    void updateArrows() {
+        if (arrowLeft == null) return;
+        boolean on = dockTiles();
+        int x = dockScroller.getScrollX();
+        int max = dockRow.getWidth() - (dockScroller.getWidth() - dockScroller.getPaddingLeft() - dockScroller.getPaddingRight());
+        arrowLeft.setVisibility(on && x > 0 ? View.VISIBLE : View.GONE);
+        arrowRight.setVisibility(on && x < max ? View.VISIBLE : View.GONE);
+    }
+
     void saveDock() {
         // Hidden apps aren't in the shown dock, but they keep a place in the saved one: shown again, they are back on the dock.
         List<String> saved = new ArrayList<>(dock);
@@ -480,17 +550,18 @@ public class HomeScreen extends FrameLayout {
         int keep = focused != null && focused.getParent() == dockRow ? dockRow.indexOfChild(focused) : 0;
         dock = dockApps(apps);
         builtTileW = tileW();
+        builtLook = dockLook();
         layoutDock(dockBuilt);
         dockBuilt = true;
         dockRow.removeAllViews();
         for (String p : dock) {
             View t = p.startsWith(Folders.FOLDER_PREFIX) ? folders.folderTile(p, tileW(), tileH()) : tile(p, apps.get(p), tileW(), tileH(), DOCK, null);
-            dockRow.addView(t, new LinearLayout.LayoutParams(px(tileW()), px(tileH())));
+            dockRow.addView(t, dockTileParams());
         }
         if (dock.isEmpty()) {
             View add = plusTile();
             add.setOnClickListener(folders::openDockPicker);
-            dockRow.addView(add, new LinearLayout.LayoutParams(px(tileW()), px(tileH())));
+            dockRow.addView(add, dockTileParams());
         }
         fixDockEdges();
         if (layers.isEmpty()) dockRow.getChildAt(Math.min(keep, dockRow.getChildCount() - 1)).requestFocus();
@@ -508,7 +579,28 @@ public class HomeScreen extends FrameLayout {
 
     // The dock's place. A change of width glides smoothly, always around the centre.
     void layoutDock(boolean animate) {
-        int[] box = dockBox(dock.size()); // an empty dock still shows its plus tile
+        boolean tiles = dockTiles();
+        // Separate tiles: the dock spans the screen and its tiles end at y 950. The side padding leaves room for
+        // exactly dockVisible() tiles and clips the next one away.
+        int[] box = tiles ? new int[] {0, 935 - tileH(), 1920, tileH() + 30} : dockBox(dock.size()); // an empty dock still shows its plus tile
+        glass.transparent = tiles;
+        glass.invalidate();
+        if (tiles) {
+            int side = (px(1920) - dockVisible() * dockStepPx()) / 2;
+            dockScroller.setPadding(side, 0, side, 0);
+            dockScroller.setClipToPadding(true);
+            dockRow.setPadding(0, px(15), 0, px(15)); // room for a focused tile to grow, inside the clip
+        } else {
+            dockScroller.setPadding(px(15), px(15), px(15), px(15));
+            dockScroller.setClipToPadding(false);
+            dockRow.setPadding(0, 0, 0, 0);
+        }
+        moveHint.setLayoutParams(at(0, box[1] + box[3] + 24, 1920, -2));
+        boolean labelShown = !look.labelsOnFocus() && !look.labelsNever();
+        int arrowY = box[1] + 15, arrowH = labelShown ? tileH() - 60 : tileH(); // level with the icon, not the name
+        arrowLeft.setLayoutParams(at(10, arrowY, 50, arrowH));
+        arrowRight.setLayoutParams(at(1860, arrowY, 50, arrowH));
+        updateArrows();
         final FrameLayout.LayoutParams to = at(box[0], box[1], box[2], box[3]);
         if (dockAnim != null) dockAnim.cancel();
         final FrameLayout.LayoutParams now = (FrameLayout.LayoutParams) glass.getLayoutParams();
@@ -584,11 +676,15 @@ public class HomeScreen extends FrameLayout {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
         ImageView icon = new ImageView(ctx);
-        String logo = LOGOS.get(p);
+        String logo = colorIcons() ? null : LOGOS.get(p);
         if (logo != null) {
             icon.setImageBitmap(logo(logo));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             col.addView(icon, new LinearLayout.LayoutParams(px(150), px(78)));
+        } else if (colorIcons()) { // the app's own icon, uncropped and in colour, as big as the tile allows
+            try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            col.addView(icon, new LinearLayout.LayoutParams(px(w - 48), px(h - 84)));
         } else {
             try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
             icon.setColorFilter(grey());

@@ -37,8 +37,11 @@ final class GlassView extends FrameLayout {
         setWillNotDraw(false);
     }
 
+    boolean transparent; // the dock with separate tiles: no glass behind them
+
     @Override
     protected void onDraw(Canvas c) {
+        if (transparent) return;
         rect.set(0, 0, getWidth(), getHeight());
         if (s.wall.blur != null) {
             if (shaderFor != s.wall.blur) {

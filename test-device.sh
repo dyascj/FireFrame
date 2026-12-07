@@ -269,10 +269,13 @@ ensure_front
 check "settings page opens (dock and apps)" open_settings
 for i in 1 2 3 4 5 6 7; do key KEYCODE_DPAD_DOWN; done
 key KEYCODE_DPAD_CENTER
-for row in "Dock size|Dock-Größe" "Dynamic dock|Dynamisches Dock" "Labels|Beschriftung" \
+for row in "Dock size|Dock-Größe" "Dynamic dock|Dynamisches Dock" "Dock style|Dock-Stil" "App icons|App-Symbole" \
+           "Down opens all apps|Nach unten öffnet alle Apps" "Labels|Beschriftung" \
            "App names in the drawer|App-Namen in der Übersicht" "Glass|Glas" "Recently used apps|Zuletzt genutzte Apps"; do
   check "dock and apps page: ${row%%|*}" assert_text "$row"
 done
+# Down opens all apps is Off by default: section 7 presses Down to reach the dock, so it turns it off there and puts it back.
+DOWN_WAS=$(screen_text | grep -A1 -E '^(Down opens all apps|Nach unten öffnet alle Apps)' | sed -n 2p)
 key KEYCODE_BACK; key KEYCODE_BACK
 key KEYCODE_HOME; sleep 8
 check "back on home after dock and apps" assert_front $PKG
@@ -301,6 +304,7 @@ ensure_front
 
 # 7. Move mode: long-press OK on a dock app. Back must leave it. The hint can't always be read: the tiles
 #    wiggle, and uiautomator won't dump a moving screen, so that one is only a WARN.
+case "$DOWN_WAS" in On|An) tv "am start -n $PKG/.MainActivity --es set down_apps=off" >/dev/null; sleep 2 ;; esac
 key KEYCODE_HOME; sleep 8
 key KEYCODE_DPAD_DOWN # focus the dock
 longpress_ok
@@ -314,6 +318,7 @@ check "move hint gone (Verschieben)" assert_no_text "Verschieben"
 check "move hint gone (Move)" assert_no_text "Move"
 check "back on FireFrame after move mode" assert_front $PKG
 ensure_front
+case "$DOWN_WAS" in On|An) tv "am start -n $PKG/.MainActivity --es set down_apps=on" >/dev/null; sleep 2 ;; esac
 
 # 7b. The setup guide opens with the intent that fireframe.sh setup uses; only Back is pressed, so nothing is chosen.
 key KEYCODE_HOME; sleep 8
