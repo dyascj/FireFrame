@@ -61,6 +61,10 @@ public class MainActivity extends Activity {
             // A new version likely fixes whatever crashed, so an update ends the crash guard's pause.
             if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) Safe.clear(c);
             if (Safe.active(c)) return; // after repeated crashes, leave Amazon's home screen alone
+            // Fire OS tells apps about the boot one at a time, so this can come long after HomeService has covered
+            // Amazon's home screen, when the user is in an app: leave that app in front (see BootMath).
+            if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) && HomeService.running != null
+                    && !BootMath.openAtBoot(HomeService.front, HomeService.AMAZON_HOME)) return;
             c.startActivity(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
     }

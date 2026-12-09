@@ -89,6 +89,20 @@ public class Tests {
         check("every hour is day or night, never both ends open",
                 java.util.stream.IntStream.range(0, 24).filter(h -> NightMath.inWindow(h, 22, 6)).count() == 8);
 
+        // BootMath (the boot receiver: FireFrame comes up after a boot only over Amazon's home screen)
+        String amazon = "com.amazon.tv.launcher";
+        check("nothing seen in front yet: FireFrame opens", BootMath.openAtBoot(null, amazon));
+        check("Amazon's home screen in front: FireFrame opens",
+                BootMath.openAtBoot(amazon + "/com.amazon.tv.launcher.ui.HomeActivity_vNext", amazon));
+        check("another app in front: it stays",
+                !BootMath.openAtBoot("com.netflix.ninja/com.netflix.ninja.MainActivity", amazon));
+        check("Fire TV settings in front: they stay",
+                !BootMath.openAtBoot("com.amazon.tv.settings.v2/com.amazon.tv.settings.v2.tv.SettingsActivity", amazon));
+        check("Amazon's settings inside its launcher: they stay",
+                !BootMath.openAtBoot(amazon + "/com.amazon.tv.launcher.ui.MainSettingsActivity", amazon));
+        check("a package that only starts like Amazon's launcher is another app",
+                !BootMath.openAtBoot(amazon + ".extra/x.HomeActivity", amazon));
+
         if (failed > 0) { System.out.println(failed + " failed"); System.exit(1); }
         System.out.println("All checks passed");
     }
