@@ -41,6 +41,9 @@ public class HomeService extends AccessibilityService {
     static long pausedUntil, ignoreHomeUntil;
     static boolean forSettings, settingsShown;
     static HomeService running;
+    // The screen last seen coming to the front, as "package/class": not FireFrame's own, nor the pop-ups in IGNORED.
+    // Null until one is seen. The boot receiver asks it, see MainActivity.Boot.
+    static String front;
 
     WindowManager wm;
     WindowManager.LayoutParams lp;
@@ -152,6 +155,7 @@ public class HomeService extends AccessibilityService {
         if (added) wm.removeViewImmediate(overlay);
         added = false;
         running = null;
+        front = null; // what was in front while it ran may not be any more
         return super.onUnbind(intent);
     }
 
@@ -186,6 +190,7 @@ public class HomeService extends AccessibilityService {
         CharSequence pkg = e.getPackageName();
         if (pkg == null) return;
         String p = pkg.toString();
+        if (!IGNORED.contains(p) && !p.equals(getPackageName())) front = p + "/" + e.getClassName();
         if (p.equals(HUD_PACKAGE) && "on".equals(Updater.prefs(this).getString("hud", QuickMenu.HUD_DEFAULT))) {
             // Amazon's long-Home menu: cover it with FireFrame's own. With the quick menu off, Fire TV
             // Settings events go on below like any other app, so FireFrame's screen steps aside as before.
