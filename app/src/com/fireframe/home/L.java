@@ -88,6 +88,8 @@ final class L {
             {"Glass bar", "Glasleiste"},
             {"Separate tiles", "Einzelne Kacheln"},
             {"App icons", "App-Symbole"},
+            {"Icon processing preview", "Vorschau der Symbolverarbeitung"},
+            {"White logos are processed automatically; grey icons are safe fallbacks", "Weiße Logos werden automatisch verarbeitet; graue Symbole sind sichere Ausweichlösungen"},
             {"White", "Weiß"},
             {"In colour", "Farbig"},
             {"Down opens all apps", "Nach unten öffnet alle Apps"},

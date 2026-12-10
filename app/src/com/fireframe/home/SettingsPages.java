@@ -83,7 +83,8 @@ final class SettingsPages {
         new Setting("dock_size", "Dock size", "normal", new String[] {"normal", "compact"}, new String[] {"Normal", "Compact"}),
         new Setting("dock_fit", "Dynamic dock", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("dock_style", "Dock style", "glass", new String[] {"glass", "tiles"}, new String[] {"Glass bar", "Separate tiles"}),
-        new Setting("icons", "App icons", "white", new String[] {"white", "color"}, new String[] {"White", "In colour"}),
+        new Setting("icons", "App icons", "default", new String[] {"default", "white", "color"}, new String[] {"Default", "White (Beta)", "In colour"}),
+        new Setting("icon_preview", "Icon processing preview", "", null, null),
         new Setting("down_apps", "Down opens all apps", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("labels", "Labels", "always", new String[] {"always", "focus", "never"}, new String[] {"Always", "Only when selected", "Never"}),
         new Setting("drawer_labels", "App names in the drawer", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
@@ -113,6 +114,7 @@ final class SettingsPages {
 
     String settingValue(Setting st) {
         if (st.sub != null) return "›";
+        if ("icon_preview".equals(st.key)) return "›";
         if ("hidden_apps_open".equals(st.key)) {
             int n = s.hiddenMap().size();
             return n == 0 ? "›" : String.valueOf(n);
@@ -208,6 +210,8 @@ final class SettingsPages {
             row.setOnClickListener(v -> {
                 if (st.sub != null) {
                     openSettingsPage(st.label, st.sub, v, false);
+                } else if ("icon_preview".equals(st.key)) {
+                    s.showIconProcessingPreview(v);
                 } else if ("hidden_apps_open".equals(st.key)) {
                     s.openHidden(v);
                 } else if ("welcome_open".equals(st.key)) {

@@ -488,8 +488,25 @@ public class HomeScreen extends FrameLayout {
     // Dock style "Separate tiles": no glass bar, the tiles sit lower with a gap between them, and only whole tiles
     // are in view: the dock scrolls one tile at a time and arrows show that more apps are off to the side.
     boolean dockTiles() { return "tiles".equals(prefs.getString("dock_style", "glass")); }
-    boolean colorIcons() { return "color".equals(prefs.getString("icons", "white")); }
-    String dockLook() { return prefs.getString("dock_style", "glass") + "," + prefs.getString("icons", "white"); }
+    String iconMode() { return prefs.getString("icons", "default"); }
+    boolean colorIcons() { return "color".equals(iconMode()); }
+    boolean appUsesDefaultIcon(String packageName) {
+        Set<String> overrides = new HashSet<>(Arrays.asList(prefs.getString("icon_default_apps", "").split(",")));
+        return overrides.contains(packageName);
+    }
+    void setAppDefaultIcon(String packageName, boolean enabled) {
+        Set<String> overrides = new HashSet<>(Arrays.asList(prefs.getString("icon_default_apps", "").split(",")));
+        if (enabled) overrides.add(packageName); else overrides.remove(packageName);
+        overrides.remove("");
+        prefs.edit().putString("icon_default_apps", joinPackages(overrides)).apply();
+        buildDock();
+    }
+    String joinPackages(Set<String> packages) {
+        StringBuilder out = new StringBuilder();
+        for (String value : packages) { if (out.length() > 0) out.append(','); out.append(value); }
+        return out.toString();
+    }
+    String dockLook() { return prefs.getString("dock_style", "glass") + "," + iconMode() + "," + prefs.getString("icon_default_apps", ""); }
     int dockGapPx() { return dockTiles() ? px(8) : 0; } // on each side of a tile
     int dockStepPx() { return px(tileW()) + 2 * dockGapPx(); }
     int dockVisible() { return Math.max(1, (px(1920) - 2 * px(70)) / dockStepPx()); } // 70 leaves the screen edges to the arrows
@@ -671,25 +688,32 @@ public class HomeScreen extends FrameLayout {
     // ---- Tiles ----
 
     View tile(final String p, String label, int w, int h, final int where, final String folder) {
+        return tile(p, label, w, h, where, folder, false);
+    }
+
+    View tile(final String p, String label, int w, int h, final int where, final String folder, boolean forceMonochrome) {
         FrameLayout t = focusTile(32, 1.04f);
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
         ImageView icon = new ImageView(ctx);
-        String logo = colorIcons() ? null : LOGOS.get(p);
+        boolean appDefaultOverride = appUsesDefaultIcon(p);
+        boolean defaultIcon = appDefaultOverride || (!forceMonochrome && "default".equals(iconMode()));
+        boolean forceWhite = !appDefaultOverride && (forceMonochrome || "white".equals(iconMode()));
+        boolean inColor = "color".equals(iconMode()) && !appUsesDefaultIcon(p);
+        String logo = (defaultIcon || appUsesDefaultIcon(p)) ? LOGOS.get(p) : null;
         if (logo != null) {
             icon.setImageBitmap(logo(logo));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             col.addView(icon, new LinearLayout.LayoutParams(px(150), px(78)));
-        } else if (colorIcons()) { // the app's own icon, uncropped and in colour, as big as the tile allows
-            try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
-            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        } else if (inColor) { // the app's own icon, uncropped and in colour
+            setAppIcon(icon, p, true);
             col.addView(icon, new LinearLayout.LayoutParams(px(w - 48), px(h - 84)));
-        } else {
-            try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
-            icon.setColorFilter(grey());
-            icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            rounded(icon, 20);
+        } else if (forceWhite) {
+            setAppIcon(icon, p, false);
+            col.addView(icon, new LinearLayout.LayoutParams(px(82), px(82)));
+        } else { // legacy default: app's own icon with the simple monochrome filter
+            setLegacyMonochromeIcon(icon, p);
             col.addView(icon, new LinearLayout.LayoutParams(px(82), px(82)));
         }
         TextView name = new TextView(ctx);
@@ -735,6 +759,39 @@ public class HomeScreen extends FrameLayout {
             return true;
         });
         return t;
+    }
+
+    void setLegacyMonochromeIcon(ImageView image, String packageName) {
+        try { image.setImageDrawable(pm.getApplicationIcon(packageName)); }
+        catch (PackageManager.NameNotFoundException ignored) { return; }
+        image.setColorFilter(grey());
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        rounded(image, 20);
+        image.setTag("legacy-monochrome:" + packageName);
+    }
+
+    void setAppIcon(ImageView image, String packageName, boolean inColor) {
+        try { image.setImageDrawable(pm.getApplicationIcon(packageName)); }
+        catch (PackageManager.NameNotFoundException ignored) { return; }
+        if (inColor) {
+            image.setColorFilter(null);
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            image.setTag(null);
+            return;
+        }
+        image.setColorFilter(grey());
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        rounded(image, 20);
+        final String tag = "monochrome:" + packageName;
+        image.setTag(tag);
+        MonochromeIconProcessor.request(pm, packageName, result -> {
+            if (!tag.equals(image.getTag()) || result == null || !result.processed()) return;
+            image.setImageBitmap(result.bitmap);
+            image.setColorFilter(null);
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            image.setClipToOutline(false);
+            image.setOutlineProvider(null);
+        });
     }
 
     static final float HIDDEN_LABEL_SCALE = 1.2f; // the icon grows a little when there is no name under it
@@ -1094,7 +1151,11 @@ public class HomeScreen extends FrameLayout {
     }
 
     View gridTile(GridLayout grid, String p, String label, int where, String folder) {
-        View t = tile(p, label, 270, 196, where, folder);
+        return gridTile(grid, p, label, where, folder, false);
+    }
+
+    View gridTile(GridLayout grid, String p, String label, int where, String folder, boolean forceMonochrome) {
+        View t = tile(p, label, 270, 196, where, folder, forceMonochrome);
         GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
         lp.width = px(270);
         lp.height = px(196);
@@ -1117,6 +1178,29 @@ public class HomeScreen extends FrameLayout {
 
     // A full screen grid of apps: the app drawer, or the inside of a folder.
     void showGrid(String titleText, String hintText, Map<String, String> apps, int where, String folder, View anchor) {
+        showGrid(titleText, hintText, apps, where, folder, anchor, false);
+    }
+
+    void showIconProcessingPreview(View anchor) {
+        showGrid(L.t("Icon processing preview"),
+                L.t("Preview of forced white icons. Long-press an app to revert it to its default icon."),
+                installed(), DRAWER, null, anchor, true);
+    }
+
+    void iconPreviewMenu(View anchor, String packageName) {
+        boolean overridden = appUsesDefaultIcon(packageName);
+        String action = overridden ? "Use White (Beta) for this app" : "Revert to default app icon";
+        menu(anchor, new String[] {L.t(action)}, which -> {
+            setAppDefaultIcon(packageName, !overridden);
+            View settingsAnchor = layers.isEmpty() ? null : (View) layers.get(layers.size() - 1).getTag();
+            if (!layers.isEmpty()) closeLayer();
+            if (settingsAnchor != null && settingsAnchor.isAttachedToWindow()) {
+                showIconProcessingPreview(settingsAnchor);
+            }
+        });
+    }
+
+    void showGrid(String titleText, String hintText, Map<String, String> apps, int where, String folder, View anchor, boolean forceMonochrome) {
         FrameLayout layer = new FrameLayout(ctx);
         layer.addView(new GlassView(this, 0, 0xA6000000), new FrameLayout.LayoutParams(-1, -1));
         TextView title = new TextView(ctx);
@@ -1144,12 +1228,16 @@ public class HomeScreen extends FrameLayout {
         }
         if (!recent.isEmpty()) gridHeader(grid, L.t("Recently used"));
         for (String r : recent) {
-            View t = gridTile(grid, r, apps.get(r), where, folder);
+            String previewLabel = forceMonochrome && appUsesDefaultIcon(r) ? apps.get(r) + " · Default" : apps.get(r);
+            View t = gridTile(grid, r, previewLabel, where, folder, forceMonochrome);
+            if (forceMonochrome) t.setOnLongClickListener(v -> { iconPreviewMenu(v, r); return true; });
             if (first == null) first = t;
         }
         if (!recent.isEmpty()) gridHeader(grid, L.t("All apps"));
         for (Map.Entry<String, String> a : apps.entrySet()) {
-            View t = gridTile(grid, a.getKey(), a.getValue(), where, folder);
+            String previewLabel = forceMonochrome && appUsesDefaultIcon(a.getKey()) ? a.getValue() + " · Default" : a.getValue();
+            View t = gridTile(grid, a.getKey(), previewLabel, where, folder, forceMonochrome);
+            if (forceMonochrome) t.setOnLongClickListener(v -> { iconPreviewMenu(v, a.getKey()); return true; });
             if (first == null) first = t;
         }
         if (where == FOLDER) { // the way to put more apps in
