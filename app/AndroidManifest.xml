@@ -46,6 +46,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Only Fire OS 6 (API 25) needs the early start. Keep the rest of the app credential protected. -->
+        <receiver android:name=".EarlyBoot$Receiver" android:enabled="@bool/early_boot"
+            android:directBootAware="true" android:exported="false">
+            <intent-filter android:priority="999">
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <service android:name=".EarlyBoot" android:enabled="@bool/early_boot"
+            android:directBootAware="true" android:exported="false" />
         <receiver android:name=".MainActivity$Boot" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

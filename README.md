@@ -167,6 +167,8 @@ This reliably keeps Amazon's home screen off the screen in testing, but it's a r
 
 ### On Fire OS 6
 
+FireFrame tries to open shortly after the first boot notification, once user storage is available. If it hasn't appeared by the regular boot notification, that still opens it. This avoids opening FireFrame a second time over an app you started.
+
 Fire OS 6 never starts a third-party accessibility service, and keeps Home's broadcasts to Amazon's own apps. So there FireFrame watches the system log instead (`fireframe.sh install` grants it `READ_LOGS` and the overlay permission): Amazon's launcher coming to the front, and the new intent it gets on every Home press. It covers it with the same overlay and opens FireFrame behind it.
 
 Two differences from Fire OS 7:
