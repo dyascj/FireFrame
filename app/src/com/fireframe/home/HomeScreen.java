@@ -488,7 +488,7 @@ public class HomeScreen extends FrameLayout {
     // Dock style "Separate tiles": no glass bar, the tiles sit lower with a gap between them, and only whole tiles
     // are in view: the dock scrolls one tile at a time and arrows show that more apps are off to the side.
     boolean dockTiles() { return "tiles".equals(prefs.getString("dock_style", "glass")); }
-    String iconMode() { return prefs.getString("icons", "default"); }
+    String iconMode() { return prefs.getString("icons", "white"); }
     boolean colorIcons() { return "color".equals(iconMode()); }
     boolean appUsesDefaultIcon(String packageName) {
         Set<String> overrides = new HashSet<>(Arrays.asList(prefs.getString("icon_default_apps", "").split(",")));
@@ -698,8 +698,8 @@ public class HomeScreen extends FrameLayout {
         col.setGravity(Gravity.CENTER);
         ImageView icon = new ImageView(ctx);
         boolean appDefaultOverride = appUsesDefaultIcon(p);
-        boolean defaultIcon = appDefaultOverride || (!forceMonochrome && "default".equals(iconMode()));
-        boolean forceWhite = !appDefaultOverride && (forceMonochrome || "white".equals(iconMode()));
+        boolean defaultIcon = appDefaultOverride || (!forceMonochrome && "white".equals(iconMode()));
+        boolean forceWhite = !appDefaultOverride && (forceMonochrome || "auto".equals(iconMode()));
         boolean inColor = "color".equals(iconMode()) && !appUsesDefaultIcon(p);
         String logo = (defaultIcon || appUsesDefaultIcon(p)) ? LOGOS.get(p) : null;
         if (logo != null) {
@@ -1228,14 +1228,14 @@ public class HomeScreen extends FrameLayout {
         }
         if (!recent.isEmpty()) gridHeader(grid, L.t("Recently used"));
         for (String r : recent) {
-            String previewLabel = forceMonochrome && appUsesDefaultIcon(r) ? apps.get(r) + " · Default" : apps.get(r);
+            String previewLabel = forceMonochrome && appUsesDefaultIcon(r) ? apps.get(r) + " · " + L.t("Default") : apps.get(r);
             View t = gridTile(grid, r, previewLabel, where, folder, forceMonochrome);
             if (forceMonochrome) t.setOnLongClickListener(v -> { iconPreviewMenu(v, r); return true; });
             if (first == null) first = t;
         }
         if (!recent.isEmpty()) gridHeader(grid, L.t("All apps"));
         for (Map.Entry<String, String> a : apps.entrySet()) {
-            String previewLabel = forceMonochrome && appUsesDefaultIcon(a.getKey()) ? a.getValue() + " · Default" : a.getValue();
+            String previewLabel = forceMonochrome && appUsesDefaultIcon(a.getKey()) ? a.getValue() + " · " + L.t("Default") : a.getValue();
             View t = gridTile(grid, a.getKey(), previewLabel, where, folder, forceMonochrome);
             if (forceMonochrome) t.setOnLongClickListener(v -> { iconPreviewMenu(v, a.getKey()); return true; });
             if (first == null) first = t;

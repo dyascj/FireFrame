@@ -83,7 +83,7 @@ final class SettingsPages {
         new Setting("dock_size", "Dock size", "normal", new String[] {"normal", "compact"}, new String[] {"Normal", "Compact"}),
         new Setting("dock_fit", "Dynamic dock", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("dock_style", "Dock style", "glass", new String[] {"glass", "tiles"}, new String[] {"Glass bar", "Separate tiles"}),
-        new Setting("icons", "App icons", "default", new String[] {"default", "white", "color"}, new String[] {"Default", "White (Beta)", "In colour"}),
+        new Setting("icons", "App icons", "white", new String[] {"white", "auto", "color"}, new String[] {"Default", "White (Beta)", "In colour"}),
         new Setting("icon_preview", "Icon processing preview", "", null, null),
         new Setting("down_apps", "Down opens all apps", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("labels", "Labels", "always", new String[] {"always", "focus", "never"}, new String[] {"Always", "Only when selected", "Never"}),
