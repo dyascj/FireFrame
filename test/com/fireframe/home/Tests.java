@@ -78,6 +78,73 @@ public class Tests {
         check("remove drops empty items", CsvList.remove("a,,b", "a").equals("b"));
         check("add then remove is empty", CsvList.remove(CsvList.add("", "x"), "x").isEmpty());
 
+        // OpaqueIconSegmenter: a white-matted rounded gradient icon with a bright foreground mark.
+        int iw = 96, ih = 96;
+        int[] iconPixels = new int[iw * ih];
+        int[] iconAlpha = new int[iw * ih];
+        for (int y = 0; y < ih; y++) for (int x = 0; x < iw; x++) {
+            int i = y * iw + x;
+            int dx = Math.max(0, Math.max(12 - x, x - 83));
+            int dy = Math.max(0, Math.max(12 - y, y - 83));
+            boolean inside = dx * dx + dy * dy <= 12 * 12 || (x >= 12 && x <= 83 && y >= 12 && y <= 83);
+            int red = 12 + y / 3;
+            int green = 30 + y;
+            int blue = 75 + y / 2;
+            int color = inside ? (0xff000000 | red << 16 | green << 8 | blue) : 0xffffffff;
+            boolean logo = (x >= 30 && x <= 37 && y >= 27 && y <= 69)
+                    || (x >= 58 && x <= 65 && y >= 27 && y <= 69)
+                    || (x >= 37 && x <= 58 && Math.abs(y - (27 + (x - 37) * 2)) <= 3);
+            if (inside && logo) color = 0xfff8f8f8;
+            iconPixels[i] = color;
+            iconAlpha[i] = 255;
+        }
+        OpaqueIconSegmenter.Result segmented = OpaqueIconSegmenter.segment(iw, ih, iconPixels, iconAlpha);
+        check("opaque rounded icon is segmented", segmented != null);
+        if (segmented != null) {
+            check("opaque segmenter removes outside matte", segmented.alpha[0] == 0);
+            check("opaque segmenter retains central logo", segmented.alpha[48 * iw + 33] > 120);
+            check("opaque segmenter removes gradient background", segmented.alpha[48 * iw + 75] < 30);
+            check("opaque segmenter reports useful confidence", segmented.confidence >= 0.20f);
+        }
+
+        // A transparent rounded tile with a small contrasting play-mark cut-out
+        // should keep the enclosing silhouette and make the inner mark transparent.
+        int[] tilePixels = new int[iw * ih];
+        int[] tileAlpha = new int[iw * ih];
+        for (int y = 0; y < ih; y++) for (int x = 0; x < iw; x++) {
+            boolean tile = x >= 10 && x <= 85 && y >= 10 && y <= 85;
+            boolean playCutout = x >= 39 && x <= 62 && y >= 32 && y <= 64
+                    && x >= 39 + Math.abs(y - 48) * 0.45f;
+            int i = y * iw + x;
+            if (tile) {
+                tilePixels[i] = playCutout ? 0xfff8f8f8 : 0xffe52525;
+                tileAlpha[i] = 255;
+            }
+        }
+        OpaqueIconSegmenter.Result cutout = OpaqueIconSegmenter.segment(iw, ih, tilePixels, tileAlpha);
+        check("enclosing tile polarity is detected", cutout != null);
+        if (cutout != null) {
+            check("enclosing tile remains visible", cutout.alpha[48 * iw + 20] > 120);
+            check("contrasting inner play mark becomes a cut-out", cutout.alpha[48 * iw + 50] < 30);
+        }
+
+        // A full-bleed icon with no outer matte must not be cropped as a squircle.
+        int[] fullBleed = new int[iw * ih];
+        for (int y = 0; y < ih; y++) for (int x = 0; x < iw; x++) {
+            int color = 0xff10243a;
+            boolean mark = (x >= 24 && x <= 30 && y >= 20 && y <= 76)
+                    || (x >= 66 && x <= 72 && y >= 20 && y <= 76)
+                    || (x >= 30 && x <= 66 && Math.abs(y - (20 + (x - 30) * 1.55f)) < 3);
+            if (mark) color = 0xff1ed760;
+            fullBleed[y * iw + x] = color;
+        }
+        OpaqueIconSegmenter.Result fullBleedResult = OpaqueIconSegmenter.segment(iw, ih, fullBleed, null);
+        check("full-bleed opaque icon is segmented", fullBleedResult != null);
+        if (fullBleedResult != null) {
+            check("full-bleed icon is not mistaken for an outer squircle matte", !fullBleedResult.removedOuterMatte);
+            check("full-bleed icon foreground is retained", fullBleedResult.alpha[48 * iw + 27] > 120);
+        }
+
         // NightMath (the night schedule)
         check("23:00 is night from 22 to 6", NightMath.inWindow(23, 22, 6));
         check("0:00 and 3:00 are night from 22 to 6", NightMath.inWindow(0, 22, 6) && NightMath.inWindow(3, 22, 6));
