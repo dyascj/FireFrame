@@ -89,7 +89,8 @@ restart_tv() {
 }
 
 memory() {
-  tv cat /proc/meminfo | awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{printf "Free memory: %d MB of %d MB\n", a/1024, t/1024}'
+  "$ADB" connect "$IP" >/dev/null 2>&1 || true # some Fire TVs drop adb while packages are turned off
+  tv cat /proc/meminfo | awk -v ip="$IP" '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{if (t) printf "Free memory: %d MB of %d MB\n", a/1024, t/1024; else print "Could not read the free memory (the adb connection dropped). Run: ./fireframe.sh memory " ip}'
 }
 
 home_on() {

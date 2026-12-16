@@ -20,6 +20,7 @@ import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.provider.Settings;
@@ -257,7 +258,12 @@ public class HomeScreen extends FrameLayout {
         dockScroller = new HorizontalScrollView(ctx) {
             @Override
             protected int computeScrollDeltaToGetChildRectOnScreen(Rect r) {
-                return dockTiles() ? tileScrollDelta(r) : super.computeScrollDeltaToGetChildRectOnScreen(r);
+                if (dockTiles()) return tileScrollDelta(r);
+                // The scroll view ignores its own padding here, so after a scroll the first or last tile would sit
+                // on the glass bar's edge, under its rounded corner. Keep the padding around the selected tile.
+                Rect padded = new Rect(r);
+                padded.inset(-getPaddingLeft(), 0);
+                return super.computeScrollDeltaToGetChildRectOnScreen(padded);
             }
 
             @Override
@@ -777,6 +783,7 @@ public class HomeScreen extends FrameLayout {
             image.setColorFilter(null);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setTag(null);
+            roundedFit(image);
             return;
         }
         image.setColorFilter(grey());
@@ -1315,6 +1322,25 @@ public class HomeScreen extends FrameLayout {
         v.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View view, Outline o) {
                 o.setRoundRect(0, 0, view.getWidth(), view.getHeight(), px(radius));
+            }
+        });
+        v.setClipToOutline(true);
+    }
+
+    // Rounds the corners of a FIT_CENTER image where it is drawn, not the view around it, which is often wider.
+    // Some apps' icons come with rounded corners and some square: this makes them all match.
+    void roundedFit(final ImageView v) {
+        v.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View view, Outline o) {
+                int vw = view.getWidth(), vh = view.getHeight(), w = vw, h = vh;
+                Drawable d = v.getDrawable();
+                if (d != null && d.getIntrinsicWidth() > 0 && d.getIntrinsicHeight() > 0) {
+                    float k = Math.min(vw / (float) d.getIntrinsicWidth(), vh / (float) d.getIntrinsicHeight());
+                    w = Math.round(d.getIntrinsicWidth() * k);
+                    h = Math.round(d.getIntrinsicHeight() * k);
+                }
+                int l = (vw - w) / 2, t = (vh - h) / 2;
+                o.setRoundRect(l, t, l + w, t + h, Math.min(w, h) * 0.22f); // about the corners of the white icons
             }
         });
         v.setClipToOutline(true);

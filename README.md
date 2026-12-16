@@ -26,7 +26,7 @@ The stock Fire TV home screen above was captured on the stick FireFrame was buil
 - **An app drawer** with everything installed, and a row of recently used apps. Hold OK on any app to put it on the dock, put it in a folder, hide it or uninstall it.
 - **Folders** on the dock, with their own names. See [Folders](#folders).
 - **Move mode.** Hold OK on a dock app: it lifts, the others wiggle, and Left and Right move it. See [Moving apps on the dock](#moving-apps-on-the-dock).
-- **Settings on the TV.** Clock style and size, date, weather, dock size and style, a dynamic dock that's only as wide as its apps, white or colour icons, Down to open all apps, labels, glass darkness, and English or German. All off or automatic until you change them. See [Settings](#settings).
+- **Settings on the TV.** Clock style and size, date, weather, dock size and style, a dynamic dock that's only as wide as its apps, default, white or colour icons, Down to open all apps, labels, glass darkness, and English or German. All off or automatic until you change them. See [Settings](#settings).
 - **A setup guide** on the TV on a fresh install, and `./fireframe.sh setup` on your computer, which explains each option and each group of Amazon apps before changing anything. See [Guided setup](#guided-setup-recommended).
 - **Wallpapers.** Five public domain NASA photos of Earth at night, your own photo, a folder of photos as a slideshow, or the Wikimedia or NASA picture of the day. Wallpapers fade into each other.
 - **Night mode.** A warm dark veil, on with the moon button or on a schedule, optionally over other apps too (Beta).
@@ -217,7 +217,8 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 | Dock and apps > Dock size | Normal, Compact. Compact tiles are smaller, so more fit on the dock |
 | Dock and apps > Dynamic dock | Off, On. On: the dock is centred and only as wide as its apps, so one app gives a one-tile dock. It changes size like a drop of liquid |
 | Dock and apps > Dock style | Glass bar (default), Separate tiles. Separate tiles: no glass bar, the tiles sit a little lower with a gap between them, and only whole tiles are in view (five, or six when compact). The dock scrolls one tile at a time, and arrows at the screen edges show that more apps are off to that side. Dynamic dock has no effect here |
-| Dock and apps > App icons | White (default), In colour. In colour: every app shows its own icon in colour instead of the white logo or grey icon, on the dock, in folders and in the app drawer |
+| Dock and apps > App icons | Default, White (Beta), In colour. Default: white logos for the apps FireFrame has one for, and a grey version of the app's icon for the rest. White (Beta): FireFrame cuts the logo out of each app's own icon and shows it in white, so every app matches; an icon it can't separate cleanly stays grey. In colour: every app shows its own icon in colour, with rounded corners, on the dock, in folders and in the app drawer |
+| Dock and apps > Icon processing preview | The app drawer as it looks with White (Beta). Long OK on an app switches it back to its Default icon, or to White again |
 | Dock and apps > Down opens all apps | Off (default), On. On: Down on a dock tile opens the app drawer, like the grid button at the top |
 | Dock and apps > Labels | Always (default), Only when selected, Never. The name under each dock app |
 | Dock and apps > App names in the drawer | On (default), Off |
