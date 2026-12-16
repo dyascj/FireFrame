@@ -58,9 +58,10 @@ public class MainActivity extends Activity {
     public static class Boot extends BroadcastReceiver {
         @Override
         public void onReceive(Context c, Intent i) {
+            HomeWatcher.start(c);
+            // Fire OS 6: EarlyBoot already showed FireFrame on this boot, so don't open it again over an app.
             if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())
                     && android.os.Build.VERSION.SDK_INT == 25 && EarlyBoot.alreadyShown(c)) return;
-            HomeWatcher.start(c);
             // A new version likely fixes whatever crashed, so an update ends the crash guard's pause.
             if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) Safe.clear(c);
             if (Safe.active(c)) return; // after repeated crashes, leave Amazon's home screen alone
