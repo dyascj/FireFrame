@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (screen == null) return; // finished in onCreate by the crash guard, see there
+        if (android.os.Build.VERSION.SDK_INT == 25) EarlyBoot.recordShown(this);
         HomeService.pausedUntil = 0;
         HomeWatcher.start(this);
         screen.onShown(false);
@@ -57,6 +58,8 @@ public class MainActivity extends Activity {
     public static class Boot extends BroadcastReceiver {
         @Override
         public void onReceive(Context c, Intent i) {
+            if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())
+                    && android.os.Build.VERSION.SDK_INT == 25 && EarlyBoot.alreadyShown(c)) return;
             HomeWatcher.start(c);
             // A new version likely fixes whatever crashed, so an update ends the crash guard's pause.
             if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) Safe.clear(c);
