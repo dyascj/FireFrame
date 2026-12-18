@@ -7,8 +7,8 @@ import java.util.Map;
 // They are in a file of their own so that taking over a later FireFrame stays easy. test.sh finds every text
 // that is missing here, and every one that FireFrame doesn't use any more.
 //
-// Some words appear in several places and have to fit all of them: "Light" is how dark the night and the glass
-// are, and "Normal" is a size too. Keep %s, \n and the symbols. The apostrophe is ’.
+// Some words appear in several places and have to fit all of them: "Normal" is a size and a look of the glass.
+// Keep %s, \n and the symbols. The apostrophe is ’.
 final class Uk {
     private Uk() {}
 
@@ -47,7 +47,7 @@ final class Uk {
             {"Automatic update check", "Автоматична перевірка оновлень"},
             {"Install update", "Установити оновлення"},
             {"Checking…", "Перевірка…"},
-            {"Up to date", "Найновіша версія"},
+            {"Up to date", "Свіжа версія"},
             {"Update available: %s", "Доступне оновлення: %s"},
             {"Check failed", "Не вдалося перевірити"},
             {"Downloading…", "Завантаження…"},
@@ -65,7 +65,7 @@ final class Uk {
             {"Weather city", "Місто для погоди"},
             {"Temperature", "Температура"},
             {"Slideshow", "Слайд-шоу"},
-            {"Glass", "Затемнення скла"},
+            {"Glass", "Скляна панель"},
             {"On", "Увімкнено"},
             {"Off", "Вимкнено"},
             {"Not set", "Не вказано"},
@@ -73,9 +73,9 @@ final class Uk {
             {"5 min", "5 хв"},
             {"15 min", "15 хв"},
             {"1 hour", "1 год"},
-            {"Light", "Легке"},
+            {"Light", "Світла"},
             {"Normal", "Стандарт"},
-            {"Dark", "Сильне"},
+            {"Dark", "Темна"},
             {"Looking up…", "Пошук…"},
             {"Couldn't find that city. Check the Wi-Fi and the spelling.", "Не вдалося знайти це місто. Перевірте Wi-Fi і назву."},
             {"Weather: %s", "Погода: %s"},
@@ -89,7 +89,7 @@ final class Uk {
             {"Separate tiles", "Окремі плитки"},
             {"App icons", "Значки застосунків"},
             {"Icon processing preview", "Попередній перегляд значків"},
-            {"Default", "Стандарт"},
+            {"Default", "За замовчуванням"},
             {"White (Beta)", "Білі (бета)"},
             {"Preview of forced white icons. Long-press an app to revert it to its default icon.", "Попередній перегляд білих значків. Утримуйте OK на застосунку, щоб повернути його стандартний значок."},
             {"Use White (Beta) for this app", "Білий значок для цього застосунку (бета)"},
@@ -109,6 +109,7 @@ final class Uk {
             {"Manual", "Вручну"},
             {"Schedule", "За розкладом"},
             {"Night strength", "Нічне затемнення"},
+            {"Weak", "Слабке"},
             {"Medium", "Середнє"},
             {"Strong", "Сильне"},
             {"Also in other apps (Beta)", "Також в інших застосунках (бета)"},

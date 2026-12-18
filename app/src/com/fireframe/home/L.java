@@ -111,6 +111,7 @@ final class L {
             {"Manual", "Manuell"},
             {"Schedule", "Zeitplan"},
             {"Night strength", "Nachtmodus-Stärke"},
+            {"Weak", "Schwach"},
             {"Medium", "Mittel"},
             {"Strong", "Stark"},
             {"Also in other apps (Beta)", "Auch in anderen Apps (Beta)"},

@@ -257,7 +257,7 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 | Background > Wallpaper source | All (default), Built-in, My photos, Wikimedia daily, NASA daily. The daily pictures download one new picture a day |
 | Background > Slideshow | Off, 1 min, 5 min, 15 min, 1 hour. Cycles through the pictures of the chosen source |
 | Night mode > Night mode | Off (default), Manual, Schedule. Not Off adds a moon button to the top row; Manual: the moon turns it on and off, Schedule: on between the hours below |
-| Night mode > Night strength | Light, Medium (default), Strong |
+| Night mode > Night strength | Weak, Medium (default), Strong |
 | Night mode > Night from / until | 20:00 to 23:00 (default 22:00), 5:00 to 8:00 (default 6:00) |
 | Night mode > Also in other apps (Beta) | Off, On. On: dims everything with a window above all apps while it is night. Off by default because it uses extra resources; may not dim protected video on every device. |
 | Dock and apps > Dock size | Normal, Compact. Compact tiles are smaller, so more fit on the dock |
