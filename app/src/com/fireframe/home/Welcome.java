@@ -37,7 +37,7 @@ final class Welcome {
                 new String[] {"go", "skip"}, new String[] {"Set up", "Skip"}),
         new Step("lang", "Language",
                 "The language of FireFrame's menus. Auto follows the TV. Default: Auto.",
-                new String[] {"auto", "en", "de"}, new String[] {"Auto", "English", "Deutsch"}),
+                new String[] {"auto", "en", "de", "uk"}, new String[] {"Auto", "English", "Deutsch", "Українська"}),
         new Step("clock", "Clock",
                 "12 or 24 hours. Auto follows the TV. Default: Auto.",
                 new String[] {"auto", "12", "24"}, new String[] {"Auto", "12-hour", "24-hour"}),

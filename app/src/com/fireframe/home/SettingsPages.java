@@ -98,7 +98,7 @@ final class SettingsPages {
         new Setting("update_install", "Install update", "", null, null), // shown only while a newer release is known (openSettingsPage)
     };
     static final Setting[] SETTINGS = {
-        new Setting("lang", "Language", "auto", new String[] {"auto", "en", "de"}, new String[] {"Auto", "English", "Deutsch"}),
+        new Setting("lang", "Language", "auto", new String[] {"auto", "en", "de", "uk"}, new String[] {"Auto", "English", "Deutsch", "Українська"}),
         new Setting("clock", "Clock", "auto", new String[] {"auto", "12", "24"}, new String[] {"Auto", "12-hour", "24-hour"}),
         new Setting("clock_size", "Clock size", "normal", new String[] {"small", "normal", "large"}, new String[] {"Small", "Normal", "Large"}),
         new Setting("date", "Date", "off", OFF_ON, OFF_ON_SHOWN),

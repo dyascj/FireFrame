@@ -197,7 +197,7 @@ setup)
   fi
 
   say "PART 2: FireFrame's own settings. Everything can be changed later in FireFrame's Settings (top right)."
-  pick lang "Language" "The language of FireFrame's menus. Default: Auto (follows the TV)." auto=Auto en=English de=Deutsch
+  pick lang "Language" "The language of FireFrame's menus. Default: Auto (follows the TV)." auto=Auto en=English de=Deutsch uk=Українська
   pick clock "Clock" "12 or 24 hours. Default: Auto." auto=Auto 12="12-hour" 24="24-hour"
   pick date "Date" "Shows today's date under the clock. Default: off." off=Off on=On
   pick bg_source "Background" "Where the wallpaper comes from. Built-in pictures work offline. Wikimedia or NASA picture of the day downloads one picture a day (up to 12 MB) and shows the TV's IP address to that site. Default: all." all=All builtin="Built-in only" wiki="Wikimedia picture of the day" nasa="NASA picture of the day"

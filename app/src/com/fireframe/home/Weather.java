@@ -27,7 +27,7 @@ final class Weather {
     // Blocks on the network, so call it off the main thread. Throws when offline.
     static String[] lookup(String city) throws Exception {
         String url = "https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language="
-                + (L.german() ? "de" : "en") + "&name=" + URLEncoder.encode(city, "UTF-8");
+                + (L.german() ? "de" : L.ukrainian() ? "uk" : "en") + "&name=" + URLEncoder.encode(city, "UTF-8");
         JSONArray results = new JSONObject(Updater.read(url)).optJSONArray("results");
         if (results == null || results.length() == 0) return null;
         JSONObject c = results.getJSONObject(0);
@@ -67,7 +67,7 @@ final class Weather {
         long at = p.getLong("weather_at", 0);
         if (at == 0 || System.currentTimeMillis() - at > STALE) return "";
         String unit = p.getString("temp", "auto");
-        boolean f = "f".equals(unit) || ("auto".equals(unit) && "US".equals(Locale.getDefault().getCountry()));
+        boolean f = "f".equals(unit) || ("auto".equals(unit) && "US".equals(L.tv.getCountry()));
         double c = p.getFloat("weather_temp", 0);
         String temp = Math.round(f ? Wmo.toFahrenheit(c) : c) + (f ? "°F" : "°C");
         String name = L.t(Wmo.describe(p.getInt("weather_code", -1)));

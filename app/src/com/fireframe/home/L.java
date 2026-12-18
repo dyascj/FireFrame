@@ -7,10 +7,12 @@ import java.util.Map;
 // Translations. The English text is the key: L.t("Apps") is "Apps" in English and "Apps" or whatever
 // the table below says in German. A text with no entry stays English, so nothing breaks when one is missing.
 // To add a language: add a column to the table, a case to german()/locale(), and a choice in HomeScreen.SETTINGS.
+// Ukrainian, this fork's own language, has its table in Uk.
 final class L {
     private L() {}
 
-    static String lang = "auto"; // "auto" follows the TV's language; or "en", "de". Set from the settings.
+    static String lang = "auto"; // "auto" follows the TV's language; or "en", "de", "uk". Set from the settings.
+    static Locale tv = Locale.getDefault(); // the TV's language, see HomeScreen.tvLanguage
 
     static final Map<String, String> DE = new HashMap<>();
     static {
@@ -191,7 +193,11 @@ final class L {
     }
 
     static boolean german() {
-        return "de".equals(lang) || ("auto".equals(lang) && "de".equals(Locale.getDefault().getLanguage()));
+        return "de".equals("auto".equals(lang) ? tv.getLanguage() : lang);
+    }
+
+    static boolean ukrainian() {
+        return "uk".equals("auto".equals(lang) ? tv.getLanguage() : lang);
     }
 
     static String t(String en) {
@@ -199,11 +205,15 @@ final class L {
             String de = DE.get(en);
             if (de != null) return de;
         }
+        if (ukrainian()) {
+            String uk = Uk.TEXTS.get(en);
+            if (uk != null) return uk;
+        }
         return en;
     }
 
     // For dates: the language picked in the settings, or the TV's own.
     static Locale locale() {
-        return german() ? Locale.GERMAN : "en".equals(lang) ? Locale.ENGLISH : Locale.getDefault();
+        return german() ? Locale.GERMAN : ukrainian() ? new Locale("uk", "UA") : "en".equals(lang) ? Locale.ENGLISH : tv;
     }
 }

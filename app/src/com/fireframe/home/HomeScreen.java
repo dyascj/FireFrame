@@ -55,6 +55,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -173,10 +174,17 @@ public class HomeScreen extends FrameLayout {
 
     final Context ctx;
 
+    // The first language chosen for the TV. Locale.getDefault() can be another one: Android gives an app that has
+    // no resources in the first language the next one it knows, which is English on a Ukrainian Fire TV.
+    static Locale tvLanguage() {
+        return android.os.Build.VERSION.SDK_INT >= 24 ? android.os.LocaleList.getDefault().get(0) : Locale.getDefault();
+    }
+
     HomeScreen(Context c) {
         super(c);
         ctx = c;
         prefs = ctx.getSharedPreferences("fireframe", Context.MODE_PRIVATE);
+        L.tv = tvLanguage();
         L.lang = prefs.getString("lang", "auto");
         pm = ctx.getPackageManager();
         DisplayMetrics dm = new DisplayMetrics();
@@ -385,6 +393,7 @@ public class HomeScreen extends FrameLayout {
         }
         if (move.moving != null) move.endMove(false); // Home pressed mid-move: put the tile back
         // Settings changed in the other copy (the app or the overlay) show up here too.
+        L.tv = tvLanguage();
         L.lang = prefs.getString("lang", "auto");
         look.applyGlass();
         look.applyNight();

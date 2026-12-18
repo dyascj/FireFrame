@@ -1,5 +1,7 @@
 package com.fireframe.home;
 
+import java.util.Locale;
+
 // Checks for the parts of FireFrame that are plain Java. Run them with ./test.sh
 public class Tests {
     static int failed;
@@ -43,6 +45,42 @@ public class Tests {
         check("German settings", L.t("Settings").equals("Einstellungen"));
         check("Unknown text stays as it is", L.t("No such text").equals("No such text"));
         check("Format strings keep %s", String.format(L.t("Weather: %s"), "Berlin").equals("Wetter: Berlin"));
+
+        // Ukrainian: every text FireFrame can show has one, and none is left over
+        for (String en : L.DE.keySet()) check("Ukrainian text for: " + en, Uk.TEXTS.containsKey(en));
+        for (java.util.Map.Entry<String, String> e : Uk.TEXTS.entrySet()) {
+            check("FireFrame still uses: " + e.getKey(), L.DE.containsKey(e.getKey()));
+            check("%s is kept in: " + e.getValue(),
+                    e.getKey().split("%s", -1).length == e.getValue().split("%s", -1).length);
+            check("not empty: " + e.getKey(), !e.getValue().trim().isEmpty());
+        }
+        for (int code = 0; code < 100; code++) {
+            String name = Wmo.describe(code);
+            check("Ukrainian text for " + name, name.isEmpty() || Uk.TEXTS.containsKey(name));
+        }
+        L.lang = "uk";
+        check("Ukrainian settings", L.t("Settings").equals("Налаштування"));
+        check("Ukrainian dates", L.locale().getLanguage().equals("uk"));
+        check("Unknown text stays English", L.t("No such text").equals("No such text"));
+
+        // Auto follows the TV's first language, whatever Android picked for the app
+        Locale before = Locale.getDefault();
+        Locale.setDefault(Locale.US);
+        L.lang = "auto";
+        L.tv = new Locale("uk", "UA");
+        check("Auto is Ukrainian on a Ukrainian TV", L.t("Settings").equals("Налаштування"));
+        check("its dates too", L.locale().getLanguage().equals("uk"));
+        L.tv = Locale.GERMANY;
+        check("Auto is German on a German TV", L.t("Settings").equals("Einstellungen"));
+        L.tv = Locale.US;
+        check("Auto is English on an English TV", L.t("Settings").equals("Settings"));
+        L.tv = Locale.FRANCE;
+        check("Auto is English on a French TV, with French dates",
+                L.t("Settings").equals("Settings") && L.locale().equals(Locale.FRANCE));
+        L.lang = "en";
+        L.tv = new Locale("uk", "UA");
+        check("English can be chosen on a Ukrainian TV", L.t("Settings").equals("Settings"));
+        Locale.setDefault(before);
 
         // Crash guard (CrashMath.tooMany): 3 crashes within 5 minutes switches safe mode on
         long min = 60 * 1000, now = 100 * min;
