@@ -591,7 +591,8 @@ public class HomeScreen extends FrameLayout {
         seenDockVersion = dockVersion;
         Map<String, String> apps = installed();
         View focused = findFocus();
-        int keep = focused != null && focused.getParent() == dockRow ? dockRow.indexOfChild(focused) : 0;
+        boolean onDock = focused != null && focused.getParent() == dockRow;
+        int keep = onDock && hasWindowFocus() ? dockRow.indexOfChild(focused) : Math.max(0, lastDock);
         dock = dockApps(apps);
         builtTileW = tileW();
         builtLook = dockLook();
@@ -608,7 +609,11 @@ public class HomeScreen extends FrameLayout {
             dockRow.addView(add, dockTileParams());
         }
         fixDockEdges();
-        if (layers.isEmpty()) dockRow.getChildAt(Math.min(keep, dockRow.getChildCount() - 1)).requestFocus();
+        if (layers.isEmpty() && (focused == null || onDock)) {
+            snap = true;
+            dockRow.getChildAt(Math.min(keep, dockRow.getChildCount() - 1)).requestFocus();
+            snap = false;
+        }
     }
 
     boolean dockFit() { return "on".equals(prefs.getString("dock_fit", "off")); }
