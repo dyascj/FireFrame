@@ -45,7 +45,7 @@ Once, in PowerShell, with any Java installed:
    ```
 4. Enable workflows under *Actions*. GitHub switches them off in a new fork.
 
-For every release: raise `versionName` and `versionCode` in `app/AndroidManifest.xml`. The code is FireFrame's own code × 100 plus the fork's release, so 1.4.0.2 is 1002. Run `./check-fork.sh`, merge to `main`, and push a tag:
+For every release: raise `versionName` and `versionCode` in `app/AndroidManifest.xml`. The code is FireFrame's own code × 100 plus the fork's release, so 1.4.0.2 is 1002. It must grow with every release, or no stick takes the update. Run `./check-fork.sh`, merge to `main`, and push a tag:
 ```powershell
 git tag v1.4.0.1
 ```

@@ -3,7 +3,8 @@
 # app ID, version or update address back; the app would then crash, or never get an update.
 #
 #   ./check-fork.sh            the app ID, the version, the update address and the scripts
-#   ./check-fork.sh v1.4.0.1   also that this tag fits the version
+#   ./check-fork.sh v1.4.0.1   also that this tag fits the version, and that the version code was raised
+#                              since every other tag
 cd "$(dirname "$0")" || exit 1
 
 ID=ua.ukrsofttech.fireframe
@@ -36,7 +37,15 @@ for script in fireframe.sh test-device.sh; do
   if grep -qF -e '$PKG/.' -e '$PKG/$PKG' "$script"; then problem "$script builds a class name from the app ID."; fi
 done
 
-[ -z "$TAG" ] || [ "$TAG" = "v$name" ] || problem "The tag $TAG doesn't fit version $name."
+if [ -n "$TAG" ]; then
+  [ "$TAG" = "v$name" ] || problem "The tag $TAG doesn't fit version $name."
+  # Android and firetv go by the code, so a release with an old one would never reach a stick.
+  for other in $(git tag -l 'v*'); do
+    [ "$other" != "$TAG" ] || continue
+    old=$(git show "$other:$MANIFEST" | sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p')
+    [ "${code:-0}" -gt "${old:-0}" ] || problem "versionCode $code isn't higher than $old, which $other has."
+  done
+fi
 
 [ $failed -eq 0 ] && echo "The fork's identity is in order."
 exit $failed

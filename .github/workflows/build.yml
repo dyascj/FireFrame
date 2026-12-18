@@ -48,6 +48,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # check-fork.sh compares the version code with those of all tags
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
