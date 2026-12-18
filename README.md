@@ -21,7 +21,7 @@ This is [UkrSoftTech](https://github.com/UkrSoftTech)'s fork of [FireFrame](http
 - **Version:** FireFrame's version plus the fork's release: 1.4.0.1 is the first release made from FireFrame 1.4.0.
 - **Signature:** every release is signed with the same key. An APK with another certificate isn't from here.
 
-  Release certificate, SHA-256: not published yet
+  Release certificate, SHA-256: 00ae54586ad666eb2cbecadb747432e1771a824a58138c45edd7a9d372f10d3e
 
 [firetv](https://github.com/UkrSoftTech/fire-tv-ua) installs it on a Fire TV Stick, checks this certificate, and gives it the Home button. The rest of this page is FireFrame's own documentation, and its scripts work here too.
 
