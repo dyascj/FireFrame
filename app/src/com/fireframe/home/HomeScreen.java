@@ -158,6 +158,7 @@ public class HomeScreen extends FrameLayout {
     boolean appsChanged;
     static int dockVersion;
     static int lastDock; // the dock app last focused, in either copy
+    static int lastTop = -1; // top-right button last focused (-1 = dock), in either copy
     int seenDockVersion = -1;
     int builtTileW; // the dock tile width the dock was last built with
     String builtLook; // the dock style and icons it was built with: changed in the other copy, it is built again
@@ -393,13 +394,24 @@ public class HomeScreen extends FrameLayout {
         super.setVisibility(visibility);
     }
 
+    int topIndex(View v) {
+        return v == moonBtn ? 0 : v == imageBtn ? 1 : v == gridBtn ? 2 : v == settingsBtn ? 3 : -1;
+    }
+
+    View topButton(int i) {
+        View v = i == 0 ? moonBtn : i == 1 ? imageBtn : i == 2 ? gridBtn : i == 3 ? settingsBtn : null;
+        return v != null && v.getVisibility() == View.VISIBLE ? v : null;
+    }
+
     void onShown(boolean reset) {
         // Home opens the overlay first and the app a moment later. Both must end up the same, or the focus
         // would jump from the dock back to where it was: so the app does the overlay's reset too.
         setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
         long now = System.currentTimeMillis();
-        if (reset) homeResetAt = now;
-        else if (ctx instanceof Activity && now - homeResetAt < 15000) {
+        if (reset) {
+            homeResetAt = now;
+            lastTop = -1;
+        } else if (ctx instanceof Activity && now - homeResetAt < 15000) {
             reset = true;
             homeResetAt = 0;
         }
@@ -417,10 +429,12 @@ public class HomeScreen extends FrameLayout {
         if ((appsChanged || seenDockVersion != dockVersion || builtTileW != tileW() || !dockLook().equals(builtLook)) && layers.isEmpty()) buildDock();
         if (!layers.isEmpty() || dockRow.getChildCount() == 0) return;
         View f = findFocus();
-        // Both copies keep focus on the same dock app, so swapping one for the other can't be seen.
+        // Both copies keep focus on the same dock app or top button, so swapping one for the other can't be seen.
         if (reset || f == null || f.getParent() == dockRow) {
             snap = true;
-            dockRow.getChildAt(Math.min(lastDock, dockRow.getChildCount() - 1)).requestFocus();
+            View target = lastTop >= 0 ? topButton(lastTop) : null;
+            if (target == null) target = dockRow.getChildAt(Math.min(lastDock, dockRow.getChildCount() - 1));
+            target.requestFocus();
             snap = false;
         }
     }
@@ -609,7 +623,7 @@ public class HomeScreen extends FrameLayout {
             dockRow.addView(add, dockTileParams());
         }
         fixDockEdges();
-        if (layers.isEmpty() && (focused == null || onDock)) {
+        if (layers.isEmpty() && ((onDock && hasWindowFocus()) || (focused == null && lastTop < 0))) {
             snap = true;
             dockRow.getChildAt(Math.min(keep, dockRow.getChildCount() - 1)).requestFocus();
             snap = false;
@@ -912,7 +926,10 @@ public class HomeScreen extends FrameLayout {
         t.setBackground(pill);
         final ObjectAnimator[] fading = new ObjectAnimator[1];
         t.setOnFocusChangeListener((v, has) -> {
-            if (has && t.getParent() == dockRow) lastDock = dockRow.indexOfChild(t);
+            if (has) {
+                if (t.getParent() == dockRow) { lastDock = dockRow.indexOfChild(t); lastTop = -1; }
+                else { int ti = topIndex(t); if (ti >= 0) lastTop = ti; }
+            }
             // The old highlight fades out quickly and the new one comes in just after, so two neighbours
             // are never lit at the same time.
             if (fading[0] != null) fading[0].cancel(); // a delayed fade-in must not outlive a quick focus change
