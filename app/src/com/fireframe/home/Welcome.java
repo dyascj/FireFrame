@@ -63,7 +63,7 @@ final class Welcome {
                 "A long press on Home opens FireFrame's own quick menu (Profiles, Apps, Sleep, Mirror display, Settings) instead of Amazon's. It is new: Amazon's menu may show for a moment before it. With it off, Amazon's menu stays as it is. Default: Off.",
                 new String[] {"off", "on"}, new String[] {"Off", "On"}),
         new Step(null, "Fewer Amazon ads and less tracking",
-                "Only a computer can switch off Amazon's built-in apps, so FireFrame can't do it here. On a computer in the same network, run:\n\n./fireframe.sh setup %s\n\nIt explains each group, asks before it changes anything, and everything can be undone.",
+                "Only a computer can switch off Amazon's built-in apps, so FireFrame can't do it here. On a computer in the same network, run:\n\nfiretv provision %s\n\nEverything can be undone with firetv restore.",
                 new String[] {"done"}, new String[] {"Finish"}),
     };
 

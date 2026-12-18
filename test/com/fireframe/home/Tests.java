@@ -1,6 +1,13 @@
 package com.fireframe.home;
 
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 // Checks for the parts of FireFrame that are plain Java. Run them with ./test.sh
 public class Tests {
@@ -10,7 +17,22 @@ public class Tests {
         if (!ok) { failed++; System.out.println("FAIL  " + what); }
     }
 
-    public static void main(String[] args) {
+    static final String QUOTED = "\"((?:[^\"\\\\]|\\\\.)*)\"";
+
+    // The texts in quotes that a pattern finds in Java code, as the app sees them.
+    static List<String> find(String code, String pattern) {
+        List<String> found = new ArrayList<>();
+        Matcher m = Pattern.compile(pattern).matcher(code);
+        while (m.find()) found.add(m.group(1).replace("\\n", "\n").replace("\\\"", "\""));
+        return found;
+    }
+
+    static void translated(String text, String file) {
+        check("German text for, in " + file + ": " + text, L.DE.containsKey(text));
+        check("Ukrainian text for, in " + file + ": " + text, Uk.TEXTS.containsKey(text));
+    }
+
+    public static void main(String[] args) throws Exception {
         // Version.newer
         check("1.10.0 is newer than 1.9.2", Version.newer("1.10.0", "1.9.2"));
         check("1.9.2 is not newer than 1.10.0", !Version.newer("1.9.2", "1.10.0"));
@@ -46,7 +68,21 @@ public class Tests {
         check("Unknown text stays as it is", L.t("No such text").equals("No such text"));
         check("Format strings keep %s", String.format(L.t("Weather: %s"), "Berlin").equals("Wetter: Berlin"));
 
-        // Ukrainian: every text FireFrame can show has one, and none is left over
+        // Every text in FireFrame's code is in the tables: those passed to L.t, and those of the settings and the guide.
+        for (File f : new File("app/src/com/fireframe/home").listFiles()) {
+            String name = f.getName();
+            if (name.equals("L.java") || name.equals("Uk.java")) continue;
+            String code = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+            for (String text : find(code, "L\\.t\\(" + QUOTED + "\\)")) translated(text, name);
+            if (!name.equals("Welcome.java") && !name.equals("SettingsPages.java")) continue;
+            for (String text : find(code, QUOTED)) {
+                // Stored values and keys are in small letters. The languages are written in their own.
+                boolean shown = text.matches("(?s)[A-Z].*|\\d+[- ][a-z]+") && !text.matches("English|Deutsch|OK|US");
+                if (shown) translated(text, name);
+            }
+        }
+
+        // Ukrainian: every text has one, and none is left over
         for (String en : L.DE.keySet()) check("Ukrainian text for: " + en, Uk.TEXTS.containsKey(en));
         for (java.util.Map.Entry<String, String> e : Uk.TEXTS.entrySet()) {
             check("FireFrame still uses: " + e.getKey(), L.DE.containsKey(e.getKey()));

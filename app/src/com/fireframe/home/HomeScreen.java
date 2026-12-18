@@ -65,8 +65,11 @@ import java.util.Set;
 public class HomeScreen extends FrameLayout {
     // The dock when nothing is saved yet: these, in order, if installed, topped up to six with other apps.
     static final String[] DEFAULT_DOCK = {
-        "com.netflix.ninja",
+        // This fork's own: MEGOGO, Kyivstar TV, SWEET.TV, YouTube and the Silk browser. See check-fork.sh.
+        "com.megogo.application", "com.kyivstar.tv.androidtv", "tv.sweet.tvplayer",
         "com.amazon.firetv.youtube", "com.google.android.youtube.tv",
+        "com.amazon.cloud9",
+        "com.netflix.ninja",
         "com.disney.disneyplus",
         "com.hulu.plus", "com.hulu.livingroomplus",
         "com.crunchyroll.crunchyroid",

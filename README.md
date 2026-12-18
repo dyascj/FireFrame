@@ -15,7 +15,12 @@ Plus one command that turns off Amazon's ads, tracking and background bloat.
 
 ## About this fork
 
-This is [UkrSoftTech](https://github.com/UkrSoftTech)'s fork of [FireFrame](https://github.com/dyascj/FireFrame) by [@dyascj](https://github.com/dyascj). For now it's the same app under an app ID of its own. Ukrainian comes next.
+This is [UkrSoftTech](https://github.com/UkrSoftTech)'s fork of [FireFrame](https://github.com/dyascj/FireFrame) by [@dyascj](https://github.com/dyascj). It's the same app under an app ID of its own, made for Ukrainian viewers:
+
+- **In Ukrainian** on a Ukrainian TV, or when you choose *Українська* under *Settings > Language*.
+- **Ukrainian apps first:** a new dock starts with MEGOGO, Kyivstar TV, SWEET.TV, YouTube and the Silk browser, as far as they're installed. A dock you've already arranged stays as it is.
+
+What else is different:
 
 - **App ID:** `ua.ukrsofttech.fireframe`. The original is `com.fireframe.home`. Neither can update the other, and only one of them should have the Home button.
 - **Version:** FireFrame's version plus the fork's release: 1.4.0.1 is the first release made from FireFrame 1.4.0.
@@ -242,7 +247,7 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 
 | Setting | Choices |
 | --- | --- |
-| Language | Auto (follows the TV), English, Deutsch |
+| Language | Auto (follows the TV), English, Deutsch, Українська |
 | Clock | Auto (follows the TV), 12-hour, 24-hour |
 | Clock size | Small, Normal (default), Large |
 | Date | Off, On. Shows e.g. "Mon, 23 Nov" under the clock |
