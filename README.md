@@ -72,7 +72,7 @@ The stock Fire TV home screen above was captured on the stick FireFrame was buil
 - **An app drawer** with everything installed, and a row of recently used apps. Hold OK on any app to put it on the dock, put it in a folder, hide it or uninstall it.
 - **Folders** on the dock, with their own names. See [Folders](#folders).
 - **Move mode.** Hold OK on a dock app: it lifts, the others wiggle, and Left and Right move it. See [Moving apps on the dock](#moving-apps-on-the-dock).
-- **Settings on the TV.** Clock style and size, date, weather, dock size and style, a dynamic dock that's only as wide as its apps, default, white or colour icons, Down to open all apps, labels, glass darkness, and English or German. All off or automatic until you change them. See [Settings](#settings).
+- **Settings on the TV.** Clock style and size, date, weather, dock size and style, a dynamic dock that's only as wide as its apps, default, white or colour icons, Down to open all apps, labels, glass darkness, and English, German or Ukrainian. All off or automatic until you change them. See [Settings](#settings).
 - **A setup guide** on the TV on a fresh install, and `./fireframe.sh setup` on your computer, which explains each option and each group of Amazon apps before changing anything. See [Guided setup](#guided-setup-recommended).
 - **Wallpapers.** Five public domain NASA photos of Earth at night, your own photo, a folder of photos as a slideshow, or the Wikimedia or NASA picture of the day. Wallpapers fade into each other.
 - **Night mode.** A warm dark veil, on with the moon button or on a schedule, optionally over other apps too (Beta).
@@ -148,7 +148,7 @@ My Fire TV's IP address is <ip address>. It's a <model, from Settings > My Fire 
 ./fireframe.sh setup 192.168.1.50
 ```
 
-A step-by-step guide on your computer: it installs FireFrame if needed, then explains each group of Amazon apps (what turns off, what you lose, how many are on your TV) and asks before changing anything. It then explains each FireFrame option (language, clock, date, weather, background, night mode, dock, quick menu) and sets what you pick. Enter skips a step and changes nothing. The same options are explained in FireFrame itself: it opens a **setup guide** on the TV on a fresh install (also under **Settings > Setup guide**), and its last screen tells you the command above for the part only a computer can do (turning off Amazon's apps).
+A step-by-step guide on your computer: it installs FireFrame if needed, then explains each group of Amazon apps (what turns off, what you lose, how many are on your TV) and asks before changing anything. It then explains each FireFrame option (language, clock, date, weather, background, night mode, dock, quick menu) and sets what you pick. Enter skips a step and changes nothing. The same options are explained in FireFrame itself: it opens a **setup guide** on the TV on a fresh install (also under **Settings > Setup guide**), and its last screen names the command for the part only a computer can do, turning off Amazon's apps. In this fork that is `firetv provision`.
 
 ## Install it by hand
 

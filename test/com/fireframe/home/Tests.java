@@ -27,6 +27,26 @@ public class Tests {
         return found;
     }
 
+    // Every text inside L.t(...), also one of two, and those of a variable that is passed to it.
+    static List<String> textsIn(String code) {
+        List<String> found = new ArrayList<>();
+        for (int i = code.indexOf("L.t("); i >= 0; i = code.indexOf("L.t(", i + 1)) {
+            int end = i + 4;
+            for (int open = 1; open > 0; end++) {
+                char c = code.charAt(end);
+                if (c == '"') while (code.charAt(++end) != '"') if (code.charAt(end) == '\\') end++;
+                if (c == '(') open++;
+                if (c == ')') open--;
+            }
+            String inside = code.substring(i + 4, end - 1);
+            found.addAll(find(inside, QUOTED));
+            if (!inside.matches("\\w+")) continue;
+            Matcher m = Pattern.compile("\\b" + inside + " = ([^;]*);").matcher(code);
+            while (m.find()) found.addAll(find(m.group(1), QUOTED));
+        }
+        return found;
+    }
+
     static void translated(String text, String file) {
         check("German text for, in " + file + ": " + text, L.DE.containsKey(text));
         check("Ukrainian text for, in " + file + ": " + text, Uk.TEXTS.containsKey(text));
@@ -68,17 +88,15 @@ public class Tests {
         check("Unknown text stays as it is", L.t("No such text").equals("No such text"));
         check("Format strings keep %s", String.format(L.t("Weather: %s"), "Berlin").equals("Wetter: Berlin"));
 
-        // Every text in FireFrame's code is in the tables: those passed to L.t, and those of the settings and the guide.
+        // Every text in FireFrame's code is in the tables: those passed to L.t, and those of the settings, the guide and the quick menu.
         for (File f : new File("app/src/com/fireframe/home").listFiles()) {
             String name = f.getName();
             if (name.equals("L.java") || name.equals("Uk.java")) continue;
             String code = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-            for (String text : find(code, "L\\.t\\(" + QUOTED + "\\)")) translated(text, name);
-            if (!name.equals("Welcome.java") && !name.equals("SettingsPages.java")) continue;
-            for (String text : find(code, QUOTED)) {
+            boolean all = name.matches("(Welcome|SettingsPages|QuickMenu)\\.java");
+            for (String text : all ? find(code, QUOTED) : textsIn(code)) {
                 // Stored values and keys are in small letters. The languages are written in their own.
-                boolean shown = text.matches("(?s)[A-Z].*|\\d+[- ][a-z]+") && !text.matches("English|Deutsch|OK|US");
-                if (shown) translated(text, name);
+                if (text.matches("(?s)[A-Z←↑].*|\\d+[- ][a-z]+") && !text.matches("English|Deutsch|US")) translated(text, name);
             }
         }
 
