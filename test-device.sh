@@ -20,7 +20,7 @@ VERBOSE=0
 IP=$1
 case "$IP" in *:*|emulator-*) ;; *) IP=$IP:5555 ;; esac
 
-PKG=com.fireframe.home
+PKG=ua.ukrsofttech.fireframe
 XML=/sdcard/ff-test.xml # temp file for uiautomator, removed after each read
 N=0 F=0 SENT=0 FOCUS= # checks run, checks failed, OK/ENTER/taps sent, last focus line
 
@@ -288,7 +288,7 @@ key KEYCODE_BACK; sleep 1
 ensure_front
 
 # 6. The quick menu (HUD) shows its five choices. One Back closes it, and Amazon's menu must not come back.
-case "$HUD_WAS" in Off|Aus) tv "am start -n $PKG/.MainActivity --es set hud=on" >/dev/null; sleep 3 ;; esac
+case "$HUD_WAS" in Off|Aus) tv "am start -n $PKG/com.fireframe.home.MainActivity --es set hud=on" >/dev/null; sleep 3 ;; esac
 tv "am start -a com.amazon.device.settings.action.SHOW_HUD" >/dev/null; sleep 4
 check "quick menu: Profile" assert_text "Profile|Profil"
 check "quick menu: Apps" assert_text "Apps"
@@ -299,12 +299,12 @@ key KEYCODE_BACK
 check "Amazon's menu does not come back after Back" no_amazon_menu
 check "back on FireFrame after quick menu" assert_front $PKG
 check "quick menu activity closed" hud_gone
-case "$HUD_WAS" in Off|Aus) tv "am start -n $PKG/.MainActivity --es set hud=off" >/dev/null; sleep 2 ;; esac
+case "$HUD_WAS" in Off|Aus) tv "am start -n $PKG/com.fireframe.home.MainActivity --es set hud=off" >/dev/null; sleep 2 ;; esac
 ensure_front
 
 # 7. Move mode: long-press OK on a dock app. Back must leave it. The hint can't always be read: the tiles
 #    wiggle, and uiautomator won't dump a moving screen, so that one is only a WARN.
-case "$DOWN_WAS" in On|An) tv "am start -n $PKG/.MainActivity --es set down_apps=off" >/dev/null; sleep 2 ;; esac
+case "$DOWN_WAS" in On|An) tv "am start -n $PKG/com.fireframe.home.MainActivity --es set down_apps=off" >/dev/null; sleep 2 ;; esac
 key KEYCODE_HOME; sleep 8
 key KEYCODE_DPAD_DOWN # focus the dock
 longpress_ok
@@ -318,11 +318,11 @@ check "move hint gone (Verschieben)" assert_no_text "Verschieben"
 check "move hint gone (Move)" assert_no_text "Move"
 check "back on FireFrame after move mode" assert_front $PKG
 ensure_front
-case "$DOWN_WAS" in On|An) tv "am start -n $PKG/.MainActivity --es set down_apps=on" >/dev/null; sleep 2 ;; esac
+case "$DOWN_WAS" in On|An) tv "am start -n $PKG/com.fireframe.home.MainActivity --es set down_apps=on" >/dev/null; sleep 2 ;; esac
 
 # 7b. The setup guide opens with the intent that fireframe.sh setup uses; only Back is pressed, so nothing is chosen.
 key KEYCODE_HOME; sleep 8
-tv am start -n $PKG/.MainActivity --es welcome run >/dev/null 2>&1; sleep 3
+tv am start -n $PKG/com.fireframe.home.MainActivity --es welcome run >/dev/null 2>&1; sleep 3
 check "setup guide: first screen" assert_text "Welcome to FireFrame|Willkommen bei FireFrame"
 check "setup guide: choices" assert_text "Set up|Einrichten"
 key KEYCODE_BACK
