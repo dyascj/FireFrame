@@ -13,6 +13,47 @@ Plus one command that turns off Amazon's ads, tracking and background bloat.
 
 </div>
 
+## About this fork
+
+This is [UkrSoftTech](https://github.com/UkrSoftTech)'s fork of [FireFrame](https://github.com/dyascj/FireFrame) by [@dyascj](https://github.com/dyascj). For now it's the same app under an app ID of its own. Ukrainian comes next.
+
+- **App ID:** `ua.ukrsofttech.fireframe`. The original is `com.fireframe.home`. Neither can update the other, and only one of them should have the Home button.
+- **Version:** FireFrame's version plus the fork's release: 1.4.0.1 is the first release made from FireFrame 1.4.0.
+- **Signature:** every release is signed with the same key. An APK with another certificate isn't from here.
+
+  Release certificate, SHA-256: not published yet
+
+[firetv](https://github.com/UkrSoftTech/fire-tv-ua) installs it on a Fire TV Stick, checks this certificate, and gives it the Home button. The rest of this page is FireFrame's own documentation, and its scripts work here too.
+
+### Publish a release
+
+For the maintainer. **Keep a backup of the key outside this repository.** If it's lost, nobody can update: everyone has to uninstall this app and install it again.
+
+Once, in PowerShell, with any Java installed:
+
+1. Make the key. Choose one password, and press Enter if it asks for a second one:
+   ```powershell
+   keytool -genkeypair -keystore $HOME\fireframe-key.jks -alias fireframe -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=UkrSoftTech FireFrame"
+   ```
+2. Show its fingerprints. Put the SHA-256 one into the line above, in lowercase and without colons:
+   ```powershell
+   keytool -list -v -keystore $HOME\fireframe-key.jks -alias fireframe
+   ```
+3. Copy the key, and paste it as the secret `KEYSTORE_BASE64` under *Settings > Secrets and variables > Actions*. Add the password as the secret `KEYSTORE_PASS`:
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\fireframe-key.jks")) | Set-Clipboard
+   ```
+4. Enable workflows under *Actions*. GitHub switches them off in a new fork.
+
+For every release: raise `versionName` and `versionCode` in `app/AndroidManifest.xml`. The code is FireFrame's own code × 100 plus the fork's release, so 1.4.0.2 is 1002. Run `./check-fork.sh`, merge to `main`, and push a tag:
+```powershell
+git tag v1.4.0.1
+```
+```powershell
+git push origin v1.4.0.1
+```
+GitHub builds the APK, checks its version and certificate, and publishes it.
+
 | Amazon's home screen | FireFrame |
 | --- | --- |
 | ![Stock Fire TV home screen with a sports betting ad and autoplaying trailers](docs/before.jpg) | ![FireFrame home screen with a glass dock of apps](docs/home.jpg) |
@@ -83,7 +124,7 @@ Settings > My Fire TV > About. Highlight the device name and press OK 7 times. G
 **2. Open Claude Code on a computer on the same Wi-Fi.** Then paste this:
 
 ```text
-Install FireFrame on my Fire TV: https://github.com/dyascj/FireFrame
+Install FireFrame on my Fire TV: https://github.com/UkrSoftTech/FireFrameUA
 My Fire TV's IP address is <ip address>. It's a <model, from Settings > My Fire TV > About>.
 
 1. Clone the repo. Read README.md, fireframe.sh and debloat.txt before running anything.
@@ -119,14 +160,14 @@ On Linux, install a JDK 17 and the SDK with `sdkmanager`, then set `ANDROID_HOME
 Then:
 
 ```sh
-git clone https://github.com/dyascj/FireFrame.git
-cd FireFrame
+git clone https://github.com/UkrSoftTech/FireFrameUA.git
+cd FireFrameUA
 ./fireframe.sh install 192.168.1.50        # your Fire TV's IP address
 ```
 
 The first time, the TV asks to allow debugging from your computer. Pick "Always allow" and press OK.
 
-Prefer not to build? Download the APK from [Releases](https://github.com/dyascj/FireFrame/releases/latest), copy it to `out/fireframe.apk` in your clone, and run `./fireframe.sh install <ip>`. The script installs it and turns on the Home button service.
+Prefer not to build? Download the APK from [Releases](https://github.com/UkrSoftTech/FireFrameUA/releases/latest), copy it to `out/fireframe.apk` in your clone, and run `./fireframe.sh install <ip>`. The script installs it and turns on the Home button service.
 
 ## Debloat
 
@@ -260,7 +301,7 @@ Fire OS asks for that one OK on every app install outside Amazon's Appstore, so 
 
 Settings > Updates > "Check for updates" checks right away, and Settings > Updates > "Automatic update check" (on or off) controls the daily check. Fire OS 8 is Android 11, which can't install silently (only Android 12 and later can, and only for the app that installed it), so every update needs one OK on the TV.
 
-**Forks.** The updater follows the releases of the repo named in `app/res/values/config.xml` (`update_repo`). A fork that publishes its own releases changes it to its own `owner/name`. Releases must be signed with the same `key.jks` as the build on the TV, or Android refuses the update, so keep that file safe and never commit it.
+**Forks.** The updater follows the releases of the repo named in `app/res/values/config.xml` (`update_repo`), which is this one. A fork of this fork changes it to its own `owner/name`, and needs an app ID and a key of its own. Android refuses an update that is signed with another key than the build on the TV, so keep the key safe and never commit it.
 
 On FireFrame 1.0.0 or 1.0.1, which came before the updater, update by hand once:
 
