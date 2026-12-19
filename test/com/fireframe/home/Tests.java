@@ -30,10 +30,10 @@ public class Tests {
         check("0 C is 32 F", Wmo.toFahrenheit(0) == 32);
         check("100 C is 212 F", Wmo.toFahrenheit(100) == 212);
 
-        // Every weather name the app can show has a German text.
+        // Every weather name the app can show has a German and a French text.
         for (int code = 0; code < 100; code++) {
             String name = Wmo.describe(code);
-            check("German text for " + name, name.isEmpty() || L.DE.containsKey(name));
+            check("German and French text for " + name, name.isEmpty() || (L.DE.containsKey(name) && L.FR.containsKey(name)));
         }
 
         // L.t
@@ -43,6 +43,24 @@ public class Tests {
         check("German settings", L.t("Settings").equals("Einstellungen"));
         check("Unknown text stays as it is", L.t("No such text").equals("No such text"));
         check("Format strings keep %s", String.format(L.t("Weather: %s"), "Berlin").equals("Wetter: Berlin"));
+        L.lang = "fr";
+        check("French settings", L.t("Settings").equals("Paramètres") && L.t("Clear").equals("Dégagé"));
+        check("French format strings keep %s", String.format(L.t("Weather: %s"), "Lyon").equals("Météo : Lyon"));
+        check("French dates", L.locale().equals(java.util.Locale.FRENCH));
+        check("Every German text has a French one", L.FR.keySet().equals(L.DE.keySet()));
+        for (String en : L.DE.keySet()) {
+            check("Same %s count in German for " + en, en.split("%s", -1).length == L.DE.get(en).split("%s", -1).length);
+            check("Same %s count in French for " + en, en.split("%s", -1).length == L.FR.get(en).split("%s", -1).length);
+        }
+        java.util.Locale tv = java.util.Locale.getDefault();
+        L.lang = "auto";
+        java.util.Locale.setDefault(java.util.Locale.FRANCE);
+        check("Auto picks French on a French TV", L.code().equals("fr") && L.t("Settings").equals("Paramètres"));
+        java.util.Locale.setDefault(java.util.Locale.GERMANY);
+        check("Auto picks German on a German TV", L.code().equals("de"));
+        java.util.Locale.setDefault(java.util.Locale.ITALY);
+        check("Auto falls back to English", L.code().equals("en") && L.t("Settings").equals("Settings"));
+        java.util.Locale.setDefault(tv);
 
         // Crash guard (CrashMath.tooMany): 3 crashes within 5 minutes switches safe mode on
         long min = 60 * 1000, now = 100 * min;
