@@ -182,7 +182,7 @@ setup)
   group primevideo n "Prime Video, the biggest app in memory, even when you don't watch it." "Prime Video, which you can still turn on again with 'undo'."
   group youtube n "Amazon's YouTube app (about 87 MB in memory)." "YouTube on this TV, and casting to it from the YouTube phone app."
   group casting n "Fire TV's own screen mirroring and 'fling' receiver." "Mirroring to this TV (Netflix and YouTube casting keep working)."
-  group livetv n "Amazon's Live TV guide, which wakes channel apps in the background." "The Live TV guide; the channel apps keep working."
+  group livetv n "Amazon's Live TV guide, which wakes channel apps in the background." "The Live TV guide; the channel apps keep working. On a TV with Fire TV built in (Toshiba, Insignia and others), the HDMI inputs stop showing picture and sound: say no there."
   group updates n "Automatic system updates: fewer surprises." "Security fixes. Not recommended unless you know why you want it."
   if [ -n "$also" ]; then
     say "Selected: $also"
