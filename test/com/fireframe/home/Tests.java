@@ -45,7 +45,7 @@ public class Tests {
         check("Format strings keep %s", String.format(L.t("Weather: %s"), "Berlin").equals("Wetter: Berlin"));
         L.lang = "fr";
         check("French settings", L.t("Settings").equals("Paramètres") && L.t("Clear").equals("Dégagé"));
-        check("French format strings keep %s", String.format(L.t("Weather: %s"), "Lyon").equals("Météo : Lyon"));
+        check("French format strings keep %s", String.format(L.t("Weather: %s"), "Lyon").equals("Météo\u00a0: Lyon"));
         check("French dates", L.locale().equals(java.util.Locale.FRENCH));
         check("Every German text has a French one", L.FR.keySet().equals(L.DE.keySet()));
         for (String en : L.DE.keySet()) {
