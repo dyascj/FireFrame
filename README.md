@@ -296,6 +296,25 @@ For a slideshow, give it a folder. Photos are resized, copied to the TV and adde
 ./fireframe.sh wallpaper 192.168.1.50 ~/Pictures/holiday/ --slideshow 15
 ```
 
+The minutes can be 1, 5, 15 or 60, and 0 turns the slideshow off.
+
+**On Windows**, `fireframe.ps1` does the same. It needs only `adb`, and runs in the PowerShell that comes with Windows:
+
+```powershell
+.\fireframe.ps1 wallpaper 192.168.1.50 $HOME\Pictures\beach.jpg
+.\fireframe.ps1 wallpaper 192.168.1.50 $HOME\Pictures\holiday -Slideshow 15
+```
+
+If Windows says that running scripts is disabled, start it like this, which allows only this one run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\fireframe.ps1 wallpaper 192.168.1.50 $HOME\Pictures\beach.jpg
+```
+
+The other commands of `fireframe.sh` are not implemented yet in `fireframe.ps1`.
+
+**The photo doesn't show?** FireFrame shows your own photos only when **Settings > Background > Wallpaper source** is All or My photos. Change it there, or add `-ShowMyPhotos` on Windows, which sets it to All.
+
 Sending a folder replaces the photos sent before. USB sticks aren't read directly: Android 11 and newer, which includes Fire OS 8, doesn't let apps browse them.
 
 ## Updating
@@ -367,6 +386,7 @@ It could. If Home stops opening FireFrame after an update, run `./fireframe.sh i
 | `test.sh` | checks the plain Java parts (version compare, weather codes, translations) with just a JDK |
 | `build.sh` | builds the APK with the SDK's own tools, no Gradle, in about ten seconds |
 | `fireframe.sh` | guided setup, install, debloat, wallpaper, weather, memory and undo |
+| `fireframe.ps1` | the same for Windows, so far only wallpaper. `test/fireframe-ps1/tests.ps1` checks it, with a stand-in for adb |
 | `debloat.txt` | every package the debloat can turn off, with notes |
 
 ## Credits

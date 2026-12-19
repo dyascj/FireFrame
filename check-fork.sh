@@ -39,6 +39,10 @@ for script in fireframe.sh test-device.sh; do
   if grep -qF -e '$PKG/.' -e '$PKG/$PKG' "$script"; then problem "$script builds a class name from the app ID."; fi
 done
 
+for name_in_ps1 in "'$ID'" "'$ID/com.fireframe.home.MainActivity'"; do
+  grep -qF "$name_in_ps1" fireframe.ps1 || problem "fireframe.ps1 doesn't name $name_in_ps1."
+done
+
 dock=$(sed -n '/ DEFAULT_DOCK = {/,/};/p' "$HOME_SCREEN" | grep -o '"[^"]*"' | head -6 | tr -d '"' | tr '\n' ' ')
 [ "$dock" = "$DOCK " ] || problem "The dock in HomeScreen.java doesn't start with the fork's own apps."
 

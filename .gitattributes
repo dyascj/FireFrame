@@ -1,3 +1,5 @@
 # The scripts run on Linux and macOS, also when they were checked out on Windows.
 *.sh text eol=lf
 debloat.txt text eol=lf
+# And this one on Windows.
+*.ps1 text eol=crlf
