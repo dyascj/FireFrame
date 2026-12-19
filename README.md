@@ -204,7 +204,7 @@ Apps are disabled, not deleted. [debloat.txt](debloat.txt) lists every package w
 | `alexa` | Alexa and its media, calling, smart home and multi-room audio services | voice search on the mic button. Other users report an "Unable to detect your remote" message and the package switching itself on again on some devices; not tested here (the group was switched on briefly in a measurement, not used day to day) |
 | `primevideo` | Prime Video | Prime Video |
 | `youtube` | Amazon's YouTube app (about 87 MB in memory) | YouTube on this TV, and casting to it from the YouTube phone app |
-| `livetv` | Amazon's Live TV guide | the guide. Channel apps like Tubi and Fubo still work on their own. |
+| `livetv` | Amazon's Live TV guide | the guide. Channel apps like Tubi and Fubo still work on their own. **Not for TVs with Fire TV built in** (Toshiba, Insignia and others): there the HDMI inputs show no picture or sound without it |
 | `amazonapps` | Amazon Music, Amazon Photos, Silk Browser, IMDb TV | those apps |
 | `telemetry` | more analytics and tracking: event pipelines, usage statistics, advertising ID, surveys, promotions | nothing you'd use. Goes deeper than `safe`, so Fire OS may refuse some, and they are skipped |
 | `screensaver` | Amazon's screensaver and Ambient-TV, which fetch pictures from Amazon on an idle stick | Amazon's screensaver. The TV goes dark or to sleep instead |

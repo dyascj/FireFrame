@@ -86,7 +86,8 @@ casting    com.amazon.cast.sink                     # Display Mirroring
 casting    com.amazon.awvflingreceiver              # Amazon's built-in cast receiver
 
 # Amazon's Live TV guide. It wakes channel apps (Tubi, Fubo, Netflix...) in the background to fill
-# a Live tab that FireFrame doesn't have. The apps themselves keep working.
+# a Live tab that FireFrame doesn't have. The apps themselves keep working. Not on a TV with Fire TV
+# built in: there the HDMI inputs need it, and show no picture or sound without it (#26).
 livetv     com.amazon.tv.livetv                     # Live TV guide
 
 # Automatic system updates. Fewer surprises, but no security fixes either.
