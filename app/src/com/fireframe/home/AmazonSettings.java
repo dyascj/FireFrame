@@ -76,6 +76,7 @@ final class AmazonSettings {
                     WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, HomeService.HIDDEN, PixelFormat.TRANSLUCENT));
             attached = true;
+            main.postDelayed(preload, 10000); // not at once: the TV may just be starting
             listen(false); // in case the last process ended while the settings were open
         } catch (RuntimeException e) {
             Log.w("FireFrame", "No window over Amazon's settings", e);
@@ -84,6 +85,7 @@ final class AmazonSettings {
 
     void detach() {
         leave();
+        main.removeCallbacks(preload);
         if (attached) {
             try { wm.removeViewImmediate(view); } catch (RuntimeException e) { /* already gone */ }
         }
@@ -190,16 +192,24 @@ final class AmazonSettings {
         open = true;
         listen(true);
         view.setVisibility(View.VISIBLE);
+        load();
+        return true;
+    }
+
+    // Loading the table takes a few tenths of a second, longer than a page may stay covered.
+    private final Runnable preload = new Runnable() {
+        @Override public void run() { if (attached && wanted()) load(); }
+    };
+
+    private void load() {
         if (thread == null) {
             thread = new HandlerThread("amazon-settings");
             thread.start();
             reader = new Handler(thread.getLooper());
         }
-        if (!loaded) {
-            loaded = true;
-            reader.post(this::load); // before the first reading, on the same thread
-        }
-        return true;
+        if (loaded) return;
+        loaded = true;
+        reader.post(this::readTable); // before the first reading, on the same thread
     }
 
     // Something else is in front: draw nothing, and stop listening.
@@ -243,13 +253,14 @@ final class AmazonSettings {
         service.setServiceInfo(info);
     }
 
-    private void load() {
+    private void readTable() {
         try (InputStream in = service.getAssets().open("amazon-uk.txt")) {
             ByteArrayOutputStream all = new ByteArrayOutputStream();
             byte[] part = new byte[16384];
             for (int n; (n = in.read(part)) > 0; ) all.write(part, 0, n);
             AmazonTexts texts = AmazonTexts.parse(all.toString("UTF-8"));
             main.post(() -> copy.use(texts));
+            texts.find("no such text"); // looks through all patterns, so that they are ready before they are needed
         } catch (Throwable t) {
             main.post(() -> { loaded = false; fail(t); });
         }

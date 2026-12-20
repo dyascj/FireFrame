@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 final class AmazonTexts {
     // Android's placeholders, such as %s, %1$s or %.1f, and Amazon's own, such as $(pn) for the product's name.
     private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\(\\w+\\)|%(?:\\d+\\$)?(?:\\.\\d+)?[sdf]");
+    private static final Pattern SPACES = Pattern.compile("[\\s\\u00a0]+"); // compiled once: loading takes long enough
     private static final int MIN_LETTERS = 3; // beside the placeholders: "%s" alone would match everything
     // What Amazon fills in is a number, or a name. "Connected to the internet" isn't "Connected to %s": words like
     // these, or the end of a sentence, mean that the pattern only happens to fit.
@@ -23,7 +24,8 @@ final class AmazonTexts {
 
     // An English text with placeholders, as a pattern for what Amazon makes of it.
     private static final class Template {
-        final Pattern pattern;
+        private final String regex;
+        private Pattern pattern; // made when it's first needed
         final List<String> names;
         final String uk;
         final int letters;
@@ -42,7 +44,7 @@ final class AmazonTexts {
             }
             regex.append(Pattern.quote(percent(en.substring(at))));
             fixed.append(en.substring(at));
-            pattern = Pattern.compile(regex.toString());
+            this.regex = regex.toString();
             int n = 0;
             for (int i = 0; i < fixed.length(); i++) if (Character.isLetter(fixed.charAt(i))) n++;
             letters = n;
@@ -50,6 +52,7 @@ final class AmazonTexts {
 
         // The Ukrainian text with the values Amazon put into the English one; null if this isn't that text.
         String fill(String text) {
+            if (pattern == null) pattern = Pattern.compile(regex);
             Matcher m = pattern.matcher(text);
             if (!m.matches()) return null;
             Map<String, String> values = new HashMap<>();
@@ -137,7 +140,7 @@ final class AmazonTexts {
 
     // Amazon breaks lines where its own layout needs it, so spaces and line breaks are all the same.
     private static String normal(String s) {
-        return s.replaceAll("[\\s\\u00a0]+", " ").trim();
+        return SPACES.matcher(s).replaceAll(" ").trim();
     }
 
     private static String percent(String s) { return s.replace("%%", "%"); }
@@ -145,6 +148,7 @@ final class AmazonTexts {
     // The placeholders of a text. Those without a number are told apart by their order.
     private static List<String> names(String s) {
         List<String> names = new ArrayList<>();
+        if (s.indexOf('%') < 0 && s.indexOf('$') < 0) return names; // most texts
         Matcher m = PLACEHOLDER.matcher(s);
         for (int i = 1; m.find(); i++) {
             String name = m.group();
