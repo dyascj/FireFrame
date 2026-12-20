@@ -1,0 +1,83 @@
+# Amazon's settings in Ukrainian. See AmazonTexts for how these texts are used.
+#
+# "en:" is Amazon's English text, exactly as the TV shows it, "uk:" the Ukrainian one. \n is a line break.
+# Keep the placeholders: %1$s and the like, and $(pn), which Amazon replaces with the name of the product.
+# The English texts are Amazon's. They're only here to recognise a page, see THIRD_PARTY_NOTICES.md.
+
+# ---- The grid ----
+
+en: Settings
+uk: Налаштування
+
+en: Network
+uk: Мережа
+
+en: My Fire TV
+uk: Мій Fire TV
+
+en: Account & Profile Settings
+uk: Обліковий запис і профіль
+
+en: Applications
+uk: Застосунки
+
+en: Display & Sounds
+uk: Екран і звук
+
+en: Controllers & Bluetooth Devices
+uk: Пульти та пристрої Bluetooth
+
+en: Preferences
+uk: Параметри
+
+en: Equipment\nControl
+uk: Керування технікою
+
+en: Live TV
+uk: Телебачення
+
+en: Notifications
+uk: Сповіщення
+
+en: Alexa
+uk: Alexa
+
+en: Accessibility
+uk: Спеціальні можливості
+
+en: Help
+uk: Довідка
+
+# ---- Everywhere ----
+
+en: ON
+uk: Увімк.
+
+en: OFF
+uk: Вимк.
+
+# ---- Display & Sounds ----
+
+en: Alexa Home Theater
+uk: Домашній кінотеатр Alexa
+
+en: Screensaver
+uk: Заставка
+
+en: Display
+uk: Екран
+
+en: Audio
+uk: Звук
+
+en: Enable Display Mirroring
+uk: Увімкнути дублювання екрана
+
+en: HDMI CEC Device Control
+uk: Керування пристроями через HDMI CEC
+
+en: Audio and Video Diagnostics
+uk: Діагностика звуку та відео
+
+en: Matter Casting
+uk: Трансляція через Matter

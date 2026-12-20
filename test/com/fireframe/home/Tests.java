@@ -262,6 +262,8 @@ public class Tests {
         check("a package that only starts like Amazon's launcher is another app",
                 !BootMath.openAtBoot(amazon + ".extra/x.HomeActivity", amazon));
 
+        AmazonTests.run(); // Amazon's settings in Ukrainian
+
         if (failed > 0) { System.out.println(failed + " failed"); System.exit(1); }
         System.out.println("All checks passed");
     }
