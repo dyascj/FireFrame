@@ -22,7 +22,7 @@ en: Applications
 uk: Застосунки
 
 en: Display & Sounds
-uk: Екран і звук
+uk: Екран і звуки
 
 en: Controllers & Bluetooth Devices
 uk: Пульти та пристрої Bluetooth
@@ -201,7 +201,7 @@ en: Press OK to reset Advertising ID
 uk: Натисніть OK, щоб скинути рекламний ідентифікатор
 
 en: Press SELECT to confirm forgetting %s.
-uk: Натисніть OK, щоб підтвердити: забути %s.
+uk: Натисніть OK, щоб підтвердити забуття %s.
 
 en: Press  to uninstall
 uk: Натисніть , щоб видалити
@@ -219,7 +219,7 @@ en: Reset Advertising ID
 uk: Скинути рекламний ідентифікатор
 
 en: Reset and Keep Recorded Programs
-uk: Скинути, але зберегти записані передачі
+uk: Скинути й зберегти записані передачі
 
 en: Reset and Remove Recorded Programs
 uk: Скинути й видалити записані передачі
@@ -544,10 +544,10 @@ uk: Ваш рекламний ідентифікатор
 # ---- Network ----
 
 en: %1$s\n(Disconnected)
-uk: %1$s\n(від’єднано)
+uk: %1$s\n(Від’єднано)
 
 en: %s with problems
-uk: %s, є проблеми
+uk: %s з проблемами
 
 en: %s: Connection Problem
 uk: %s: проблема зі з’єднанням
@@ -763,7 +763,7 @@ en: Power on with LAN and Wi-Fi
 uk: Увімкнення через LAN і Wi-Fi
 
 en: Press  to check network status.
-uk: Натисніть   , щоб перевірити стан мережі.
+uk: Натисніть  >|| , щоб перевірити стан мережі.
 
 en: Reboot Fire TV
 uk: Перезапустіть Fire TV
@@ -996,7 +996,7 @@ en: DISABLED
 uk: ВИМКНЕНО
 
 en: Display and Sounds
-uk: Екран і звук
+uk: Екран і звуки
 
 en: Display Settings
 uk: Налаштування екрана
