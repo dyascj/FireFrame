@@ -19,6 +19,9 @@ final class AmazonTests {
     static void run() throws Exception {
         texts();
         pages();
+        opening();
+        following();
+        steppingAside();
     }
 
     // ---- The table ----
@@ -192,5 +195,176 @@ final class AmazonTests {
                 ? new AmazonNode("bar", "android.widget.SeekBar", "", "", 0, 0, 9, 9, false, true, false, new ArrayList<>()) : n)).plainRows);
         check("what isn't visible doesn't count", AmazonPage.of(change(raw, n -> n.text.equals("Audio")
                 ? new AmazonNode("icon", "android.widget.ImageView", "", "", 0, 0, 9, 9, false, false, false, new ArrayList<>()) : n)).plainRows);
+    }
+
+    // ---- What is drawn ----
+
+    static final AmazonTexts TEXTS = table("Display & Sounds", "Alexa Home Theater", "Screensaver", "Display", "Audio", "ON", "OFF",
+            "Enable Display Mirroring", "HDMI CEC Device Control", "Audio and Video Diagnostics", "See All Networks", "Network");
+
+    static AmazonPage page(String name) throws Exception {
+        return AmazonPage.of(read(name));
+    }
+
+    // A list page with these rows, the selected one marked with "*". A row can have a line under it: "Wi-Fi/ON".
+    static AmazonPage list(String heading, boolean atTop, String... rows) {
+        AmazonPage p = new AmazonPage();
+        p.kind = AmazonPage.Kind.LIST;
+        p.title = p.heading = heading;
+        p.atTop = atTop;
+        p.titleBox = p.listBox = p.selectedBox = new int[4];
+        for (String row : rows) {
+            AmazonPage.Row r = new AmazonPage.Row();
+            if (row.startsWith("*")) p.selected = p.rows.size();
+            String[] both = row.replace("*", "").split("/");
+            r.title = both[0];
+            r.sub = both.length > 1 ? both[1] : null;
+            r.box = new int[4];
+            p.rows.add(r);
+        }
+        return p;
+    }
+
+    static AmazonCopy showing(AmazonPage page) {
+        AmazonCopy c = new AmazonCopy(TEXTS);
+        c.read(page, 1000, 1000);
+        return c;
+    }
+
+    static String titles(AmazonCopy.Frame f) {
+        StringBuilder s = new StringBuilder();
+        for (AmazonCopy.Line l : f.lines) s.append(l.heading ? "#" : "").append(l.index).append(':').append(l.title.replace("Текст: ", "")).append(l.sub == null ? "" : "/" + l.sub.replace("Текст: ", "")).append(", ");
+        return s.toString();
+    }
+
+    static void opening() throws Exception {
+        AmazonPage display = page("display-and-sounds"), unknown = page("help"), grid = page("grid");
+
+        AmazonCopy c = new AmazonCopy(TEXTS);
+        check("nothing to draw at first", c.frame(0).empty() && c.wakeAt() == -1);
+        c.gridOpened(500);
+        check("the grid opens under a cover", c.frame(500).cover && !c.frame(500).empty());
+        c.read(grid, 600, 650);
+        check("which goes once the grid is read", !c.frame(650).cover);
+        c.windowAdded(1000);
+        check("a page opens under a cover", c.frame(1000).cover);
+        c.read(null, 1050, 1100);
+        c.read(unknown, 1150, 1200);
+        c.read(grid, 1200, 1250);
+        check("still covered while the page is being built", c.frame(1300).cover);
+        check("looks again by itself", c.wakeAt() == 1700);
+        check("gives up", !c.frame(1699).empty() && c.frame(1700).empty() && c.wakeAt() == -1);
+        c.read(display, 1750, 1800);
+        check("a page that comes later still gets its copy", c.frame(1800).parts.list);
+
+        c = new AmazonCopy(TEXTS);
+        c.gridOpened(1000);
+        c.windowAdded(2000);
+        c.read(display, 2200, 2300);
+        AmazonCopy.Frame f = c.frame(2300);
+        check("the copy replaces the cover", !f.cover && f.parts.title && f.parts.list && !f.moving && f.position == 0);
+        check("with its heading and rows", titles(f).startsWith("#-1:Display & Sounds, 0:Alexa Home Theater, 1:Screensaver, 2:Display, 3:Audio, "));
+        check("a row without a translation shows Amazon's text", titles(showing(list("Display", true, "*Audio", "Netflix")).frame(1000)).contains("1:Netflix"));
+        check("no heading once the list has moved", !titles(showing(page("display-and-sounds-audio")).frame(1000)).contains("#"));
+
+        c = new AmazonCopy(TEXTS);
+        c.windowAdded(1000);
+        check("a window doesn't cover anything without the grid", c.frame(1000).empty());
+        c.read(display, 1000, 1100);
+        c.windowAdded(1200);
+        check("nor over a page", !c.frame(1200).cover && c.frame(1200).parts.list);
+    }
+
+    static void following() throws Exception {
+        AmazonCopy c = showing(page("display-and-sounds"));
+        check("a known row at once", c.focused("Screensaver", 3000));
+        AmazonCopy.Frame f = c.frame(3110);
+        check("slides", f.moving && f.position > 0.5f && f.position < 1);
+        check("arrives", c.frame(3220).position == 1 && !c.frame(3220).moving);
+        check("an unknown row waits for the reading", !c.focused("Matter Casting", 3300) && c.frame(3600).position == 1);
+        c.read(page("display-and-sounds-audio"), 3390, 3400);
+        check("the reading wins", c.frame(3620).position == 3);
+        check("rows that left the screen are remembered", titles(c.frame(3620)).contains("0:Alexa Home Theater, 1:Screensaver, 2:Display, 3:Audio"));
+        check("and new ones added", titles(c.frame(3620)).contains("5:HDMI CEC Device Control/ON, 6:Audio and Video Diagnostics, 7:Matter Casting"));
+        check("the heading too", titles(c.frame(3620)).startsWith("#-1:Display & Sounds"));
+
+        c = showing(list("Display", true, "*Audio", "Screensaver", "Display", "Alexa Home Theater", "A", "B"));
+        float last = 0;
+        boolean back = false;
+        String[] down = {"Screensaver", "Display", "Alexa Home Theater", "A", "B"};
+        for (int i = 0; i < down.length; i++) {
+            c.focused(down[i], 2000 + 30 * i);
+            float p = c.frame(2010 + 30 * i).position;
+            back |= p < last;
+            last = p;
+        }
+        c.read(list("Display", true, "Audio", "Screensaver", "Display", "*Alexa Home Theater", "A", "B"), 2100, 2130);
+        for (int t = 2130; t < 2400; t += 10) {
+            float p = c.frame(t).position;
+            back |= p < last;
+            last = p;
+        }
+        check("a burst ends at its last row", last == 5);
+        check("without jumping back for an older reading", !back);
+
+        c = showing(list("Display", true, "*Audio", "Screensaver", "Audio"));
+        check("two rows with the same name wait for the reading", !c.focused("Audio", 2000) && c.frame(2300).position == 0);
+        c.read(list("Display", true, "Audio", "Screensaver", "*Audio"), 2310, 2320);
+        check("which tells them apart", c.frame(2600).position == 2);
+
+        c = showing(list("Display", true, "*Audio/ON", "Screensaver"));
+        check("a switch", titles(c.frame(1000)).contains("0:Audio/ON"));
+        c.read(list("Display", true, "*Audio/OFF", "Screensaver"), 1100, 1110);
+        check("after switching it", titles(c.frame(1110)).contains("0:Audio/OFF") && c.frame(1110).position == 0);
+
+        c.read(list("Audio", true, "*Display", "Audio"), 1200, 1210);
+        check("another page starts afresh", titles(c.frame(1210)).equals("#-1:Audio, 0:Display, 1:Audio, ") && !c.frame(1210).moving);
+
+        c = showing(list("Display", true, "*Audio", "Screensaver", "Display"));
+        c.read(list("Display", true, "Audio", "Alexa Home Theater", "*Screensaver", "Display"), 1100, 1110);
+        check("a row that is new in the middle", titles(c.frame(1500)).equals("#-1:Display, 0:Audio, 1:Alexa Home Theater, 2:Screensaver, 3:Display, ") && c.frame(1500).position == 2);
+    }
+
+    static void steppingAside() throws Exception {
+        AmazonPage display = page("display-and-sounds"), question = page("reset-question");
+
+        AmazonCopy c = showing(display);
+        c.read(question, 1100, 1110);
+        check("a question is never hidden", c.frame(1110).empty());
+
+        c = showing(display);
+        c.read(null, 2000, 2010);
+        check("a failed reading changes nothing yet", c.frame(2500).parts.list && c.wakeAt() == 2710);
+        c.read(null, 2600, 2610);
+        check("several end the copy", c.frame(2709).parts.list && c.frame(2710).empty());
+        c = showing(display);
+        c.read(null, 2000, 2010);
+        c.read(display, 2300, 2310);
+        check("unless one succeeds", c.frame(3000).parts.list && c.wakeAt() == -1);
+        c = showing(display);
+        c.read(list("Display & Sounds", true, "Screensaver", "Display"), 2000, 2010);
+        check("a list without a selected row counts as failed", c.frame(2500).parts.list && c.frame(2710).empty());
+        c = showing(display);
+        c.read(page("keyboard"), 2000, 2010);
+        check("the page under the keyboard is left alone at once", c.frame(2010).empty());
+
+        c = showing(display);
+        c.leave();
+        check("leaving empties the copy", c.frame(2000).empty());
+        c = new AmazonCopy(TEXTS);
+        c.gridOpened(1000);
+        c.leave();
+        c.windowAdded(1010);
+        check("also under the cover, and Home's window brings none back", c.frame(1010).empty() && c.wakeAt() == -1);
+
+        c = showing(list("Display", true, "*Audio", "Screensaver", "Netflix"));
+        c.read(list("Display", false, "Screensaver", "Netflix", "*Plex", "YouTube", "Megogo"), 1100, 1110);
+        check("fewer translations further down don't take the list back", c.frame(1110).parts.list);
+        AmazonPage icons = list("Display", false, "Netflix", "*Plex", "YouTube");
+        icons.plainRows = false;
+        c.read(icons, 1200, 1210);
+        check("an icon does", !c.frame(1210).parts.list);
+        c.read(list("Display", true, "*Audio", "Screensaver", "Netflix"), 1300, 1310);
+        check("for as long as the page is open, with a caption instead", !c.frame(1310).parts.list && c.frame(1310).parts.caption);
     }
 }
