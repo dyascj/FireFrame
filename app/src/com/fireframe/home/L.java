@@ -133,6 +133,7 @@ final class L {
             {"Never", "Nie"},
             {"App names in the drawer", "App-Namen in der Übersicht"},
             {"Quick menu (Beta)", "Schnellmenü (Beta)"},
+            {"Fire TV settings in Ukrainian (Beta)", "Fire-TV-Einstellungen auf Ukrainisch (Beta)"},
             {"Block Amazon home screen", "Amazon-Startbildschirm sperren"},
             {"Profiles", "Profile"},
             {"Sleep", "Ruhemodus"},

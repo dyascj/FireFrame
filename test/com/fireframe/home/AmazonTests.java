@@ -242,11 +242,11 @@ final class AmazonTests {
 
         AmazonCopy c = new AmazonCopy(TEXTS);
         check("nothing to draw at first", c.frame(0).empty() && c.wakeAt() == -1);
-        c.gridOpened(500);
+        c.gridOpened(7, 500, true);
         check("the grid opens under a cover", c.frame(500).cover && !c.frame(500).empty());
         c.read(grid, 600, 650);
         check("which goes once the grid is read", !c.frame(650).cover);
-        c.windowAdded(1000);
+        c.windowAdded(8, 1000);
         check("a page opens under a cover", c.frame(1000).cover);
         c.read(null, 1050, 1100);
         c.read(unknown, 1150, 1200);
@@ -258,8 +258,8 @@ final class AmazonTests {
         check("a page that comes later still gets its copy", c.frame(1800).parts.list);
 
         c = new AmazonCopy(TEXTS);
-        c.gridOpened(1000);
-        c.windowAdded(2000);
+        c.gridOpened(7, 1000, true);
+        c.windowAdded(8, 2000);
         c.read(display, 2200, 2300);
         AmazonCopy.Frame f = c.frame(2300);
         check("the copy replaces the cover", !f.cover && f.parts.title && f.parts.list && !f.moving && f.position == 0);
@@ -267,11 +267,26 @@ final class AmazonTests {
         check("a row without a translation shows Amazon's text", titles(showing(list("Display", true, "*Audio", "Netflix")).frame(1000)).contains("1:Netflix"));
         check("no heading once the list has moved", !titles(showing(page("display-and-sounds-audio")).frame(1000)).contains("#"));
 
+        // Android may report the grid's window as added only after it has opened.
         c = new AmazonCopy(TEXTS);
-        c.windowAdded(1000);
+        c.gridOpened(7, 1000, true);
+        c.windowAdded(7, 1005);
+        c.read(grid, 1050, 1100);
+        check("the grid's own window isn't a page", !c.frame(1100).cover);
+        c.windowAdded(8, 3000);
+        check("another one is", c.frame(3000).cover);
+
+        c = new AmazonCopy(TEXTS);
+        c.gridOpened(7, 1000, false);
+        check("no cover over a grid that can be seen already", c.frame(1000).empty() && c.wakeAt() == 1700);
+        c.windowAdded(8, 2000);
+        check("but over the page that opens from it", c.frame(2000).cover);
+
+        c = new AmazonCopy(TEXTS);
+        c.windowAdded(8, 1000);
         check("a window doesn't cover anything without the grid", c.frame(1000).empty());
         c.read(display, 1000, 1100);
-        c.windowAdded(1200);
+        c.windowAdded(8, 1200);
         check("nor over a page", !c.frame(1200).cover && c.frame(1200).parts.list);
     }
 
@@ -326,6 +341,12 @@ final class AmazonTests {
     }
 
     static void steppingAside() throws Exception {
+        AmazonCopy w = showing(AmazonPage.of(select(read("network"), "See All Networks")));
+        check("the caption", "Текст: See All Networks".equals(w.frame(1000).captionTitle) && w.frame(1000).captionText == null);
+        AmazonPage explained = AmazonPage.of(select(read("network"), "See All Networks"));
+        explained.details = "Screensaver";
+        check("with the description, if it has a translation", "Текст: Screensaver".equals(showing(explained).frame(1000).captionText));
+
         AmazonPage display = page("display-and-sounds"), question = page("reset-question");
 
         AmazonCopy c = showing(display);
@@ -348,13 +369,22 @@ final class AmazonTests {
         c.read(page("keyboard"), 2000, 2010);
         check("the page under the keyboard is left alone at once", c.frame(2010).empty());
 
+        // After the keyboard closes, the first reading can come before a row is selected again.
+        c = showing(display);
+        c.read(page("keyboard"), 2000, 2010);
+        check("nothing to wait for while the keyboard is open", c.wakeAt() == -1);
+        c.read(null, 5000, 5010);
+        check("a reading without a result is repeated for a moment", c.frame(5010).empty() && c.wakeAt() == 5710);
+        c.read(null, 5600, 5610);
+        check("but not forever", c.wakeAt() == 5710 && c.frame(5710).empty() && c.wakeAt() == -1);
+
         c = showing(display);
         c.leave();
         check("leaving empties the copy", c.frame(2000).empty());
         c = new AmazonCopy(TEXTS);
-        c.gridOpened(1000);
+        c.gridOpened(7, 1000, true);
         c.leave();
-        c.windowAdded(1010);
+        c.windowAdded(8, 1010);
         check("also under the cover, and Home's window brings none back", c.frame(1010).empty() && c.wakeAt() == -1);
 
         c = showing(list("Display", true, "*Audio", "Screensaver", "Netflix"));

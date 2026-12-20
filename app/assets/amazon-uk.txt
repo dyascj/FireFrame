@@ -81,3 +81,11 @@ uk: Діагностика звуку та відео
 
 en: Matter Casting
 uk: Трансляція через Matter
+
+# ---- Network ----
+
+en: See All Networks
+uk: Показати всі мережі
+
+en: Join Other Network
+uk: Під’єднатися до іншої мережі

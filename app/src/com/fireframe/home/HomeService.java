@@ -52,6 +52,7 @@ public class HomeService extends AccessibilityService {
     boolean added, showing, hideWhenMenusClose, hudOpen;
     long hudClosedUntil; // while closing, Amazon's menu must not bring ours up again
     boolean safeToasted; // the "paused" message is shown once per service lifetime
+    AmazonSettings amazon; // lays a Ukrainian copy over Amazon's settings
     final Runnable hideNow = this::hide;
     // Amazon's launcher sends this, unguarded, from its own goHome. It can reach us a little before the
     // launcher's window has drawn, so we cover sooner than the accessibility event alone would let us.
@@ -60,6 +61,7 @@ public class HomeService extends AccessibilityService {
             // The launcher sends it when FireFrame opens Amazon's home screen, too: that isn't Home.
             if (SystemClock.elapsedRealtime() < ignoreHomeUntil) return;
             pausedUntil = 0;
+            if (amazon != null) amazon.leave();
             cover();
         }
     };
@@ -71,6 +73,9 @@ public class HomeService extends AccessibilityService {
         forSettings = settings;
         settingsShown = false;
         hideOverlay();
+        if (running != null && running.amazon != null) {
+            if (settings) running.amazon.prepare(); else running.amazon.leave();
+        }
     }
 
     static boolean isSettingsPackage(String p) {
@@ -90,6 +95,7 @@ public class HomeService extends AccessibilityService {
     static void appShown() {
         HomeWatcher.appShown();
         HomeService s = running;
+        if (s != null && s.amazon != null) s.amazon.leave();
         if (s == null || !s.showing) return;
         if (s.overlay.layers.isEmpty()) s.hide();
         else s.hideWhenMenusClose = true;
@@ -145,6 +151,8 @@ public class HomeService extends AccessibilityService {
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, HIDDEN, PixelFormat.OPAQUE);
         attach();
+        amazon = new AmazonSettings(this, wm); // above the home screen, below the night veil
+        amazon.attach();
         registerReceiver(homePressed, new IntentFilter("com.amazon.tv.launcher.HOME_PRESSED"));
     }
 
@@ -152,6 +160,7 @@ public class HomeService extends AccessibilityService {
     public boolean onUnbind(Intent intent) {
         unregisterReceiver(homePressed);
         setNightVeil(0); // needs running, so before it is cleared below
+        if (amazon != null) amazon.detach();
         if (added) wm.removeViewImmediate(overlay);
         added = false;
         running = null;
@@ -173,6 +182,11 @@ public class HomeService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent e) {
+        if (amazon != null) amazon.event(e);
+        // While Amazon's settings are open, AmazonSettings asks for more kinds of events. Below, every event of
+        // Amazon's launcher means that its home screen opens, so they must not get there.
+        if (e.getEventType() != AccessibilityEvent.TYPE_WINDOWS_CHANGED
+                && e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
         // Amazon's menu window is listed as soon as it is added, before its content draws: earlier than window-state.
         if (e.getEventType() == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
             if (hudOpen || !"on".equals(Updater.prefs(this).getString("hud", QuickMenu.HUD_DEFAULT)) || Safe.active(this)) return;
@@ -222,6 +236,7 @@ public class HomeService extends AccessibilityService {
         if (SystemClock.elapsedRealtime() < hudClosedUntil) return; // it is being closed: its window changing isn't a new menu
         if (overlay == null || hudOpen || !attach()) return;
         hudOpen = true;
+        if (amazon != null) amazon.leave();
         overlay.removeCallbacks(hideNow);
         if (!showing) {
             showing = true;
@@ -347,6 +362,7 @@ public class HomeService extends AccessibilityService {
 
     void show() {
         if (overlay == null || !attach()) return;
+        if (amazon != null) amazon.leave();
         overlay.removeCallbacks(hideNow);
         boolean appearing = !showing; // Home again: back to the dock, menus closed
         if (appearing) {

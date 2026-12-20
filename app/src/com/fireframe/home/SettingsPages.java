@@ -107,6 +107,7 @@ final class SettingsPages {
         new Setting("Night mode", NIGHT_SETTINGS),
         new Setting("Dock and apps", DOCK_SETTINGS),
         new Setting("amazon_block", "Block Amazon home screen", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
+        new Setting("amazon_uk", "Fire TV settings in Ukrainian (Beta)", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV), // shown only in Ukrainian (openSettingsPage)
         new Setting("Updates", UPDATE_SETTINGS),
         new Setting("hud", "Quick menu (Beta)", QuickMenu.HUD_DEFAULT, new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
         new Setting("welcome_open", "Setup guide", "", null, null), // not a value: OK opens the guide (Welcome)
@@ -206,6 +207,7 @@ final class SettingsPages {
                 value.setText(settingValue(st));
                 // Shown as soon as a check finds a newer release, not only on the next open of this page.
                 if ("update_install".equals(st.key)) row.setVisibility(Updater.available(s.ctx) == null ? View.GONE : View.VISIBLE);
+                if ("amazon_uk".equals(st.key)) row.setVisibility(AmazonSettings.possible() ? View.VISIBLE : View.GONE);
             });
             row.setOnClickListener(v -> {
                 if (st.sub != null) {

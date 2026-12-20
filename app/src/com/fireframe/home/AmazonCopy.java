@@ -32,14 +32,16 @@ final class AmazonCopy {
         List<Line> lines = new ArrayList<>();
         float position;              // the index of the line in the selected place, with a fraction while sliding
         boolean moving;
+        String captionTitle, captionText; // if parts.caption; the text can be null
 
         boolean empty() {
             return !cover && !parts.title && !parts.list && !parts.details && !parts.caption;
         }
     }
 
-    private final AmazonTexts texts;
+    private AmazonTexts texts;
     private boolean inGrid, coversGrid;
+    private int gridWindow;
     private long coverEnds = -1, failsAt = -1; // when to give up on the cover, and on the page; -1 for not
     private AmazonPage page;
     private AmazonPage.Parts parts = new AmazonPage.Parts();
@@ -53,16 +55,24 @@ final class AmazonCopy {
 
     AmazonCopy(AmazonTexts texts) { this.texts = texts; }
 
-    // Amazon's grid comes to the front.
-    void gridOpened(long now) {
+    // The table takes a moment to load. Nothing is known without it.
+    void use(AmazonTexts loaded) { texts = loaded; }
+
+    // Amazon's grid comes to the front. Covered until it's read, unless it can be seen already: then a cover would
+    // only flicker.
+    void gridOpened(int window, long now, boolean cover) {
         forget();
-        inGrid = coversGrid = true;
-        coverEnds = now + GIVE_UP_MS;
+        inGrid = true;
+        gridWindow = window;
+        coversGrid = cover;
+        coverEnds = cover ? now + GIVE_UP_MS : -1;
+        failsAt = cover ? -1 : now + GIVE_UP_MS; // until then, it's worth looking again
     }
 
-    // Another window is there. From the grid, that is a page: cover it before it draws.
-    void windowAdded(long now) {
-        if (!inGrid) return;
+    // Another window is there. From the grid, that is a page: cover it before it draws. The grid's own window can be
+    // reported after the grid has opened, and isn't one.
+    void windowAdded(int window, long now) {
+        if (!inGrid || window == gridWindow) return;
         coversGrid = false;
         coverEnds = now + GIVE_UP_MS;
     }
@@ -88,7 +98,7 @@ final class AmazonCopy {
         expire(now);
         boolean list = read != null && read.kind == AmazonPage.Kind.LIST;
         if (read == null || list && read.selected < 0) {
-            if (page != null && failsAt < 0) failsAt = now + GIVE_UP_MS;
+            if (coverEnds < 0 && failsAt < 0) failsAt = now + GIVE_UP_MS; // until then, it's read again
             return;
         }
         failsAt = -1;
@@ -221,6 +231,10 @@ final class AmazonCopy {
         f.page = page;
         f.parts = parts;
         f.lines = lines;
+        if (parts.caption) {
+            f.captionTitle = texts.find(page.rows.get(page.selected).title);
+            f.captionText = texts.find(page.details);
+        }
         f.position = position(now);
         f.moving = now - slideStart < SLIDE_MS;
         return f;

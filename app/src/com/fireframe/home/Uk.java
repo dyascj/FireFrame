@@ -131,6 +131,7 @@ final class Uk {
             {"Never", "Ніколи"},
             {"App names in the drawer", "Назви у списку застосунків"},
             {"Quick menu (Beta)", "Швидке меню (бета)"},
+            {"Fire TV settings in Ukrainian (Beta)", "Налаштування Fire TV українською (бета)"},
             {"Block Amazon home screen", "Блокувати головний екран Amazon"},
             {"Profiles", "Профілі"},
             {"Sleep", "Режим сну"},
