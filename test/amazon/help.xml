@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hierarchy>
+ <node package="com.amazon.tv.csapp" class="android.widget.FrameLayout" bounds="[0,0][1920,1080]">
+  <node package="com.amazon.tv.csapp" class="android.widget.LinearLayout" bounds="[0,0][1920,1080]">
+   <node package="com.amazon.tv.csapp" class="android.widget.FrameLayout" resource-id="android:id/content" bounds="[0,0][1920,1080]">
+    <node package="com.amazon.tv.csapp" class="android.widget.FrameLayout" resource-id="com.amazon.tv.csapp:id/landing_root_view" bounds="[0,0][1920,1080]">
+     <node package="com.amazon.tv.csapp" class="android.webkit.WebView" bounds="[0,0][1920,1080]">
+      <node package="com.amazon.tv.csapp" class="android.webkit.WebView" bounds="[0,0][1920,1080]">
+       <node package="com.amazon.tv.csapp" class="android.app.AlertDialog" resource-id="a-popover-1" bounds="[384,324][1536,756]">
+        <node package="com.amazon.tv.csapp" class="android.view.View" bounds="[384,0][1536,1080]">
+         <node package="com.amazon.tv.csapp" class="android.widget.Button" content-desc="Close" bounds="[1460,12][1524,76]" focused="true"/>
+         <node package="com.amazon.tv.csapp" class="android.view.View" resource-id="a-popover-content-1" bounds="[464,276][1456,804]">
+          <node package="com.amazon.tv.csapp" class="android.widget.TextView" text="While many of our features are presented in your selected device language, help content and customer service support are not available in your selected device language at this time." bounds="[464,276][1456,628]"/>
+          <node package="com.amazon.tv.csapp" class="android.view.View" resource-id="button_modal_close" bounds="[792,666][1128,756]">
+           <node package="com.amazon.tv.csapp" class="android.widget.Button" resource-id="button_modal_close_action" text="Submit" bounds="[870,666][1050,756]"/>
+          </node>
+         </node>
+        </node>
+       </node>
+      </node>
+     </node>
+    </node>
+   </node>
+  </node>
+ </node>
+</hierarchy>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hierarchy>
+ <node package="com.amazon.tv.launcher" class="android.widget.FrameLayout" bounds="[0,0][1920,1080]">
+  <node package="com.amazon.tv.launcher" class="android.widget.LinearLayout" bounds="[0,0][1920,1080]">
+   <node package="com.amazon.tv.launcher" class="android.widget.FrameLayout" resource-id="android:id/content" bounds="[0,0][1920,1080]">
+    <node package="com.amazon.tv.launcher" class="android.widget.FrameLayout" resource-id="com.amazon.tv.launcher:id/container" bounds="[0,0][1920,1080]">
+     <node package="com.amazon.tv.launcher" class="android.widget.FrameLayout" resource-id="com.amazon.tv.launcher:id/default_layer" bounds="[0,0][1920,1080]">
+      <node package="com.amazon.tv.launcher" class="androidx.compose.ui.platform.ComposeView" bounds="[0,0][1920,1080]">
+       <node package="com.amazon.tv.launcher" class="android.view.View" bounds="[0,0][1920,1080]">
+        <node package="com.amazon.tv.launcher" class="android.view.View" resource-id="com.amazon.tv.launcher:id/settings_grid_container" bounds="[0,0][1920,1080]">
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="My Fire TV" bounds="[452,164][775,430]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="My Fire TV" bounds="[547,316][681,349]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="Account &amp; Profile Settings" bounds="[799,164][1122,430]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Account &amp; Profile Settings" bounds="[819,316][1102,385]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="Applications" bounds="[1146,164][1469,430]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Applications" bounds="[1229,316][1386,349]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="Display &amp; Sounds" bounds="[1493,164][1816,430]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Display &amp; Sounds" bounds="[1545,316][1765,349]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="Controllers &amp; Bluetooth Devices" bounds="[104,454][428,720]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Controllers &amp; Bluetooth Devices" bounds="[124,606][408,675]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="Preferences" bounds="[452,454][775,720]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Preferences" bounds="[540,606][688,639]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="Equipment&#10;Control" bounds="[799,454][1122,720]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Equipment&#10;Control" bounds="[891,606][1031,675]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="Live TV" bounds="[1146,454][1469,720]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Live TV" bounds="[1261,606][1354,639]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="0. Notifications" bounds="[1493,454][1816,720]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Notifications" bounds="[1574,606][1735,639]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="Alexa" bounds="[104,744][428,1010]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Alexa" bounds="[232,896][301,929]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="Accessibility" bounds="[452,744][775,1010]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Accessibility" bounds="[537,896][691,929]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="Help" bounds="[799,744][1122,1010]">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Help" bounds="[931,896][991,929]"/>
+         </node>
+         <node package="com.amazon.tv.launcher" class="android.view.View" content-desc="Network" bounds="[104,164][428,430]" focused="true">
+          <node package="com.amazon.tv.launcher" class="android.widget.TextView" text="Network" bounds="[206,318][326,354]"/>
+         </node>
+        </node>
+       </node>
+      </node>
+     </node>
+    </node>
+   </node>
+  </node>
+ </node>
+</hierarchy>

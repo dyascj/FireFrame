@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hierarchy>
+ <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" bounds="[0,0][1920,1080]">
+  <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" bounds="[0,0][1920,1080]">
+   <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="android:id/content" bounds="[0,0][1920,1080]">
+    <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="com.amazon.tv.settings.v2:id/settings_container" bounds="[0,0][1920,1080]"/>
+    <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_fragment_settings_container" bounds="[0,0][1920,1080]">
+     <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/content_fragment" bounds="[0,0][720,1080]">
+      <node package="com.amazon.tv.settings.v2" class="android.widget.ImageView" resource-id="com.amazon.tv.settings.v2:id/icon" bounds="[224,372][496,644]"/>
+      <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/left_pane_title" text="Applications" bounds="[104,660][616,711]"/>
+     </node>
+     <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="com.amazon.tv.settings.v2:id/action_fragment" bounds="[720,0][1320,1080]">
+      <node package="com.amazon.tv.settings.v2" class="androidx.recyclerview.widget.RecyclerView" resource-id="com.amazon.tv.settings.v2:id/list" content-desc="Manage Installed Applications" bounds="[720,116][1320,1080]">
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,372][1320,500]" focused="true">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[768,399][1220,473]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="Show" bounds="[768,399][1220,440]"/>
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_description" text="All Applications" bounds="[768,442][1220,473]"/>
+        </node>
+       </node>
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,500][1320,628]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[768,527][1220,601]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="Sort" bounds="[768,527][1220,568]"/>
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_description" text="Alphabetically" bounds="[768,570][1220,601]"/>
+        </node>
+       </node>
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,628][1320,756]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.ImageView" resource-id="com.amazon.tv.settings.v2:id/action_icon" bounds="[768,656][840,728]"/>
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[864,671][1220,712]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="App 1" bounds="[864,671][1220,712]"/>
+        </node>
+       </node>
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,756][1320,884]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.ImageView" resource-id="com.amazon.tv.settings.v2:id/action_icon" bounds="[768,784][840,856]"/>
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[864,799][1220,840]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="App 2" bounds="[864,799][1220,840]"/>
+        </node>
+       </node>
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,884][1320,1012]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.ImageView" resource-id="com.amazon.tv.settings.v2:id/action_icon" bounds="[768,912][840,984]"/>
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[864,927][1220,968]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="App 3" bounds="[864,927][1220,968]"/>
+        </node>
+       </node>
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,1012][1320,1080]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.ImageView" resource-id="com.amazon.tv.settings.v2:id/action_icon" bounds="[768,1040][840,1080]"/>
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[864,1055][1220,1080]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="App 4" bounds="[864,1055][1220,1080]"/>
+        </node>
+       </node>
+      </node>
+      <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="com.amazon.tv.settings.v2:id/selector" bounds="[720,368][1320,496]"/>
+     </node>
+     <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="com.amazon.tv.settings.v2:id/detail_fragment" bounds="[1320,0][1920,1080]">
+      <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="com.amazon.tv.settings.v2:id/details_layout" bounds="[1400,404][1800,1080]">
+       <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/details_text" text="Currently showing all installed applications. Apps are sorted alphabetically." bounds="[1400,404][1800,506]"/>
+      </node>
+     </node>
+    </node>
+   </node>
+  </node>
+ </node>
+</hierarchy>

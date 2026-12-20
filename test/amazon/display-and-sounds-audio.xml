@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hierarchy>
+ <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" bounds="[0,0][1920,1080]">
+  <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" bounds="[0,0][1920,1080]">
+   <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="android:id/content" bounds="[0,0][1920,1080]">
+    <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="com.amazon.tv.settings.v2:id/settings_container" bounds="[0,0][1920,1080]"/>
+    <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_fragment_settings_container" bounds="[0,0][1920,1080]">
+     <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/content_fragment" bounds="[0,0][720,1080]">
+      <node package="com.amazon.tv.settings.v2" class="android.widget.ImageView" resource-id="com.amazon.tv.settings.v2:id/icon" bounds="[224,372][496,644]"/>
+      <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/left_pane_title" text="Display &amp; Sounds" bounds="[104,660][616,711]"/>
+     </node>
+     <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="com.amazon.tv.settings.v2:id/action_fragment" bounds="[720,0][1320,1080]">
+      <node package="com.amazon.tv.settings.v2" class="androidx.recyclerview.widget.RecyclerView" resource-id="com.amazon.tv.settings.v2:id/list" content-desc="Display &amp; Sounds" bounds="[720,116][1320,1080]" scroll-back="true">
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,244][1320,372]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[768,287][1220,328]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="Display" bounds="[768,287][1220,328]"/>
+        </node>
+       </node>
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,372][1320,500]" focused="true">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[768,415][1220,456]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="Audio" bounds="[768,415][1220,456]"/>
+        </node>
+       </node>
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,500][1320,628]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[768,543][1220,584]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="Enable Display Mirroring" bounds="[768,543][1220,584]"/>
+        </node>
+       </node>
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,628][1320,756]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[768,655][1220,729]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="HDMI CEC Device Control" bounds="[768,655][1220,696]"/>
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_switch" text="ON" bounds="[768,698][804,729]"/>
+        </node>
+       </node>
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,756][1320,884]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[768,799][1220,840]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="Audio and Video Diagnostics" bounds="[768,799][1220,840]"/>
+        </node>
+       </node>
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/layout_dialog_action_item_container" bounds="[720,884][1320,1012]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="com.amazon.tv.settings.v2:id/action_content" bounds="[768,927][1220,968]">
+         <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/action_title" text="Matter Casting" bounds="[768,927][1220,968]"/>
+        </node>
+       </node>
+      </node>
+      <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="com.amazon.tv.settings.v2:id/selector" bounds="[720,368][1320,496]"/>
+     </node>
+     <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="com.amazon.tv.settings.v2:id/detail_fragment" bounds="[1320,0][1920,1080]">
+      <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="com.amazon.tv.settings.v2:id/details_layout" bounds="[1400,404][1800,1080]">
+       <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="com.amazon.tv.settings.v2:id/details_text" text="Specify audio output, set Dialogue Boost and personalize navigation sounds." bounds="[1400,404][1800,506]"/>
+      </node>
+     </node>
+    </node>
+   </node>
+  </node>
+ </node>
+</hierarchy>

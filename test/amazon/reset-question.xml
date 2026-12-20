@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hierarchy>
+ <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" bounds="[0,0][1920,1080]">
+  <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" bounds="[0,0][1920,1080]">
+   <node package="com.amazon.tv.settings.v2" class="android.widget.FrameLayout" resource-id="android:id/content" bounds="[0,0][1920,1080]">
+    <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" bounds="[0,0][1920,1080]">
+     <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="android:id/parentPanel" bounds="[460,345][1460,734]">
+      <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="android:id/topPanel" bounds="[460,345][1460,449]">
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="android:id/title_template" bounds="[460,345][1460,421]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="android:id/alertTitle" text="Reset to Factory Defaults" bounds="[460,345][1460,421]"/>
+       </node>
+       <node package="com.amazon.tv.settings.v2" class="android.view.View" resource-id="android:id/titleDivider" bounds="[460,421][1460,449]"/>
+      </node>
+      <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="android:id/contentPanel" bounds="[460,449][1460,596]">
+       <node package="com.amazon.tv.settings.v2" class="android.widget.ScrollView" resource-id="android:id/scrollView" bounds="[460,449][1460,596]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.TextView" resource-id="android:id/message" text="You are about to reset your Streaming Media Player to its original factory settings. Your sign-in information and personal preferences will be lost." bounds="[460,449][1460,596]"/>
+       </node>
+      </node>
+      <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" resource-id="android:id/buttonPanel" bounds="[460,624][1460,734]">
+       <node package="com.amazon.tv.settings.v2" class="android.widget.LinearLayout" bounds="[460,624][1460,734]">
+        <node package="com.amazon.tv.settings.v2" class="android.widget.Button" resource-id="android:id/button2" text="Cancel" bounds="[536,654][956,734]" focused="true"/>
+        <node package="com.amazon.tv.settings.v2" class="android.widget.Button" resource-id="android:id/button1" text="Reset" bounds="[964,654][1384,734]"/>
+       </node>
+      </node>
+     </node>
+    </node>
+   </node>
+  </node>
+ </node>
+</hierarchy>
