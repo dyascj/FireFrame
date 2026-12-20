@@ -34,7 +34,8 @@ final class AmazonSettings {
         "com.amazon.tv.legal.notices.", "com.amazon.tv.parentalcontrols.",
     };
     static final String PANEL = "com.amazon.tv.quicksettings.ui"; // opens over any page with a long press on Home
-    static final int MORE_EVENTS = AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED | AccessibilityEvent.TYPE_VIEW_FOCUSED;
+    static final int MORE_EVENTS = AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED | AccessibilityEvent.TYPE_VIEW_FOCUSED
+            | AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED; // the last one for Android's short messages
     // Without this flag Android leaves out the icons in a list, and the copy would hide them.
     static final int MORE_VIEWS = AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS;
     static final int MOST_NODES = 600; // a page has about 40
@@ -75,6 +76,7 @@ final class AmazonSettings {
                     WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, HomeService.HIDDEN, PixelFormat.TRANSLUCENT));
             attached = true;
+            listen(false); // in case the last process ended while the settings were open
         } catch (RuntimeException e) {
             Log.w("FireFrame", "No window over Amazon's settings", e);
         }
@@ -103,7 +105,7 @@ final class AmazonSettings {
         @Override public void run() { if (!open) view.setVisibility(View.GONE); }
     };
     private final Runnable look = new Runnable() {
-        @Override public void run() { request(); redraw(); }
+        @Override public void run() { if (copy.waiting()) request(); redraw(); }
     };
 
     void event(AccessibilityEvent e) {
@@ -124,7 +126,7 @@ final class AmazonSettings {
             if (grid || isPage(cls)) {
                 boolean ready = view != null && view.getVisibility() == View.VISIBLE;
                 if (failed || !start()) return;
-                if (grid) copy.gridOpened(e.getWindowId(), now, ready);
+                if (grid) copy.gridOpened(e.getWindowId(), now, ready); else copy.pageOpened(now);
                 request();
                 redraw();
             } else if (isOther(pkg, cls)) {
@@ -137,10 +139,14 @@ final class AmazonSettings {
         }
         if (!open) return;
         if (type == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
-            if ((e.getWindowChanges() & AccessibilityEvent.WINDOWS_CHANGE_ADDED) != 0 && !isOverlay(e.getWindowId())) {
+            if ((e.getWindowChanges() & AccessibilityEvent.WINDOWS_CHANGE_ADDED) != 0 && isApp(e.getWindowId())) {
                 copy.windowAdded(e.getWindowId(), now);
                 redraw();
             }
+        } else if (type == AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED) {
+            if (!cls.contains("Toast")) return;
+            copy.message(now);
+            redraw();
         } else if (type == AccessibilityEvent.TYPE_VIEW_FOCUSED && !e.getText().isEmpty()) {
             if (copy.focused(String.valueOf(e.getText().get(0)), now)) redraw();
         }
@@ -168,12 +174,13 @@ final class AmazonSettings {
         return false;
     }
 
-    // FireFrame's own windows are reported like any other.
-    private boolean isOverlay(int window) {
+    // Only an app's window can be a page: not FireFrame's own, the keyboard or the system's. One that is so new that
+    // it isn't listed yet may be.
+    private boolean isApp(int window) {
         for (AccessibilityWindowInfo w : service.getWindows()) {
-            if (w.getId() == window) return w.getType() == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY;
+            if (w.getId() == window) return w.getType() == AccessibilityWindowInfo.TYPE_APPLICATION;
         }
-        return false;
+        return true;
     }
 
     private boolean start() {
@@ -272,12 +279,13 @@ final class AmazonSettings {
     // The page in front. Null if there is nothing to read at the moment.
     private AmazonPage page() {
         for (AccessibilityWindowInfo w : service.getWindows()) {
-            if (w.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) return new AmazonPage(); // the copy would hide it
+            if (w.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) return AmazonPage.other(); // the copy would hide it
         }
         AccessibilityNodeInfo root = service.getRootInActiveWindow();
         if (root == null) return null;
         String pkg = String.valueOf(root.getPackageName());
-        if (!isFamily(pkg)) return new AmazonPage();
+        // FireFrame itself can still be in front for a moment after it opened the settings.
+        if (!isFamily(pkg)) return pkg.equals(service.getPackageName()) ? new AmazonPage() : AmazonPage.other();
         nodes = 0;
         AmazonNode copied = copy(root);
         return nodes > MOST_NODES ? new AmazonPage() : AmazonPage.of(copied);
@@ -316,6 +324,8 @@ final class AmazonSettings {
         view.invalidate();
         main.removeCallbacks(look);
         long wake = copy.wakeAt();
-        if (wake >= 0) main.postDelayed(look, Math.max(0, Math.min(100, wake - SystemClock.uptimeMillis())));
+        if (wake < 0) return;
+        long left = Math.max(0, wake - SystemClock.uptimeMillis());
+        main.postDelayed(look, copy.waiting() ? Math.min(100, left) : left);
     }
 }

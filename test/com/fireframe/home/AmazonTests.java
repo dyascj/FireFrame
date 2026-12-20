@@ -62,7 +62,20 @@ final class AmazonTests {
         refuses("a line of another kind", "en: A\nde: Ä\n", 2);
         refuses("a Ukrainian text without an English one", "uk: А\n", 1);
 
+        // What Amazon puts into a placeholder is a name or a number, never a piece of a sentence.
+        AmazonTexts loose = AmazonTexts.parse(pair("%1$s with %2$s", "%1$s, %2$s") + pair("Connected to %1$s", "Під’єднано до %1$s") + pair("%1$d Channels", "Каналів: %1$d"));
+        check("names and numbers", "Під’єднано до Perun 5G".equals(loose.find("Connected to Perun 5G")) && "Каналів: 1,016".equals(loose.find("1,016 Channels")));
+        check("no match inside a sentence", loose.find("Pair your phone with your Fire TV to use it as a remote.") == null
+                && loose.find("Are you sure? Everything will be removed, along with Your Account.") == null
+                && loose.find("Connected to the internet") == null && loose.find("Connected to Perun. Press Back") == null);
+        check("a number is a number", loose.find("Favorite Channels") == null);
+
         AmazonTexts real = real();
+        for (String en : new String[] {"Pair your phone with your Fire TV to use it as a remote.", "Wi-Fi with guests", "Search Engine",
+                "Connected to the internet through your phone", "Choose the color depth for your Fire TV",
+                "Remove all personal data and downloaded content from your Streaming Media Player."}) {
+            check("stays Amazon's: " + en, real.find(en) == null);
+        }
         check("the real table has texts", real.size() > 0);
         for (String en : real.all().keySet()) {
             if (!AmazonTexts.hasPlaceholder(en)) check("found: " + en, real.all().get(en).equals(real.find(en)));
@@ -207,6 +220,13 @@ final class AmazonTests {
         check("nothing is covered on an unknown page", parts(AmazonPage.of(read("reset-question")), t).isEmpty());
         check("the grid", AmazonPage.of(read("grid")).kind == AmazonPage.Kind.GRID && parts(AmazonPage.of(read("grid")), t).isEmpty());
         AmazonPage grid = AmazonPage.of(read("grid"));
+        AmazonPage badge = AmazonPage.of(change(read("grid"), n -> {
+            if (!n.description.equals("0. Notifications")) return n;
+            List<AmazonNode> in = new ArrayList<>(n.children);
+            in.add(0, new AmazonNode("", "android.widget.TextView", "3", "", n.left, n.top, n.right, n.top + 30, false, true, false, new ArrayList<>()));
+            return new AmazonNode(n.id, n.cls, n.text, "3. Notifications", n.left, n.top, n.right, n.bottom, n.focused, true, false, in);
+        }));
+        check("a tile with a number on it", badge.tiles.size() == 13 && badge.parts(real()).grid && badge.tiles.stream().anyMatch(x -> x.name.equals("Notifications")));
         check("13 tiles", grid.tiles.size() == 13 && grid.tiles.get(0).name.equals("My Fire TV"));
         check("where a tile and its name are", java.util.Arrays.equals(grid.tiles.get(0).box, new int[] {452, 164, 775, 430})
                 && java.util.Arrays.equals(grid.tiles.get(0).nameBox, new int[] {547, 316, 681, 349}));
@@ -225,6 +245,12 @@ final class AmazonTests {
         check("no list without a selected row", parts(AmazonPage.of(select(raw, "nothing")), t).equals("title details"));
         check("a text outside the parts makes a page unknown", AmazonPage.of(change(raw, n -> n.id.equals("icon")
                 ? with(n, "Are you sure?", "", false) : n)).kind == AmazonPage.Kind.UNKNOWN);
+        check("a row with a status and a switch", !AmazonPage.of(change(read("display-and-sounds-audio"), n -> {
+            if (!n.id.equals("action_switch")) return n;
+            List<AmazonNode> both = new ArrayList<>();
+            both.add(new AmazonNode("action_description", n.cls, "Connected", "", 0, 0, 9, 9, false, true, false, new ArrayList<>()));
+            return new AmazonNode(n.id, n.cls, n.text, "", n.left, n.top, n.right, n.bottom, false, true, false, both);
+        })).plainRows);
         check("a slider in a row", !AmazonPage.of(change(raw, n -> n.text.equals("Audio")
                 ? new AmazonNode("bar", "android.widget.SeekBar", "", "", 0, 0, 9, 9, false, true, false, new ArrayList<>()) : n)).plainRows);
         check("what isn't visible doesn't count", AmazonPage.of(change(raw, n -> n.text.equals("Audio")
@@ -258,6 +284,13 @@ final class AmazonTests {
             r.box = new int[4];
             p.rows.add(r);
         }
+        return p;
+    }
+
+    // The same page with places for the list and its rows, as on the TV.
+    static AmazonPage placed(AmazonPage p) {
+        p.listBox = new int[] {720, 116, 1320, 1080};
+        for (int i = 0; i < p.rows.size(); i++) p.rows.get(i).box = new int[] {720, 372 + 128 * (i - p.selected), 1320, 500 + 128 * (i - p.selected)};
         return p;
     }
 
@@ -325,6 +358,46 @@ final class AmazonTests {
         c.windowAdded(8, 2000);
         check("but over the page that opens from it", c.frame(2000).cover);
 
+        // Amazon's quick panel, the keyboard or another app over the grid
+        AmazonPage other = AmazonPage.other();
+        c = new AmazonCopy(TEXTS);
+        c.gridOpened(7, 1000, true);
+        c.read(grid, 1050, 1100);
+        c.windowAdded(8, 2000);
+        c.read(other, 2030, 2060);
+        check("no cover over something that isn't a page", c.frame(2060).empty() && c.wakeAt() == -1);
+        c.read(grid, 3000, 3050);
+        check("the grid comes back after it", c.frame(3050).parts.grid && !c.frame(3050).cover);
+
+        c = new AmazonCopy(TEXTS);
+        c.gridOpened(7, 1000, true);
+        c.read(grid, 1050, 1100);
+        c.pageOpened(2000);
+        check("a page that opens without its window being reported", c.frame(2000).cover);
+        c.read(unknown, 2050, 2100);
+        check("is given up as well", c.frame(2700).empty());
+        c.windowAdded(9, 60000);
+        check("a dialog over it later isn't covered", c.frame(60000).empty());
+        c = new AmazonCopy(TEXTS);
+        c.gridOpened(7, 1000, true);
+        c.windowAdded(8, 2000);
+        c.read(unknown, 2050, 2100);
+        check("given up on an unknown page", c.frame(2700).empty());
+        c.windowAdded(9, 3000);
+        check("what opens over it isn't covered either", c.frame(3000).empty());
+        c.read(grid, 4000, 4050);
+        c.windowAdded(10, 5000);
+        check("but a page is, once the grid is back", c.frame(5000).cover);
+        c.pageOpened(5010);
+        c.read(grid, 5015, 5020);
+        c.read(unknown, 5800, 5810);
+        c.windowAdded(11, 9000);
+        check("a late reading of the grid doesn't change that", c.frame(9000).empty());
+
+        c = new AmazonCopy(TEXTS);
+        c.pageOpened(2000);
+        check("no cover over a page that didn't open from the grid", c.frame(2000).empty());
+
         c = new AmazonCopy(TEXTS);
         c.windowAdded(8, 1000);
         check("a window doesn't cover anything without the grid", c.frame(1000).empty());
@@ -364,6 +437,16 @@ final class AmazonTests {
         }
         check("a burst ends at its last row", last == 5);
         check("without jumping back for an older reading", !back);
+
+        c = showing(list("Display", true, "*Audio", "Screensaver", "Display", "A"));
+        check("only the next row can follow at once", !c.focused("Display", 2000) && c.frame(2300).position == 0 && c.focused("Screensaver", 2400));
+
+        c = showing(placed(list("Display", true, "*Audio/ON", "Screensaver", "Display", "A")));
+        c.read(placed(list("Display", true, "*Audio/OFF")), 1100, 1110);
+        check("rows that a switch hides are gone", titles(c.frame(1110)).equals("#-1:Display, 0:Audio/OFF, "));
+        c = showing(placed(list("Display", true, "A", "*Audio", "Screensaver")));
+        c.read(placed(list("Display", true, "*Audio", "Screensaver")), 1100, 1110);
+        check("so is a first row", titles(c.frame(1400)).equals("#0:Display, 1:Audio, 2:Screensaver, ") && c.frame(1400).position == 1);
 
         c = showing(list("Display", true, "*Audio", "Screensaver", "Audio"));
         check("two rows with the same name wait for the reading", !c.focused("Audio", 2000) && c.frame(2300).position == 0);
@@ -431,6 +514,14 @@ final class AmazonTests {
         c.leave();
         c.windowAdded(8, 1010);
         check("also over the grid, under the cover, and Home's window brings none back", c.frame(1010).empty() && c.wakeAt() == -1);
+
+        // Android draws a short message at the bottom of the screen under this window.
+        c = showing(display);
+        c.message(2000);
+        check("a message from Amazon can be seen", c.frame(2000).empty() && c.frame(5400).empty() && c.wakeAt() == 5500);
+        c.read(display, 2100, 2110);
+        check("also when the page is read again", c.frame(2110).empty());
+        check("and the copy comes back", c.frame(5500).parts.list && c.wakeAt() == -1);
 
         c = showing(list("Display", true, "*Audio", "Screensaver", "Netflix"));
         c.read(list("Display", false, "Screensaver", "Netflix", "*Plex", "YouTube", "Megogo"), 1100, 1110);

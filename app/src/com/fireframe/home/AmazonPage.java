@@ -7,7 +7,7 @@ import java.util.List;
 // left, a list in the middle, and a description of the selected row on the right. Whatever else there is to see
 // makes the part it is in, or the whole page, one that FireFrame leaves alone.
 final class AmazonPage {
-    enum Kind { GRID, LIST, UNKNOWN }
+    enum Kind { GRID, LIST, UNKNOWN, OTHER } // UNKNOWN may still be building up; OTHER is something else in front
 
     static final class Row {
         String title, sub; // sub is the line under the title, or null
@@ -36,6 +36,13 @@ final class AmazonPage {
 
     private boolean otherText;
 
+    // The keyboard, a panel or another app.
+    static AmazonPage other() {
+        AmazonPage p = new AmazonPage();
+        p.kind = Kind.OTHER;
+        return p;
+    }
+
     // Null if there was nothing to read.
     static AmazonPage of(AmazonNode root) {
         if (root == null) return null;
@@ -49,7 +56,7 @@ final class AmazonPage {
     private void look(AmazonNode n) {
         if (n.id.equals("settings_grid_container")) {
             kind = Kind.GRID;
-            for (AmazonNode c : n.children) tile(c, c);
+            for (AmazonNode c : n.children) tile(c);
             return;
         }
         if (n.id.equals("list") && listBox == null) {
@@ -70,15 +77,30 @@ final class AmazonPage {
         for (AmazonNode c : n.children) look(c);
     }
 
-    private void tile(AmazonNode tile, AmazonNode n) {
-        if (!n.text.isEmpty()) {
-            Tile t = new Tile();
-            t.name = n.text;
-            t.box = tile.box();
-            t.nameBox = n.box();
-            tiles.add(t);
-        }
-        for (AmazonNode c : n.children) tile(tile, c);
+    // A tile can have more texts than its name, such as a number of notifications. Its description ends with the name.
+    private void tile(AmazonNode tile) {
+        List<AmazonNode> texts = new ArrayList<>();
+        texts(tile, texts);
+        if (texts.isEmpty()) return;
+        AmazonNode name = texts.get(0);
+        for (AmazonNode n : texts) if (tile.description.endsWith(n.text)) name = n;
+        Tile t = new Tile();
+        t.name = name.text;
+        t.box = tile.box();
+        t.nameBox = name.box();
+        tiles.add(t);
+    }
+
+    private static void texts(AmazonNode n, List<AmazonNode> found) {
+        if (!n.text.isEmpty()) found.add(n);
+        for (AmazonNode c : n.children) texts(c, found);
+    }
+
+    // No row follows below the last one: there is room for more under it.
+    boolean atEnd() {
+        if (rows.isEmpty()) return false;
+        int[] last = rows.get(rows.size() - 1).box;
+        return last[3] + (last[3] - last[1]) / 2 < listBox[3];
     }
 
     private void list(AmazonNode n) {
@@ -102,6 +124,7 @@ final class AmazonPage {
         if (title) {
             r.title = n.text;
         } else if (n.visible && sub) {
+            if (!n.text.isEmpty() && r.sub != null) plainRows = false; // the copy has room for one
             if (!n.text.isEmpty()) r.sub = n.text;
         } else if (n.visible && (!n.text.isEmpty() || isControl(n))) {
             plainRows = false;

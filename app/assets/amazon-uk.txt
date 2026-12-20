@@ -2194,7 +2194,7 @@ en: Serif
 uk: Із засічками
 
 en: Small Capitals
-uk: Малі великі літери
+uk: Капітель
 
 en: Speaks subtitles of supported broadcast content.
 uk: Озвучує субтитри ефірних передач, якщо вони є.
@@ -2439,9 +2439,6 @@ en: Zip Code Modification Failed
 uk: Не вдалося змінити поштовий індекс
 
 # ---- Everything else ----
-
-en: %1$s with %2$s
-uk: %1$s, %2$s
 
 en: %1$s with No Scale
 uk: %1$s без масштабування
@@ -2830,9 +2827,6 @@ uk: Запустити самоперевірку телевізора.
 en: Search
 uk: Пошук
 
-en: Search %1$s
-uk: Пошук: %1$s
-
 en: Search Action
 uk: Дія пошуку
 
@@ -2877,9 +2871,6 @@ uk: Пробіл
 
 en: Speak to search
 uk: Скажіть, що шукати
-
-en: Speak to search %1$s
-uk: Скажіть, що шукати: %1$s
 
 en: Sports
 uk: Спорт
@@ -3503,3 +3494,6 @@ uk: Для дорослих.
 # en: www.amazon.co.uk/firetvstorage
 # en: www.amazon.de/firetvspeicher
 # en: Watch from Beginning
+# en: %1$s with %2$s
+# en: Search %1$s
+# en: Speak to search %1$s

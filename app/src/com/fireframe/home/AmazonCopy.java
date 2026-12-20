@@ -11,6 +11,7 @@ import java.util.TreeMap;
 final class AmazonCopy {
     static final long GIVE_UP_MS = 700; // for as long, Amazon's page may be hidden without being understood
     static final long SLIDE_MS = 220;
+    static final long MESSAGE_MS = 3500; // as long as Android shows a long one
 
     static final class Line {
         final int index;
@@ -43,6 +44,7 @@ final class AmazonCopy {
     private boolean inGrid, coversGrid;
     private int gridWindow;
     private long coverEnds = -1, failsAt = -1; // when to give up on the cover, and on the page; -1 for not
+    private long messageEnds = -1;
     private AmazonPage page;
     private AmazonPage.Parts parts = new AmazonPage.Parts();
     private boolean listCovered;
@@ -77,11 +79,24 @@ final class AmazonCopy {
         coverEnds = now + GIVE_UP_MS;
     }
 
+    // A page comes to the front. From the grid, it's covered like its window. What is added later, such as a dialog,
+    // isn't a page from the grid any more.
+    void pageOpened(long now) {
+        expire(now);
+        if (inGrid && coverEnds < 0) windowAdded(gridWindow - 1, now);
+        inGrid = false;
+    }
+
+    // Amazon shows a short message. Android draws it below this window, so make room.
+    void message(long now) {
+        messageEnds = now + MESSAGE_MS;
+    }
+
     // Something else comes to the front.
     void leave() {
         forget();
         inGrid = false;
-        coverEnds = -1;
+        coverEnds = messageEnds = -1;
     }
 
     private void forget() {
@@ -104,9 +119,11 @@ final class AmazonCopy {
         failsAt = -1;
         if (!list) {
             // Under the cover, this is still the grid, or a page that isn't complete yet.
-            if (read.kind == AmazonPage.Kind.GRID && coversGrid) coverEnds = -1;
+            if (read.kind == AmazonPage.Kind.GRID && coversGrid || read.kind == AmazonPage.Kind.OTHER) coverEnds = -1;
             forget();
+            if (read.kind == AmazonPage.Kind.UNKNOWN && coverEnds < 0) inGrid = false; // a page of another layout
             if (read.kind == AmazonPage.Kind.GRID) {
+                inGrid = true;
                 page = read;
                 parts = read.parts(texts);
             }
@@ -138,7 +155,11 @@ final class AmazonCopy {
             base = 0;
         }
         for (int i = 0; i < read.rows.size(); i++) rows.put(base + i, read.rows.get(i));
-        if (read.atTop) first = base;
+        if (read.atTop) {
+            first = base;
+            rows.headMap(base).clear();
+        }
+        if (read.atEnd()) rows.tailMap(base + read.rows.size()).clear(); // a switch can hide the rows after it
         int to = base + read.selected;
         if (fresh) {
             selected = to;
@@ -183,7 +204,7 @@ final class AmazonCopy {
             if (to != null) return false; // two rows with this name
             to = e.getKey();
         }
-        if (to == null) return false;
+        if (to == null || Math.abs(to - selected) > 1) return false; // a key moves by one: this may be another row with that name
         followedAt = now;
         slide(to, now);
         return true;
@@ -217,18 +238,28 @@ final class AmazonCopy {
     }
 
     private void expire(long now) {
-        if (coverEnds >= 0 && now >= coverEnds) coverEnds = -1;
+        if (coverEnds >= 0 && now >= coverEnds) {
+            coverEnds = -1;
+            if (page == null) inGrid = false;
+        }
+        if (messageEnds >= 0 && now >= messageEnds) messageEnds = -1;
         if (failsAt >= 0 && now >= failsAt) forget();
     }
 
     // When the frame changes without anything being called, or -1.
     long wakeAt() {
-        return coverEnds < 0 ? failsAt : failsAt < 0 ? coverEnds : Math.min(coverEnds, failsAt);
+        long first = -1;
+        for (long t : new long[] {coverEnds, failsAt, messageEnds}) if (t >= 0 && (first < 0 || t < first)) first = t;
+        return first;
     }
+
+    // The page isn't there yet, so it's worth reading it again soon.
+    boolean waiting() { return coverEnds >= 0 || failsAt >= 0; }
 
     Frame frame(long now) {
         expire(now);
         Frame f = new Frame();
+        if (messageEnds >= 0) return f;
         f.cover = coverEnds >= 0;
         if (f.cover || page == null) return f;
         f.page = page;

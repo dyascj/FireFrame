@@ -15,6 +15,11 @@ final class AmazonTexts {
     // Android's placeholders, such as %s, %1$s or %.1f, and Amazon's own, such as $(pn) for the product's name.
     private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\(\\w+\\)|%(?:\\d+\\$)?(?:\\.\\d+)?[sdf]");
     private static final int MIN_LETTERS = 3; // beside the placeholders: "%s" alone would match everything
+    // What Amazon fills in is a number, or a name. "Connected to the internet" isn't "Connected to %s": words like
+    // these, or the end of a sentence, mean that the pattern only happens to fit.
+    private static final String NUMBER = "(\\d[\\d.,]*)", NAME = "(.{1,40}?)";
+    private static final Pattern SENTENCE = Pattern.compile(
+            "(^|.*[^\\p{L}])(the|your|a|an|to|of|and|or|with|is|are|for|it|this|that|be|in|on|if|when|you|will|from)([^\\p{L}].*|$)|.*[.!?] .*");
 
     // An English text with placeholders, as a pattern for what Amazon makes of it.
     private static final class Template {
@@ -31,7 +36,7 @@ final class AmazonTexts {
             Matcher m = PLACEHOLDER.matcher(en);
             int at = 0;
             while (m.find()) {
-                regex.append(Pattern.quote(percent(en.substring(at, m.start())))).append("(.+?)");
+                regex.append(Pattern.quote(percent(en.substring(at, m.start())))).append(m.group().matches("%.*[df]") ? NUMBER : NAME);
                 fixed.append(en, at, m.start());
                 at = m.end();
             }
@@ -48,7 +53,10 @@ final class AmazonTexts {
             Matcher m = pattern.matcher(text);
             if (!m.matches()) return null;
             Map<String, String> values = new HashMap<>();
-            for (int i = 0; i < names.size(); i++) values.put(names.get(i), m.group(i + 1));
+            for (int i = 0; i < names.size(); i++) {
+                if (SENTENCE.matcher(m.group(i + 1)).matches()) return null;
+                values.put(names.get(i), m.group(i + 1));
+            }
             StringBuilder out = new StringBuilder();
             List<String> wanted = names(uk);
             Matcher p = PLACEHOLDER.matcher(uk);
