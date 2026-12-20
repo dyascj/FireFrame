@@ -33,6 +33,7 @@ final class AmazonSettings {
         "com.amazon.tv.livetv.settings.", "com.amazon.venezia.settings.", "com.amazon.tv.notificationcenter.settings.",
         "com.amazon.tv.legal.notices.", "com.amazon.tv.parentalcontrols.",
     };
+    static final String PANEL = "com.amazon.tv.quicksettings.ui"; // opens over any page with a long press on Home
     static final int MORE_EVENTS = AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED | AccessibilityEvent.TYPE_VIEW_FOCUSED;
     // Without this flag Android leaves out the icons in a list, and the copy would hide them.
     static final int MORE_VIEWS = AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS;
@@ -149,7 +150,7 @@ final class AmazonSettings {
     // Another app, or another screen of Amazon's: its home screen, or the quick menu. Within the settings, dialogs and
     // lists report themselves as windows too, with names of Android's.
     private boolean isOther(String pkg, String cls) {
-        if (HomeService.IGNORED.contains(pkg) || pkg.equals(service.getPackageName())) return false;
+        if (HomeService.IGNORED.contains(pkg) || pkg.equals(PANEL) || pkg.equals(service.getPackageName())) return false;
         // The keyboard, which needn't be Amazon's, opens over the settings without leaving them.
         String keyboard = Settings.Secure.getString(service.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
         if (keyboard != null && keyboard.startsWith(pkg + "/")) return false;
