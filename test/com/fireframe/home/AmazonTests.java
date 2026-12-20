@@ -180,6 +180,14 @@ final class AmazonTests {
         check("so is the question before a reset", AmazonPage.of(read("reset-question")).kind == AmazonPage.Kind.UNKNOWN);
         check("nothing is covered on an unknown page", parts(AmazonPage.of(read("reset-question")), t).isEmpty());
         check("the grid", AmazonPage.of(read("grid")).kind == AmazonPage.Kind.GRID && parts(AmazonPage.of(read("grid")), t).isEmpty());
+        AmazonPage grid = AmazonPage.of(read("grid"));
+        check("13 tiles", grid.tiles.size() == 13 && grid.tiles.get(0).name.equals("My Fire TV"));
+        check("where a tile and its name are", java.util.Arrays.equals(grid.tiles.get(0).box, new int[] {452, 164, 775, 430})
+                && java.util.Arrays.equals(grid.tiles.get(0).nameBox, new int[] {547, 316, 681, 349}));
+        check("a name with a line break", grid.tiles.stream().anyMatch(x -> x.name.equals("Equipment\nControl")));
+        check("a grid with translations", grid.parts(real()).grid);
+        check("an English grid if a tile has none", !grid.parts(t).grid);
+        check("a grid that isn't built yet", AmazonPage.of(change(read("grid"), n -> n.text.isEmpty() ? n : null)) == null);
         check("nothing to read", AmazonPage.of(null) == null);
 
         AmazonNode raw = read("display-and-sounds");
@@ -200,7 +208,9 @@ final class AmazonTests {
     // ---- What is drawn ----
 
     static final AmazonTexts TEXTS = table("Display & Sounds", "Alexa Home Theater", "Screensaver", "Display", "Audio", "ON", "OFF",
-            "Enable Display Mirroring", "HDMI CEC Device Control", "Audio and Video Diagnostics", "See All Networks", "Network");
+            "Enable Display Mirroring", "HDMI CEC Device Control", "Audio and Video Diagnostics", "See All Networks", "Network",
+            "My Fire TV", "Account & Profile Settings", "Applications", "Controllers & Bluetooth Devices", "Preferences", "Equipment\\nControl",
+            "Live TV", "Notifications", "Alexa", "Accessibility", "Help");
 
     static AmazonPage page(String name) throws Exception {
         return AmazonPage.of(read(name));
@@ -246,16 +256,23 @@ final class AmazonTests {
         check("the grid opens under a cover", c.frame(500).cover && !c.frame(500).empty());
         c.read(grid, 600, 650);
         check("which goes once the grid is read", !c.frame(650).cover);
+        check("and Ukrainian names stay", !c.frame(650).empty() && c.frame(650).parts.grid && c.frame(5000).page == grid);
         c.windowAdded(8, 1000);
         check("a page opens under a cover", c.frame(1000).cover);
         c.read(null, 1050, 1100);
-        c.read(unknown, 1150, 1200);
-        c.read(grid, 1200, 1250);
+        c.read(grid, 1150, 1200);
+        c.read(unknown, 1200, 1250);
         check("still covered while the page is being built", c.frame(1300).cover);
         check("looks again by itself", c.wakeAt() == 1700);
         check("gives up", !c.frame(1699).empty() && c.frame(1700).empty() && c.wakeAt() == -1);
         c.read(display, 1750, 1800);
         check("a page that comes later still gets its copy", c.frame(1800).parts.list);
+
+        c = new AmazonCopy(TEXTS);
+        c.gridOpened(7, 1000, true);
+        c.windowAdded(8, 2000);
+        c.read(grid, 2050, 2100);
+        check("a window that wasn't a page: the grid comes back", c.frame(2100).cover && !c.frame(2700).cover && c.frame(2700).parts.grid);
 
         c = new AmazonCopy(TEXTS);
         c.gridOpened(7, 1000, true);
@@ -384,8 +401,10 @@ final class AmazonTests {
         c = new AmazonCopy(TEXTS);
         c.gridOpened(7, 1000, true);
         c.leave();
+        c.read(page("grid"), 1001, 1005);
+        c.leave();
         c.windowAdded(8, 1010);
-        check("also under the cover, and Home's window brings none back", c.frame(1010).empty() && c.wakeAt() == -1);
+        check("also over the grid, under the cover, and Home's window brings none back", c.frame(1010).empty() && c.wakeAt() == -1);
 
         c = showing(list("Display", true, "*Audio", "Screensaver", "Netflix"));
         c.read(list("Display", false, "Screensaver", "Netflix", "*Plex", "YouTube", "Megogo"), 1100, 1110);

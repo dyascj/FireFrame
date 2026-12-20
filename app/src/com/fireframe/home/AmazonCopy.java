@@ -35,7 +35,7 @@ final class AmazonCopy {
         String captionTitle, captionText; // if parts.caption; the text can be null
 
         boolean empty() {
-            return !cover && !parts.title && !parts.list && !parts.details && !parts.caption;
+            return !cover && !parts.title && !parts.list && !parts.details && !parts.caption && !parts.grid;
         }
     }
 
@@ -106,7 +106,10 @@ final class AmazonCopy {
             // Under the cover, this is still the grid, or a page that isn't complete yet.
             if (read.kind == AmazonPage.Kind.GRID && coversGrid) coverEnds = -1;
             forget();
-            if (read.kind == AmazonPage.Kind.GRID) page = read;
+            if (read.kind == AmazonPage.Kind.GRID) {
+                page = read;
+                parts = read.parts(texts);
+            }
             return;
         }
         coverEnds = -1;

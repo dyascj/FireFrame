@@ -16,11 +16,12 @@ import android.view.View;
 // what is inside a row was measured on a screen of 1920 x 1080 and is scaled to others.
 final class AmazonView extends View {
     private static final int BACKGROUND = 0xFF0A0A0A, TITLE = 0xFFF0F0F0, TEXT = 0xFFC2C2C2, SELECTED_TEXT = 0xFF1A1A1A,
-            SUB = 0xFF9A9A9A, SELECTED_SUB = 0xFF3A3A3A, CAPTION = 0xFF242424;
+            SUB = 0xFF9A9A9A, SELECTED_SUB = 0xFF3A3A3A, CAPTION = 0xFF242424, TILE = 0xFF3A3A3A;
 
     private final AmazonCopy copy;
     private final Runnable failed;
-    private final Paint background = new Paint(), selected = new Paint(Paint.ANTI_ALIAS_FLAG), caption = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint background = new Paint(), selected = new Paint(Paint.ANTI_ALIAS_FLAG), caption = new Paint(Paint.ANTI_ALIAS_FLAG),
+            tile = new Paint();
     private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private int shadedFrom, shadedTo;
     private float scale = 1;
@@ -31,6 +32,7 @@ final class AmazonView extends View {
         this.failed = failed;
         background.setColor(BACKGROUND);
         caption.setColor(CAPTION);
+        tile.setColor(TILE);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
@@ -44,6 +46,7 @@ final class AmazonView extends View {
                 c.drawColor(BACKGROUND);
                 return;
             }
+            if (f.parts.grid) grid(c, f);
             if (f.parts.title) title(c, f);
             if (f.parts.list) list(c, f);
             if (f.parts.details) details(c, f);
@@ -71,6 +74,19 @@ final class AmazonView extends View {
         c.translate(x, y);
         l.draw(c);
         c.restore();
+    }
+
+    // Only the names. The lower part of a tile is covered, which hides the name at both sizes a tile can have, so
+    // this needn't follow Amazon's animation. The heading isn't in what can be read; its place was measured.
+    private void grid(Canvas c, AmazonCopy.Frame f) {
+        c.drawRect(px(90), px(40), px(420), px(100), background);
+        StaticLayout l = layout(copy.translated("Settings"), 28, 28, TITLE, px(600), 1, Layout.Alignment.ALIGN_NORMAL);
+        draw(c, l, px(102), px(66) - l.getHeight() / 2f);
+        for (AmazonPage.Tile t : f.page.tiles) {
+            int top = t.nameBox[1] - px(8), left = t.box[0] + px(14), right = t.box[2] - px(14);
+            c.drawRect(left, top, right, t.box[3] - px(14), tile);
+            draw(c, layout(copy.translated(t.name), 28, 28, TITLE, right - left, 2, Layout.Alignment.ALIGN_CENTER), left, t.nameBox[1]);
+        }
     }
 
     private void title(Canvas c, AmazonCopy.Frame f) {

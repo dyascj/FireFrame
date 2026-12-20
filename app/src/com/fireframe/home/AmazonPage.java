@@ -14,15 +14,22 @@ final class AmazonPage {
         int[] box;
     }
 
+    // A tile of the grid that the settings start with.
+    static final class Tile {
+        String name;
+        int[] box, nameBox;
+    }
+
     // Which parts FireFrame may cover, and whether it explains the selected row in a caption instead.
     static final class Parts {
-        boolean title, list, details, caption;
+        boolean title, list, details, caption, grid;
     }
 
     Kind kind = Kind.UNKNOWN;
     String title, heading, details; // null if they aren't there
     boolean atTop;                  // the list is at its start, where its heading is in sight
     final List<Row> rows = new ArrayList<>();
+    final List<Tile> tiles = new ArrayList<>();
     int selected = -1;
     boolean plainRows = true, plainDetails = true; // nothing but the texts above
     int[] titleBox, listBox, selectedBox, detailsBox; // left, top, right, bottom
@@ -34,7 +41,7 @@ final class AmazonPage {
         if (root == null) return null;
         AmazonPage p = new AmazonPage();
         p.look(root);
-        if (p.kind == Kind.GRID) return p;
+        if (p.kind == Kind.GRID) return p.tiles.isEmpty() ? null : p; // the grid comes before its tiles
         p.kind = p.listBox != null && p.titleBox != null && !p.otherText ? Kind.LIST : Kind.UNKNOWN;
         return p;
     }
@@ -42,6 +49,7 @@ final class AmazonPage {
     private void look(AmazonNode n) {
         if (n.id.equals("settings_grid_container")) {
             kind = Kind.GRID;
+            for (AmazonNode c : n.children) tile(c, c);
             return;
         }
         if (n.id.equals("list") && listBox == null) {
@@ -60,6 +68,17 @@ final class AmazonPage {
             otherText = true;
         }
         for (AmazonNode c : n.children) look(c);
+    }
+
+    private void tile(AmazonNode tile, AmazonNode n) {
+        if (!n.text.isEmpty()) {
+            Tile t = new Tile();
+            t.name = n.text;
+            t.box = tile.box();
+            t.nameBox = n.box();
+            tiles.add(t);
+        }
+        for (AmazonNode c : n.children) tile(tile, c);
     }
 
     private void list(AmazonNode n) {
@@ -107,6 +126,10 @@ final class AmazonPage {
 
     Parts parts(AmazonTexts texts) {
         Parts p = new Parts();
+        if (kind == Kind.GRID) {
+            p.grid = true;
+            for (Tile t : tiles) p.grid &= texts.find(t.name) != null;
+        }
         if (kind != Kind.LIST) return p;
         int known = 0;
         for (Row r : rows) if (texts.find(r.title) != null) known++;
