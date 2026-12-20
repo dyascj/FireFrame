@@ -21,6 +21,8 @@ Wallpaper sources:
 
 NASA does not endorse FireFrame.
 
+`app/assets/amazon-uk.txt` and the recorded pages in `test/amazon` contain English texts from the settings of Amazon's Fire TV. They are Amazon's, and not under FireFrame's license. They are only there so that FireFrame can recognise a setting and show its Ukrainian name. FireFrame is not affiliated with Amazon, and Amazon does not endorse it.
+
 Credits:
 
 - [CleanFrame](https://github.com/nthnclrk/CleanFrame) by [@nthnclrk](https://github.com/nthnclrk) inspired the look: a photo, the time and a glass dock.

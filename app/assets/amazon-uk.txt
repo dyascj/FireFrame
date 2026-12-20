@@ -89,3 +89,3417 @@ uk: Показати всі мережі
 
 en: Join Other Network
 uk: Під’єднатися до іншої мережі
+
+# ---- Read these first: resetting, deleting, uninstalling ----
+
+en: $(pn) is formatting your USB drive
+uk: $(pn) форматує ваш USB-накопичувач
+
+en: %s System Information
+uk: Відомості про систему %s
+
+en: [MENU] Forget this network.
+uk: [MENU] Забути цю мережу.
+
+en: Are you sure?
+uk: Ви впевнені?
+
+en: Clear
+uk: Очистити
+
+en: Clear %s Cache?
+uk: Очистити кеш %s?
+
+en: Clear all Application Caches
+uk: Очистити кеш усіх застосунків
+
+en: Clear all Application Caches?
+uk: Очистити кеш усіх застосунків?
+
+en: Clear cache
+uk: Очистити кеш
+
+en: Clear data
+uk: Стерти дані
+
+en: Clear Defaults
+uk: Скинути дії за замовчуванням
+
+en: Color Format
+uk: Формат кольору
+
+en: Color Format Changed
+uk: Формат кольору змінено
+
+en: Continue Without Formatting
+uk: Продовжити без форматування
+
+en: Delete
+uk: Видалити
+
+en: Delete app data?
+uk: Видалити дані застосунку?
+
+en: Delete Saved Wi-Fi Passwords?
+uk: Видалити збережені паролі Wi-Fi?
+
+en: Deregister
+uk: Скасувати реєстрацію
+
+en: Deregister Hard Disk
+uk: Скасувати реєстрацію жорсткого диска
+
+en: Deregister USB Hard disk %d
+uk: Скасувати реєстрацію жорсткого диска USB %d
+
+en: Device Storage
+uk: Сховище пристрою
+
+en: Digital Audio Format
+uk: Формат цифрового звуку
+
+en: Do Nothing
+uk: Нічого не робити
+
+en: External Storage
+uk: Зовнішнє сховище
+
+en: Factory reset in progress
+uk: Триває скидання до заводських налаштувань
+
+en: Forget
+uk: Забути
+
+en: Format SD Card
+uk: Форматувати SD-картку
+
+en: Format to External Storage
+uk: Форматувати як зовнішнє сховище
+
+en: Format to Internal Storage
+uk: Форматувати як внутрішнє сховище
+
+en: Format USB Drive
+uk: Форматувати USB-накопичувач
+
+en: Formatting Complete
+uk: Форматування завершено
+
+en: Formatting SD Card
+uk: Форматування SD-картки
+
+en: Formatting USB Drive
+uk: Форматування USB-накопичувача
+
+en: Metric Units
+uk: Метричні одиниці
+
+en: No
+uk: Ні
+
+en: Press OK to reset Advertising ID
+uk: Натисніть OK, щоб скинути рекламний ідентифікатор
+
+en: Press SELECT to confirm forgetting %s.
+uk: Натисніть OK, щоб підтвердити: забути %s.
+
+en: Press  to uninstall
+uk: Натисніть , щоб видалити
+
+en: Press  to clear cache
+uk: Натисніть , щоб очистити кеш
+
+en: Press  to forget this network.
+uk: Натисніть   , щоб забути цю мережу.
+
+en: Reset
+uk: Скинути
+
+en: Reset Advertising ID
+uk: Скинути рекламний ідентифікатор
+
+en: Reset and Keep Recorded Programs
+uk: Скинути, але зберегти записані передачі
+
+en: Reset and Remove Recorded Programs
+uk: Скинути й видалити записані передачі
+
+en: Reset to Defaults
+uk: Скинути до стандартних налаштувань
+
+en: Reset to Factory Defaults
+uk: Скинути до заводських налаштувань
+
+en: Reset Your Advertising ID
+uk: Скинути ваш рекламний ідентифікатор
+
+en: Resetting your $(pn) to Factory Defaults.
+uk: Скидання $(pn) до заводських налаштувань.
+
+en: RGB
+uk: RGB
+
+en: SD Card Error
+uk: Помилка SD-картки
+
+en: SD Card Problem
+uk: Проблема із SD-карткою
+
+en: System Information
+uk: Відомості про систему
+
+en: Unable to read USB Device
+uk: Не вдається прочитати USB-пристрій
+
+en: Uninstall
+uk: Видалити
+
+en: Uninstall %s?
+uk: Видалити %s?
+
+en: Uninstall Applications
+uk: Видалити застосунки
+
+en: Uninstalling application
+uk: Видалення застосунку
+
+en: Unregistered
+uk: Не зареєстровано
+
+en: USB Drive Error
+uk: Помилка USB-накопичувача
+
+en: USB Storage Problem
+uk: Проблема з USB-сховищем
+
+en: View system information for the device.
+uk: Переглянути відомості про систему пристрою.
+
+en: Wired (%s)
+uk: Дротова (%s)
+
+en: YCbCr
+uk: YCbCr
+
+en: Yes
+uk: Так
+
+en: Your current color format is RGB.
+uk: Поточний формат кольору — RGB.
+
+en: Your current color format is YCbCr.
+uk: Поточний формат кольору — YCbCr.
+
+# ---- Read these first: accounts, purchases, privacy ----
+
+en: %s Privacy Settings
+uk: Налаштування конфіденційності %s
+
+en: Accept
+uk: Прийняти
+
+en: Account
+uk: Обліковий запис
+
+en: Adult Content Settings
+uk: Налаштування вмісту для дорослих
+
+en: Advertising ID
+uk: Рекламний ідентифікатор
+
+en: Allow
+uk: Дозволити
+
+en: Allow %1$s to access your calendar?
+uk: Дозволити %1$s доступ до календаря?
+
+en: Allow %1$s to access your camera?
+uk: Дозволити %1$s доступ до камери?
+
+en: Allow %1$s to access your location?
+uk: Дозволити %1$s доступ до вашого розташування?
+
+en: Allow %1$s to access your microphone?
+uk: Дозволити %1$s доступ до мікрофона?
+
+en: Allow %1$s to access your storage?
+uk: Дозволити %1$s доступ до сховища?
+
+en: Allow only while using the app
+uk: Дозволити лише під час використання
+
+en: Allowed
+uk: Дозволено
+
+en: Amazon Account
+uk: Обліковий запис Amazon
+
+en: Amazon Account Sign in/Sign up
+uk: Вхід або реєстрація в Amazon
+
+en: Amazon Account Sign in/up
+uk: Вхід або реєстрація в Amazon
+
+en: Amazon Launcher Settings
+uk: Налаштування головного екрана Amazon
+
+en: Automatic Content Recognition
+uk: Автоматичне розпізнавання вмісту
+
+en: Block Adult Content
+uk: Блокувати вміст для дорослих
+
+en: Cancel Contracts
+uk: Скасувати договори
+
+en: Collect App and Over-the-Air Usage Data
+uk: Збирати дані про застосунки й ефірне телебачення
+
+en: Collect App Usage Data
+uk: Збирати дані про використання застосунків
+
+en: Cookie Consent
+uk: Згода на файли cookie
+
+en: Decline
+uk: Відхилити
+
+en: Denied
+uk: Заборонено
+
+en: Deny
+uk: Заборонити
+
+en: Device Usage Data
+uk: Дані про використання пристрою
+
+en: Enter Password
+uk: Уведіть пароль
+
+en: Enter Password for %1$s
+uk: Уведіть пароль для %1$s
+
+en: Hello, %s
+uk: Вітаємо, %s
+
+en: Hello, sign in
+uk: Вітаємо, увійдіть
+
+en: Hide\nPassword
+uk: Приховати\nпароль
+
+en: Interest-based Ads
+uk: Реклама на основі інтересів
+
+en: Interest-based Ads in Fire TV
+uk: Реклама на основі інтересів у Fire TV
+
+en: Join Network Using WPS (PIN)
+uk: Під’єднатися через WPS (PIN-код)
+
+en: Loading…
+uk: Завантаження…
+
+en: Manage %s privacy settings.
+uk: Керування налаштуваннями конфіденційності %s.
+
+en: Manage Adult Content
+uk: Керування вмістом для дорослих
+
+en: Manage device privacy settings.
+uk: Керування конфіденційністю пристрою.
+
+en: Manage Prime Video Account
+uk: Керування обліковим записом Prime Video
+
+en: Manage Sharing from Apps
+uk: Керування даними із застосунків
+
+en: My Account
+uk: Мій обліковий запис
+
+en: No Security
+uk: Без захисту
+
+en: Open
+uk: Відкрита
+
+en: Parental Controls
+uk: Батьківський контроль
+
+en: Permissions
+uk: Дозволи
+
+en: Pin hidden, %d number already entered.
+uk: PIN-код приховано, уже введено цифр: %d.
+
+en: Pin hidden, %d numbers already entered.
+uk: PIN-код приховано, уже введено цифр: %d.
+
+en: Please Select Security Type
+uk: Виберіть тип захисту
+
+en: Press SELECT to record your preference
+uk: Натисніть OK, щоб зберегти вибір
+
+en: Prime Video
+uk: Prime Video
+
+en: Privacy Settings
+uk: Налаштування конфіденційності
+
+en: Profile Sharing
+uk: Спільний доступ до профілю
+
+en: Register
+uk: Зареєструвати
+
+en: Remove permissions if app isn’t used
+uk: Скасовувати дозволи, якщо застосунком не користуються
+
+en: Restrict access to apps and purchasing.
+uk: Обмежити доступ до застосунків і покупок.
+
+en: Save Wi-Fi Passwords to Amazon
+uk: Зберігати паролі Wi-Fi в Amazon
+
+en: Save Wi-Fi Passwords to Amazon?
+uk: Зберігати паролі Wi-Fi в Amazon?
+
+en: Security
+uk: Захист
+
+en: Select Your Cookie Preferences
+uk: Виберіть параметри файлів cookie
+
+en: Set Up Your Pin
+uk: Установіть PIN-код
+
+en: Share App Viewing and Content Info
+uk: Передавати дані про перегляд і вміст у застосунках
+
+en: Share Viewing & Content Info
+uk: Передавати дані про перегляд і вміст
+
+en: Shopping
+uk: Покупки
+
+en: Shopping and To-Do Lists
+uk: Списки покупок і справ
+
+en: Show\nPassword
+uk: Показати\nпароль
+
+en: Subscriptions
+uk: Підписки
+
+en: Sync Amazon Content
+uk: Синхронізувати вміст Amazon
+
+en: Synchronize your purchased Amazon content.
+uk: Синхронізувати придбаний вміст Amazon.
+
+en: Synchronizing...
+uk: Синхронізація...
+
+en: To change this setting visit:
+uk: Щоб змінити це налаштування, відкрийте:
+
+en: Turn off
+uk: Вимкнути
+
+en: Turn Off
+uk: Вимкнути
+
+en: View and manage app permissions.
+uk: Переглянути дозволи застосунків і керувати ними.
+
+en: WEP
+uk: WEP
+
+en: Wi-Fi password invalid
+uk: Неправильний пароль Wi-Fi
+
+en: WPA
+uk: WPA
+
+en: WPA/WPA2
+uk: WPA/WPA2
+
+en: WPA/WPA2 PSK
+uk: WPA/WPA2 PSK
+
+en: WPA2
+uk: WPA2
+
+en: WPA3-Personal
+uk: WPA3-Personal
+
+en: WPS Wi-Fi Connection
+uk: Під’єднання до Wi-Fi через WPS
+
+en: Your Advertising ID
+uk: Ваш рекламний ідентифікатор
+
+# ---- Network ----
+
+en: %1$s\n(Disconnected)
+uk: %1$s\n(від’єднано)
+
+en: %s with problems
+uk: %s, є проблеми
+
+en: %s: Connection Problem
+uk: %s: проблема зі з’єднанням
+
+en: [PLAY] / L3 Check network status.
+uk: [PLAY] / L3 Перевірити стан мережі.
+
+en: [PLAY] Check network status.
+uk: [PLAY] Перевірити стан мережі.
+
+en: Authenticating with %1$s…
+uk: Автентифікація в %1$s…
+
+en: Authenticating…
+uk: Автентифікація…
+
+en: Authentication issue
+uk: Проблема з автентифікацією
+
+en: Available
+uk: Доступна
+
+en: Available Networks
+uk: Доступні мережі
+
+en: Basic Wi-Fi Troubleshooting Tips
+uk: Поради щодо проблем із Wi-Fi
+
+en: Blocked
+uk: Заблоковано
+
+en: Canceled
+uk: Скасовано
+
+en: Change wireless network settings.
+uk: Змінити налаштування бездротової мережі.
+
+en: Change wireless or wired network settings.
+uk: Змінити налаштування бездротової або дротової мережі.
+
+en: Configure Network
+uk: Налаштувати мережу
+
+en: Configure settings for Home Network.
+uk: Налаштування домашньої мережі.
+
+en: Connect via WPS button
+uk: Під’єднатися кнопкою WPS
+
+en: Connected
+uk: Під’єднано
+
+en: Connected to %1$s
+uk: Під’єднано до %1$s
+
+en: Connected to Wi-Fi network %s
+uk: Під’єднано до мережі Wi-Fi %s
+
+en: Connecting to %1$s…
+uk: Під’єднання до %1$s…
+
+en: Connecting…
+uk: Під’єднання…
+
+en: Connection error
+uk: Помилка з’єднання
+
+en: Couldn't connect to a WPS router.
+uk: Не вдалося під’єднатися до маршрутизатора з WPS.
+
+en: Couldn't connect to the network.
+uk: Не вдалося під’єднатися до мережі.
+
+en: Disable Wifi Radio
+uk: Вимкнути Wi-Fi
+
+en: Disconnected
+uk: Від’єднано
+
+en: Disconnecting from %1$s…
+uk: Від’єднання від %1$s…
+
+en: Disconnecting…
+uk: Від’єднання…
+
+en: Dismiss
+uk: Закрити
+
+en: DNS 1
+uk: DNS 1
+
+en: DNS 2
+uk: DNS 2
+
+en: DNS1:
+uk: DNS1:
+
+en: DNS2:
+uk: DNS2:
+
+en: DNS:
+uk: DNS:
+
+en: Enable ADB connections over the network.
+uk: Дозволити з’єднання ADB через мережу.
+
+en: Enable Network
+uk: Увімкнути мережу
+
+en: Enter DNS 1
+uk: Уведіть DNS 1
+
+en: Enter DNS 2
+uk: Уведіть DNS 2
+
+en: Enter Network Prefix Length
+uk: Уведіть довжину префікса мережі
+
+en: Enter the Gateway Address
+uk: Уведіть адресу шлюзу
+
+en: Enter the IP Address
+uk: Уведіть IP-адресу
+
+en: Ethernet Configuration (CONNECTED)
+uk: Налаштування Ethernet (ПІД’ЄДНАНО)
+
+en: Ethernet Configuration (DISCONNECTED)
+uk: Налаштування Ethernet (ВІД’ЄДНАНО)
+
+en: Failed to add Wi-Fi network
+uk: Не вдалося додати мережу Wi-Fi
+
+en: Fair
+uk: Задовільний
+
+en: Gateway
+uk: Шлюз
+
+en: Gateway:
+uk: Шлюз:
+
+en: Good
+uk: Добрий
+
+en: Home Network
+uk: Домашня мережа
+
+en: IP Address:
+uk: IP-адреса:
+
+en: IPv6 Network
+uk: Мережа IPv6
+
+en: IPv6 network may limit functionality.
+uk: Мережа IPv6 може обмежити можливості.
+
+en: IPv6-Only Network Warning
+uk: Попередження: мережа лише з IPv6
+
+en: Join Network Using WPS (Button)
+uk: Під’єднатися через WPS (кнопка)
+
+en: L3 Check network status
+uk: L3 Перевірити стан мережі
+
+en: MAC Address (Wi-Fi):
+uk: MAC-адреса (Wi-Fi):
+
+en: MAC Address (Wired):
+uk: MAC-адреса (дротова):
+
+en: Manage IPv6 network settings.
+uk: Налаштування мережі IPv6.
+
+en: Marginal
+uk: Слабкий
+
+en: Netmask:
+uk: Маска мережі:
+
+en: Network Connection Lost
+uk: З’єднання з мережею втрачено
+
+en: Network Name: %1$s\nSecurity: %2$s
+uk: Назва мережі: %1$s\nЗахист: %2$s
+
+en: Network Settings
+uk: Налаштування мережі
+
+en: No internet
+uk: Немає інтернету
+
+en: Not connected
+uk: Не під’єднано
+
+en: Not In Range
+uk: Поза зоною дії
+
+en: Not in range
+uk: Поза зоною дії
+
+en: Obtaining IP address from %1$s…
+uk: Отримання IP-адреси від %1$s…
+
+en: Obtaining IP address…
+uk: Отримання IP-адреси…
+
+en: Please plug in your network cable.
+uk: Під’єднайте мережевий кабель.
+
+en: Power on with LAN and Wi-Fi
+uk: Увімкнення через LAN і Wi-Fi
+
+en: Press  to check network status.
+uk: Натисніть   , щоб перевірити стан мережі.
+
+en: Reboot Fire TV
+uk: Перезапустіть Fire TV
+
+en: Rescan
+uk: Шукати знову
+
+en: Rescan for available Wi-Fi networks.
+uk: Знову шукати доступні мережі Wi-Fi.
+
+en: Saved
+uk: Збережено
+
+en: Scanning…
+uk: Пошук мереж…
+
+en: Searching for Wi-Fi…
+uk: Пошук Wi-Fi…
+
+en: Signal Strength
+uk: Потужність сигналу
+
+en: SSID
+uk: SSID
+
+en: SSID:
+uk: SSID:
+
+en: Subnet Mask:
+uk: Маска підмережі:
+
+en: Suspended
+uk: Призупинено
+
+en: Temporarily avoiding poor connection
+uk: Тимчасово уникаємо поганого з’єднання
+
+en: Turn Wi-Fi Off
+uk: Вимкнути Wi-Fi
+
+en: Turning off Wi-Fi?
+uk: Вимкнути Wi-Fi?
+
+en: Type a valid DNS address.
+uk: Уведіть правильну адресу DNS.
+
+en: Type a valid gateway address.
+uk: Уведіть правильну адресу шлюзу.
+
+en: Type a valid IP address.
+uk: Уведіть правильну IP-адресу.
+
+en: Unknown
+uk: Невідомо
+
+en: Unsuccessful
+uk: Не вдалося
+
+en: Update Network Configuration
+uk: Змінити налаштування мережі
+
+en: Very Good
+uk: Дуже добрий
+
+en: Wi-Fi
+uk: Wi-Fi
+
+en: Wi-Fi Error
+uk: Помилка Wi-Fi
+
+en: Wifi
+uk: Wi-Fi
+
+en: Wired
+uk: Дротова
+
+en: WPS succeeded. Connecting to the network…
+uk: WPS: успішно. Під’єднання до мережі…
+
+en: You‘re Offline
+uk: Немає з’єднання з інтернетом
+
+en:  /  Check network status
+uk: /  Перевірити стан мережі
+
+# ---- Screen and sound ----
+
+en: %1$d%% Scale
+uk: Масштаб %1$d%%
+
+en: 0 ms
+uk: 0 мс
+
+en: 1080p 23.97Hz
+uk: 1080p 23,97 Гц
+
+en: 1080p 50Hz
+uk: 1080p 50 Гц
+
+en: 1080p 60Hz
+uk: 1080p 60 Гц
+
+en: 2160p 50Hz
+uk: 2160p 50 Гц
+
+en: 2160p 60Hz
+uk: 2160p 60 Гц
+
+en: 480p 60Hz
+uk: 480p 60 Гц
+
+en: 720p 50Hz
+uk: 720p 50 Гц
+
+en: 720p 60Hz
+uk: 720p 60 Гц
+
+en: 8 bits
+uk: 8 біт
+
+en: Adaptive
+uk: Адаптивний
+
+en: Adjust display settings.
+uk: Змінити налаштування екрана.
+
+en: Advanced Audio
+uk: Додаткові налаштування звуку
+
+en: Allow Audio Autoplay
+uk: Дозволити автовідтворення звуку
+
+en: Always Dolby Digital
+uk: Завжди Dolby Digital
+
+en: Always Dolby Digital Plus
+uk: Завжди Dolby Digital Plus
+
+en: Always HDR
+uk: Завжди HDR
+
+en: Always PCM
+uk: Завжди PCM
+
+en: Ambient Experience
+uk: Фоновий режим
+
+en: Ambient preferences
+uk: Параметри фонового режиму
+
+en: Audio Description
+uk: Аудіоопис
+
+en: Audio Description Type
+uk: Тип аудіоопису
+
+en: Audio Description Volume
+uk: Гучність аудіоопису
+
+en: Audio Mixing
+uk: Мікшування звуку
+
+en: Audio Output
+uk: Вихід звуку
+
+en: Audio Type
+uk: Тип звуку
+
+en: Audiobooks
+uk: Аудіокниги
+
+en: AudioDescription + SpokenSubtitle
+uk: Аудіоопис + озвучені субтитри
+
+en: Auto (up to 4K Ultra HD)
+uk: Автоматично (до 4K Ultra HD)
+
+en: Automatic
+uk: Автоматично
+
+en: Automatic over HDMI
+uk: Автоматично через HDMI
+
+en: AV Sync Tuning
+uk: Синхронізація звуку й відео
+
+en: Best Available
+uk: Найкращий доступний
+
+en: Black
+uk: Чорний
+
+en: Blue
+uk: Синій
+
+en: Calibrate Display
+uk: Калібрувати екран
+
+en: CANCEL (%d s)
+uk: СКАСУВАТИ (%d с)
+
+en: Color
+uk: Колір
+
+en: Color Depth
+uk: Глибина кольору
+
+en: Color Depth Changed
+uk: Глибину кольору змінено
+
+en: Current display resolution is %s.
+uk: Поточна роздільна здатність екрана — %s.
+
+en: Cyan
+uk: Блакитний
+
+en: Default
+uk: За замовчуванням
+
+en: Dialogue Boost
+uk: Підсилення діалогів
+
+en: Dialogue Boost is turned off.
+uk: Підсилення діалогів вимкнено.
+
+en: Disable HDR
+uk: Вимкнути HDR
+
+en: DISABLED
+uk: ВИМКНЕНО
+
+en: Display and Sounds
+uk: Екран і звук
+
+en: Display Settings
+uk: Налаштування екрана
+
+en: Dolby Dialogue Enhancer
+uk: Покращення діалогів Dolby
+
+en: Dolby Digital
+uk: Dolby Digital
+
+en: Dolby Digital is enabled automatically.
+uk: Dolby Digital вмикається автоматично.
+
+en: Dolby Digital is enabled over HDMI.
+uk: Dolby Digital через HDMI увімкнено.
+
+en: Dolby Digital Output
+uk: Вихід Dolby Digital
+
+en: Dolby Digital over HDMI
+uk: Dolby Digital через HDMI
+
+en: Dolby Digital over Optical
+uk: Dolby Digital через оптичний вихід
+
+en: Dolby Digital Plus
+uk: Dolby Digital Plus
+
+en: Dolby Digital Plus Automatic
+uk: Dolby Digital Plus автоматично
+
+en: Dolby Digital Plus is turned OFF.
+uk: Dolby Digital Plus ВИМКНЕНО.
+
+en: Dolby Digital Plus OFF
+uk: Dolby Digital Plus вимкнено
+
+en: Dolby Digital Plus over HDMI
+uk: Dolby Digital Plus через HDMI
+
+en: Dolby Digital Plus over Optical
+uk: Dolby Digital Plus через оптичний вихід
+
+en: Dolby OFF
+uk: Dolby вимкнено
+
+en: Dolby Off over HDMI
+uk: Dolby через HDMI вимкнено
+
+en: Dolby surround sound is turned OFF.
+uk: Об’ємний звук Dolby ВИМКНЕНО.
+
+en: Dynamic Range Settings
+uk: Динамічний діапазон
+
+en: Dynamic Range Settings Changed
+uk: Налаштування динамічного діапазону змінено
+
+en: ENABLED
+uk: УВІМКНЕНО
+
+en: Enhanced
+uk: Покращено
+
+en: Error
+uk: Помилка
+
+en: Fire TV Soundbar Plus
+uk: Fire TV Soundbar Plus
+
+en: For more information, visit:
+uk: Докладніше:
+
+en: Game Mode/ALLM
+uk: Ігровий режим (ALLM)
+
+en: Gaming Audio
+uk: Звук для ігор
+
+en: Green
+uk: Зелений
+
+en: Hard of Hearing
+uk: Для людей із вадами слуху
+
+en: HDMI ARC
+uk: HDMI ARC
+
+en: HDMI Input Passthrough
+uk: Наскрізний вхід HDMI
+
+en: Headphones
+uk: Навушники
+
+en: Headset Connected
+uk: Під’єднано навушники
+
+en: Heightened
+uk: Підсилено
+
+en: High
+uk: Високе
+
+en: HOME THEATER
+uk: ДОМАШНІЙ КІНОТЕАТР
+
+en: Lip Sync Tuning
+uk: Синхронізація звуку з губами
+
+en: Low
+uk: Низьке
+
+en: Magenta
+uk: Пурпуровий
+
+en: Make $(pn) discoverable to nearby devices.
+uk: Показати $(pn) пристроям поблизу.
+
+en: Match Original Frame Rate
+uk: Початкова частота кадрів
+
+en: Maximize HDMI Resolution
+uk: Найвища роздільна здатність HDMI
+
+en: Medium
+uk: Середнє
+
+en: Mirroring
+uk: Дублювання
+
+en: Navigation Sounds
+uk: Звуки навігації
+
+en: No Scale
+uk: Без масштабування
+
+en: None
+uk: Немає
+
+en: Off
+uk: Вимк.
+
+en: Ok
+uk: OK
+
+en: Open Ambient Experience
+uk: Відкрити фоновий режим
+
+en: Optical Out
+uk: Оптичний вихід
+
+en: Overscan
+uk: Розмір зображення
+
+en: Pass through Dolby Digital over HDMI
+uk: Передавати Dolby Digital через HDMI без змін
+
+en: Passthrough Dolby Digital
+uk: Передавати Dolby Digital без змін
+
+en: Passthrough Dolby Digital Plus
+uk: Передавати Dolby Digital Plus без змін
+
+en: PCM
+uk: PCM
+
+en: PCM Stereo
+uk: PCM стерео
+
+en: PCM Stereo over optical
+uk: PCM стерео через оптичний вихід
+
+en: Picture Settings
+uk: Налаштування зображення
+
+en: Play Dolby Digital over HDMI
+uk: Відтворювати Dolby Digital через HDMI
+
+en: Play Dolby Digital Plus over HDMI
+uk: Відтворювати Dolby Digital Plus через HDMI
+
+en: Prime Video Casting
+uk: Трансляція Prime Video
+
+en: Red
+uk: Червоний
+
+en: Resolution Changed
+uk: Роздільну здатність змінено
+
+en: Resolution Mode
+uk: Режим роздільної здатності
+
+en: Select to turn off Game Mode.
+uk: Виберіть, щоб вимкнути ігровий режим.
+
+en: Select to turn on PCM Stereo.
+uk: Виберіть, щоб увімкнути PCM стерео.
+
+en: Set Volume of Descriptive Audio Track
+uk: Гучність доріжки з аудіоописом
+
+en: Sound
+uk: Звук
+
+en: Sound Bar Inputs
+uk: Входи саундбара
+
+en: Sound Settings
+uk: Налаштування звуку
+
+en: Soundbar
+uk: Саундбар
+
+en: Speaker
+uk: Колонка
+
+en: Spoken Subtitles
+uk: Озвучені субтитри
+
+en: Super Resolution
+uk: Суперроздільність
+
+en: Surround Sound
+uk: Об’ємний звук
+
+en: TELEVISION
+uk: ТЕЛЕВІЗОР
+
+en: Turn off built in TV Speakers
+uk: Вимкнути вбудовані динаміки телевізора
+
+en: Turn on built in TV Speakers
+uk: Увімкнути вбудовані динаміки телевізора
+
+en: Turning off TV Speakers
+uk: Вимкнення динаміків телевізора
+
+en: TV Speakers
+uk: Динаміки телевізора
+
+en: Unsupported Resolution
+uk: Роздільна здатність не підтримується
+
+en: Up to 10 bits
+uk: До 10 біт
+
+en: Up to 12 bits
+uk: До 12 біт
+
+en: Video Resolution
+uk: Роздільна здатність відео
+
+en: Volume Control
+uk: Керування гучністю
+
+en: Volume Leveler
+uk: Вирівнювання гучності
+
+en: Warning, you are disabling audio mixing.
+uk: Увага: ви вимикаєте мікшування звуку.
+
+en: Warning: No HDMI ARC cable connected.
+uk: Увага: кабель HDMI ARC не під’єднано.
+
+en: White
+uk: Білий
+
+en: Yellow
+uk: Жовтий
+
+en: Your current color depth is 8-bits.
+uk: Поточна глибина кольору — 8 біт.
+
+# ---- Remotes and other devices ----
+
+en: %s controllers connected.
+uk: Під’єднано контролерів: %s.
+
+en: 1 controller connected.
+uk: Під’єднано 1 контролер.
+
+en: Add Bluetooth Devices
+uk: Додати пристрої Bluetooth
+
+en: Add Bluetooth remotes, keyboards, and mice.
+uk: Додати пульти, клавіатури та миші Bluetooth.
+
+en: Add Device
+uk: Додати пристрій
+
+en: Add Mobile Devices
+uk: Додати мобільні пристрої
+
+en: Add mobile devices.
+uk: Додати мобільні пристрої.
+
+en: Add New Game Controller
+uk: Додати новий ігровий контролер
+
+en: Add New Remote
+uk: Додати новий пульт
+
+en: Adding a new remote
+uk: Додавання нового пульта
+
+en: Alexa Voice Remote
+uk: Голосовий пульт Alexa
+
+en: Alexa Voice Remote PRO
+uk: Голосовий пульт Alexa PRO
+
+en: Alexa Voice Remotes
+uk: Голосові пульти Alexa
+
+en: Amazon Fire TV Game Controller
+uk: Ігровий контролер Amazon Fire TV
+
+en: Amazon Fire TV Remote
+uk: Пульт Amazon Fire TV
+
+en: Amazon Fire TV Remote App
+uk: Застосунок-пульт Amazon Fire TV
+
+en: Amazon Fire TV Remotes
+uk: Пульти Amazon Fire TV
+
+en: Ask Alexa
+uk: Запитайте Alexa
+
+en: Basic Remote
+uk: Звичайний пульт
+
+en: Battery
+uk: Батарея
+
+en: Bluetooth
+uk: Bluetooth
+
+en: BLUETOOTH AUDIO DEVICES
+uk: АУДІОПРИСТРОЇ BLUETOOTH
+
+en: Bluetooth device (unnamed)
+uk: Пристрій Bluetooth (без назви)
+
+en: Button 1 Shortcut
+uk: Дія кнопки 1
+
+en: Button 2 Shortcut
+uk: Дія кнопки 2
+
+en: Cancel adding new controller.
+uk: Скасувати додавання контролера.
+
+en: Cancel adding new input device.
+uk: Скасувати додавання пристрою введення.
+
+en: Cancel adding new mobile device.
+uk: Скасувати додавання мобільного пристрою.
+
+en: Cancel adding new remote.
+uk: Скасувати додавання пульта.
+
+en: Connect
+uk: Під’єднати
+
+en: Connect to Power Outlet
+uk: Під’єднайте до розетки
+
+en: Connecting
+uk: Під’єднання
+
+en: Connecting...
+uk: Під’єднання...
+
+en: Controller
+uk: Контролер
+
+en: Controllers
+uk: Контролери
+
+en: Device is connecting
+uk: Пристрій під’єднується
+
+en: Device is disconnecting
+uk: Пристрій від’єднується
+
+en: Disconnect
+uk: Від’єднати
+
+en: Disconnecting
+uk: Від’єднання
+
+en: Discovered
+uk: Виявлено
+
+en: Fire TV Remote
+uk: Пульт Fire TV
+
+en: Fire TV Remotes
+uk: Пульти Fire TV
+
+en: Game Controller
+uk: Ігровий контролер
+
+en: Game Controllers
+uk: Ігрові контролери
+
+en: Gamepad
+uk: Геймпад
+
+en: Hard of Hearing Mode
+uk: Режим для людей із вадами слуху
+
+en: Headset
+uk: Гарнітура
+
+en: Hearing Aid Options
+uk: Параметри слухового апарата
+
+en: Hearing Aids
+uk: Слухові апарати
+
+en: Input Device
+uk: Пристрій введення
+
+en: Key Layout
+uk: Розташування кнопок
+
+en: Keyboard
+uk: Клавіатура
+
+en: Learn Tv Remote
+uk: Налаштувати пульт телевізора
+
+en: MAC Address
+uk: MAC-адреса
+
+en: Manage Device
+uk: Керування пристроєм
+
+en: Manage hearing aid connections and volume.
+uk: З’єднання та гучність слухових апаратів.
+
+en: Mic
+uk: Мікрофон
+
+en: Mobile Device
+uk: Мобільний пристрій
+
+en: Mobile Devices
+uk: Мобільні пристрої
+
+en: Mouse
+uk: Миша
+
+en: New
+uk: Нове
+
+en: No audio devices were found
+uk: Аудіопристроїв не знайдено
+
+en: Offline
+uk: Не в мережі
+
+en: Online
+uk: У мережі
+
+en: Other Bluetooth Devices
+uk: Інші пристрої Bluetooth
+
+en: Pair a new remote
+uk: З’єднати новий пульт
+
+en: Pair and unpair Bluetooth game controllers.
+uk: З’єднати або роз’єднати ігрові контролери Bluetooth.
+
+en: Pair, unpair, and manage mobile devices.
+uk: З’єднання з мобільними пристроями та керування ними.
+
+en: Paired Game Controllers
+uk: З’єднані ігрові контролери
+
+en: Paired Remotes
+uk: З’єднані пульти
+
+en: Pairing
+uk: З’єднання
+
+en: Pairing Not Successful
+uk: Не вдалося з’єднатися
+
+en: Pairing the controller…
+uk: З’єднання з контролером…
+
+en: Pairing the device…
+uk: З’єднання з пристроєм…
+
+en: Pairing the remote…
+uk: З’єднання з пультом…
+
+en: Pending
+uk: Очікування
+
+en: Please try again.
+uk: Спробуйте ще раз.
+
+en: Press SELECT to confirm unpairing
+uk: Натисніть OK, щоб підтвердити роз’єднання
+
+en: Press SELECT to connect
+uk: Натисніть OK, щоб під’єднати
+
+en: Press SELECT to disconnect
+uk: Натисніть OK, щоб від’єднати
+
+en: Press the menu button to unpair
+uk: Натисніть кнопку меню, щоб роз’єднати
+
+en: Press  to unpair
+uk: Натисніть , щоб роз’єднати
+
+en: Quickly Find Your Lost Remote
+uk: Швидко знайдіть загублений пульт
+
+en: Ready to pair
+uk: Готовий до з’єднання
+
+en: Remote App
+uk: Застосунок-пульт
+
+en: Scan to download the app
+uk: Відскануйте, щоб завантажити застосунок
+
+en: Searching for Bluetooth devices...
+uk: Пошук пристроїв Bluetooth...
+
+en: Searching for Bluetooth Devices…
+uk: Пошук пристроїв Bluetooth…
+
+en: Searching for Controllers…
+uk: Пошук контролерів…
+
+en: Searching for mobile devices…
+uk: Пошук мобільних пристроїв…
+
+en: Searching for Remote…
+uk: Пошук пульта…
+
+en: Streaming Volume
+uk: Гучність трансляції
+
+en: Try Again
+uk: Спробувати ще раз
+
+en: Type
+uk: Тип
+
+en: Unpair Device
+uk: Роз’єднати пристрій
+
+en: Unpairing
+uk: Роз’єднання
+
+en: Unpairing your controller…
+uk: Роз’єднання з контролером…
+
+en: Unpairing your device…
+uk: Роз’єднання з пристроєм…
+
+en: Unpairing your remote…
+uk: Роз’єднання з пультом…
+
+en: Use new remote
+uk: Використовувати новий пульт
+
+en: Use old remote
+uk: Використовувати старий пульт
+
+en: Use the Fire TV app
+uk: Скористайтеся застосунком Fire TV
+
+en: Version
+uk: Версія
+
+en: Voice and Programmable Buttons Remote
+uk: Голосовий пульт із програмованими кнопками
+
+en: Voice Remote
+uk: Голосовий пульт
+
+en: Voice Remote with Alexa
+uk: Голосовий пульт з Alexa
+
+en: Voice Remotes with Alexa
+uk: Голосові пульти з Alexa
+
+en:  See key layout
+uk: Переглянути розташування кнопок
+
+# ---- Apps ----
+
+en: %1$s Apps unavailable due to removal.
+uk: Застосунки недоступні, бо сховище вийнято: %1$s.
+
+en: %s app is currently unavailable
+uk: Застосунок %s зараз недоступний
+
+en: Alexa App
+uk: Застосунок Alexa
+
+en: All Applications
+uk: Усі застосунки
+
+en: Alphabetically
+uk: За абеткою
+
+en: Amazon Application Settings
+uk: Налаштування застосунків Amazon
+
+en: App Size
+uk: За розміром
+
+en: Application Storage
+uk: Сховище застосунку
+
+en: Application:
+uk: Застосунок:
+
+en: APPROM: %1$s.%2$s
+uk: APPROM: %1$s.%2$s
+
+en: Apps
+uk: Застосунки
+
+en: Apps are sorted alphabetically.
+uk: Застосунки впорядковано за абеткою.
+
+en: Apps are sorted by size.
+uk: Застосунки впорядковано за розміром.
+
+en: Apps from Unknown Sources
+uk: Застосунки з невідомих джерел
+
+en: Ask every time
+uk: Щоразу запитувати
+
+en: Cache
+uk: Кеш
+
+en: Cache:
+uk: Кеш:
+
+en: Change power on behavior.
+uk: Змінити дію під час увімкнення.
+
+en: Choose whether to allow Supported Links.
+uk: Виберіть, чи дозволити підтримувані посилання.
+
+en: Click SELECT to set default browser.
+uk: Натисніть OK, щоб вибрати браузер за замовчуванням.
+
+en: Current Usage:
+uk: Поточне використання:
+
+en: Currently showing all installed applications.
+uk: Показано всі встановлені застосунки.
+
+en: Currently showing applications installed internally.
+uk: Показано застосунки у внутрішньому сховищі.
+
+en: Default Browser
+uk: Браузер за замовчуванням
+
+en: Display apps based on app name.
+uk: Показувати застосунки за назвою.
+
+en: Don’t open in this app
+uk: Не відкривати в цьому застосунку
+
+en: Downloading…
+uk: Завантаження…
+
+en: Failed to move app
+uk: Не вдалося перемістити застосунок
+
+en: Filtering installed apps
+uk: Відбір установлених застосунків
+
+en: Fire TV Home
+uk: Головний екран Fire TV
+
+en: Fire TV Home Version
+uk: Версія головного екрана Fire TV
+
+en: Fire TV System
+uk: Система Fire TV
+
+en: FTV Home
+uk: Головний екран Fire TV
+
+en: Get information about your Alexa services.
+uk: Інформація про ваші служби Alexa.
+
+en: Install unknown apps
+uk: Установлення невідомих застосунків
+
+en: Internal Only
+uk: Лише внутрішнє сховище
+
+en: Last Month's Usage:
+uk: Використання минулого місяця:
+
+en: Launch application
+uk: Запустити застосунок
+
+en: Launch by default
+uk: Запускати за замовчуванням
+
+en: Manage Applications
+uk: Керування застосунками
+
+en: Manage Installed Applications
+uk: Керування встановленими застосунками
+
+en: Manage Participating Apps
+uk: Керування застосунками-учасниками
+
+en: Monthly Top Data Usage
+uk: Найбільше використання даних за місяць
+
+en: Moving this app to internal disk
+uk: Переміщення застосунку у внутрішнє сховище
+
+en: Moving this app to SD Card
+uk: Переміщення застосунку на SD-картку
+
+en: Moving this app to USB drive
+uk: Переміщення застосунку на USB-накопичувач
+
+en: No defaults set
+uk: Немає дій за замовчуванням
+
+en: No defaults set.
+uk: Немає дій за замовчуванням.
+
+en: No supported links available.
+uk: Немає підтримуваних посилань.
+
+en: Offload
+uk: Вивантажити
+
+en: Offload %s?
+uk: Вивантажити %s?
+
+en: Offloading application
+uk: Вивантаження застосунку
+
+en: Open in this app
+uk: Відкривати в цьому застосунку
+
+en: Open Supported links
+uk: Відкривати підтримувані посилання
+
+en: Participating Apps
+uk: Застосунки-учасники
+
+en: Power On
+uk: Увімкнення
+
+en: Rated:
+uk: Вікова категорія:
+
+en: Recency
+uk: За часом використання
+
+en: Release Date:
+uk: Дата випуску:
+
+en: Scanning Installed Apps
+uk: Сканування встановлених застосунків
+
+en: SD Card Apps Only
+uk: Лише застосунки на SD-картці
+
+en: Select your default browser.
+uk: Виберіть браузер за замовчуванням.
+
+en: Shortcut to Your Apps Library.
+uk: Перехід до бібліотеки застосунків.
+
+en: Show
+uk: Показати
+
+en: Some defaults set
+uk: Є дії за замовчуванням
+
+en: Sort
+uk: Сортування
+
+en: Sorting installed apps
+uk: Упорядкування встановлених застосунків
+
+en: Supported Links
+uk: Підтримувані посилання
+
+en: System components
+uk: Компоненти системи
+
+en: Top App Data Usage
+uk: Найбільше даних у застосунках
+
+en: USB Only
+uk: Лише USB
+
+en: View
+uk: Переглянути
+
+# ---- Storage ----
+
+en: %1$s of %2$s available
+uk: Доступно %1$s з %2$s
+
+en: %1$s of %2$s available.
+uk: Доступно %1$s з %2$s.
+
+en: Auto Offload
+uk: Автоматичне вивантаження
+
+en: Checking drive compatibility… Please wait.
+uk: Перевірка сумісності накопичувача… Зачекайте.
+
+en: Checking SD Card compatibility… Please wait.
+uk: Перевірка сумісності SD-картки… Зачекайте.
+
+en: Data Storage
+uk: Зберігання даних
+
+en: Data:
+uk: Дані:
+
+en: Device Previously Registered
+uk: Пристрій уже зареєстровано
+
+en: Eject
+uk: Вийняти
+
+en: Eject SD Card
+uk: Вийняти SD-картку
+
+en: Eject USB Drive
+uk: Вийняти USB-накопичувач
+
+en: Eject USB Storage
+uk: Вийняти USB-сховище
+
+en: Ejecting SD card. Please wait…
+uk: Виймання SD-картки. Зачекайте…
+
+en: Ejecting USB drive. Please wait…
+uk: Виймання USB-накопичувача. Зачекайте…
+
+en: Enter USB Hard disk Name
+uk: Уведіть назву жорсткого диска USB
+
+en: External Space
+uk: Зовнішнє сховище
+
+en: External Space (USB Drive/Storage)
+uk: Зовнішнє сховище (USB-накопичувач)
+
+en: External Space (USB Hard disk)
+uk: Зовнішнє сховище (жорсткий диск USB)
+
+en: Files and media
+uk: Файли та медіафайли
+
+en: Free Space:
+uk: Вільно:
+
+en: Internal Space
+uk: Внутрішнє сховище
+
+en: Large
+uk: Великий
+
+en: Launch
+uk: Запустити
+
+en: Limited Device Access
+uk: Обмежений доступ до пристрою
+
+en: Low on Storage
+uk: Замало місця
+
+en: Manage SD Card
+uk: Керування SD-карткою
+
+en: Manage USB Devices
+uk: Керування USB-пристроями
+
+en: Manage USB drive.
+uk: Керування USB-накопичувачем.
+
+en: Manage USB storage device.
+uk: Керування USB-сховищем.
+
+en: Manage your external storage device.
+uk: Керування зовнішнім сховищем.
+
+en: Manage your hard disk registration.
+uk: Керування реєстрацією жорсткого диска.
+
+en: Move to internal storage
+uk: Перемістити у внутрішнє сховище
+
+en: Move to SD Card
+uk: Перемістити на SD-картку
+
+en: Move to USB Storage
+uk: Перемістити в USB-сховище
+
+en: Name
+uk: Назва
+
+en: No SD Card Detected
+uk: SD-картку не виявлено
+
+en: No USB Hard disk Detected
+uk: Жорсткий диск USB не виявлено
+
+en: No USB Storage Detected
+uk: USB-накопичувач не виявлено
+
+en: Normal
+uk: Звичайний
+
+en: Record broadcast channels
+uk: Записувати ефірні канали
+
+en: Register Hard Disk
+uk: Зареєструвати жорсткий диск
+
+en: Register USB Hard disk
+uk: Зареєструвати жорсткий диск USB
+
+en: Registered
+uk: Зареєстровано
+
+en: Rename USB Hard disk
+uk: Перейменувати жорсткий диск USB
+
+en: Rename USB Hard disk %d
+uk: Перейменувати жорсткий диск USB %d
+
+en: Rename your USB Hard disk.
+uk: Перейменувати жорсткий диск USB.
+
+en: SD Card
+uk: SD-картка
+
+en: SD Card Ejected
+uk: SD-картку вийнято
+
+en: SD Card Inserted
+uk: Вставлено SD-картку
+
+en: SD Card Mounted
+uk: SD-картку під’єднано
+
+en: SD Card Performance
+uk: Швидкодія SD-картки
+
+en: SD Card Warning
+uk: Попередження про SD-картку
+
+en: SD Card:
+uk: SD-картка:
+
+en: Set Up Later
+uk: Налаштувати пізніше
+
+en: Set Up Now
+uk: Налаштувати зараз
+
+en: Size
+uk: Розмір
+
+en: Small
+uk: Малий
+
+en: Status
+uk: Стан
+
+en: Storage
+uk: Сховище
+
+en: Storage Capacity
+uk: Обсяг сховища
+
+en: Storage Status
+uk: Стан сховища
+
+en: Total Space:
+uk: Усього місця:
+
+en: Total Space: %1$s\nFree Space: %2$s
+uk: Усього місця: %1$s\nВільно: %2$s
+
+en: Unexpected Removal
+uk: Неочікуване виймання
+
+en: Unexpected SD Card Removal
+uk: SD-картку вийнято без підготовки
+
+en: Unexpected USB Drive Removal
+uk: USB-накопичувач вийнято без підготовки
+
+en: USB debugging
+uk: Налагодження через USB
+
+en: USB Device
+uk: USB-пристрій
+
+en: USB Device Detected
+uk: Виявлено USB-пристрій
+
+en: USB Drive
+uk: USB-накопичувач
+
+en: USB Drive Inserted
+uk: Вставлено USB-накопичувач
+
+en: USB Hard disk
+uk: Жорсткий диск USB
+
+en: USB Hard disk %d Registration
+uk: Реєстрація жорсткого диска USB %d
+
+en: USB Hard disk Not Detected
+uk: Жорсткий диск USB не виявлено
+
+en: USB Hard disk Not Supported
+uk: Жорсткий диск USB не підтримується
+
+en: USB Hard disk Registration
+uk: Реєстрація жорсткого диска USB
+
+en: USB Power Warning
+uk: Попередження про живлення через USB
+
+en: USB Storage
+uk: USB-сховище
+
+en: USB Storage Ejected
+uk: USB-сховище вийнято
+
+en: USB Storage Mounted
+uk: USB-сховище під’єднано
+
+en: USB Storage Performance
+uk: Швидкодія USB-сховища
+
+en: USB Storage Warning
+uk: Попередження про USB-сховище
+
+en: USB:
+uk: USB:
+
+en: Use for Recordings
+uk: Використовувати для записів
+
+en: Use for Storage
+uk: Використовувати як сховище
+
+en: Very large
+uk: Дуже великий
+
+en: Very small
+uk: Дуже малий
+
+# ---- Data use ----
+
+en: An error occured. Please Try Again
+uk: Сталася помилка. Спробуйте ще раз
+
+en: Best
+uk: Найкраща
+
+en: Better
+uk: Краща
+
+en: Change Data Alert
+uk: Змінити сповіщення про дані
+
+en: Confirmation
+uk: Підтвердження
+
+en: Data Alert
+uk: Сповіщення про дані
+
+en: Data Monitor
+uk: Контроль даних
+
+en: Data Monitoring
+uk: Контроль даних
+
+en: Data Usage Monitoring
+uk: Контроль використання даних
+
+en: Enter a Valid Date
+uk: Уведіть правильну дату
+
+en: Enter a Valid Number
+uk: Уведіть правильне число
+
+en: GB
+uk: ГБ
+
+en: KB
+uk: КБ
+
+en: MB
+uk: МБ
+
+en: Monitor data consumption on your $(pn).
+uk: Контроль використання даних на $(pn).
+
+en: Set Data Alert
+uk: Установити сповіщення про дані
+
+en: Set Up Data Alert
+uk: Налаштувати сповіщення про дані
+
+en: Set Video Quality
+uk: Якість відео
+
+en: Sorting Data Usage…
+uk: Упорядкування за використанням даних…
+
+en: Used
+uk: Використано
+
+# ---- Captions, VoiceView and the like ----
+
+en: Alexa Caption
+uk: Субтитри Alexa
+
+en: Casual
+uk: Вільний
+
+en: Closed Caption
+uk: Субтитри
+
+en: Cursive
+uk: Рукописний
+
+en: Depressed
+uk: Утиснений
+
+en: Drop Shadowed
+uk: З тінню
+
+en: Edge Style
+uk: Стиль країв
+
+en: Feedback & Support
+uk: Відгуки та підтримка
+
+en: Font
+uk: Шрифт
+
+en: High Contrast Text (Experimental)
+uk: Висококонтрастний текст (експеримент)
+
+en: Monospace Sans
+uk: Моноширинний без засічок
+
+en: Monospace Serif
+uk: Моноширинний із засічками
+
+en: Opacity
+uk: Непрозорість
+
+en: Raised
+uk: Опуклий
+
+en: Sans Serif
+uk: Без засічок
+
+en: Screen Magnifier
+uk: Збільшення екрана
+
+en: Serif
+uk: Із засічками
+
+en: Small Capitals
+uk: Малі великі літери
+
+en: Speaks subtitles of supported broadcast content.
+uk: Озвучує субтитри ефірних передач, якщо вони є.
+
+en: Spoken Subtitles for Broadcast Channels
+uk: Озвучені субтитри для ефірних каналів
+
+en: Subtitle Preferences by Live TV channel
+uk: Параметри субтитрів для телеканалів
+
+en: Subtitles available
+uk: Є субтитри
+
+en: Text
+uk: Текст
+
+en: Text Background
+uk: Тло тексту
+
+en: Text Banner
+uk: Текстовий банер
+
+en: This is a preview
+uk: Це приклад
+
+en: Uniform
+uk: Контур
+
+en: VoiceView
+uk: VoiceView
+
+en: Window Background
+uk: Тло вікна
+
+# ---- About the device, and updates ----
+
+en: %1$s\n\nDate\n%2$s\n\nTime\n%3$s
+uk: %1$s\n\n Дата \n %2$s \n\n Час \n %3$s
+
+en: %s Legal Terms
+uk: Юридичні умови %s
+
+en: About
+uk: Про пристрій
+
+en: Access %s legal & compliance documents.
+uk: Юридичні документи %s та відповідність вимогам.
+
+en: Access legal & compliance documents.
+uk: Юридичні документи та відповідність вимогам.
+
+en: Air Date:
+uk: Дата показу:
+
+en: An update is available
+uk: Доступне оновлення
+
+en: Auto Power Off
+uk: Автоматичне вимкнення
+
+en: Black Screen
+uk: Чорний екран
+
+en: Change time zone settings.
+uk: Змінити налаштування часового поясу.
+
+en: Check for Updates
+uk: Перевірити оновлення
+
+en: Checking Now…
+uk: Перевірка…
+
+en: Checking now…
+uk: Перевірка…
+
+en: Continue without Power Adapter
+uk: Продовжити без адаптера живлення
+
+en: Current Date and Time
+uk: Поточні дата й час
+
+en: Current Version
+uk: Поточна версія
+
+en: Date
+uk: Дата
+
+en: Date and Time
+uk: Дата й час
+
+en: Day
+uk: День
+
+en: Days
+uk: Дні
+
+en: Device Name
+uk: Назва пристрою
+
+en: Device Type
+uk: Тип пристрою
+
+en: Device Uptime
+uk: Час роботи пристрою
+
+en: Downloading Update…
+uk: Завантаження оновлення…
+
+en: Downloading update…
+uk: Завантаження оновлення…
+
+en: Downloading version…
+uk: Завантаження версії…
+
+en: Hr
+uk: год
+
+en: Hrs
+uk: год
+
+en: Install Update
+uk: Установити оновлення
+
+en: Installed Date
+uk: Дата встановлення
+
+en: Installing update…
+uk: Установлення оновлення…
+
+en: Last Checked
+uk: Остання перевірка
+
+en: LDROM: %1$s.%2$s
+uk: LDROM: %1$s.%2$s
+
+en: Legal & Compliance
+uk: Юридична інформація
+
+en: Mainboard Version
+uk: Версія материнської плати
+
+en: MCU Versions
+uk: Версії MCU
+
+en: Min
+uk: хв
+
+en: Mins
+uk: хв
+
+en: Model
+uk: Модель
+
+en: Never
+uk: Ніколи
+
+en: No Signal
+uk: Без сигналу
+
+en: ODM Serial Number
+uk: Серійний номер ODM
+
+en: Power LED
+uk: Індикатор живлення
+
+en: Power LED related Settings.
+uk: Налаштування індикатора живлення.
+
+en: PQ Version Number
+uk: Номер версії PQ
+
+en: Reboot
+uk: Перезапустити
+
+en: Reboot now
+uk: Перезапустити зараз
+
+en: Report an Issue
+uk: Повідомити про проблему
+
+en: Restart
+uk: Перезапустити
+
+en: Restart your $(pn).
+uk: Перезапустити $(pn).
+
+en: Select a Region
+uk: Виберіть регіон
+
+en: Serial Number
+uk: Серійний номер
+
+en: Sleep
+uk: Сон
+
+en: Sleep Mode Behavior
+uk: Екран у режимі сну
+
+en: Sleep Timer
+uk: Таймер сну
+
+en: Software Version
+uk: Версія ПЗ
+
+en: Standby LED
+uk: Індикатор режиму очікування
+
+en: Sync Date and Time
+uk: Синхронізувати дату й час
+
+en: System
+uk: Система
+
+en: Time
+uk: Час
+
+en: Time Zone
+uk: Часовий пояс
+
+en: Timers
+uk: Таймери
+
+en: Unknown Information
+uk: Немає інформації
+
+en: Update Device
+uk: Оновити пристрій
+
+en: Update Error
+uk: Помилка оновлення
+
+en: Update error
+uk: Помилка оновлення
+
+en: Update to install
+uk: Оновлення для встановлення
+
+en: Your TV
+uk: Ваш телевізор
+
+en: Zip Code Modification Failed
+uk: Не вдалося змінити поштовий індекс
+
+# ---- Everything else ----
+
+en: %1$s with %2$s
+uk: %1$s, %2$s
+
+en: %1$s with No Scale
+uk: %1$s без масштабування
+
+en: %s eHELP
+uk: %s eHELP
+
+en: %s Internet Service Settings
+uk: Налаштування інтернет-служб %s
+
+en: %s temporarily unavailable
+uk: %s тимчасово недоступно
+
+en: (Recommended)
+uk: (Рекомендовано)
+
+en: 24-Hour Time
+uk: 24-годинний формат
+
+en: ACHIEVEMENTS
+uk: ДОСЯГНЕННЯ
+
+en: ADB debugging
+uk: Налагодження ADB
+
+en: Add to\nWatchlist
+uk: Додати до\nсписку
+
+en: Advanced
+uk: Додатково
+
+en: All Files
+uk: Усі файли
+
+en: All files access
+uk: Доступ до всіх файлів
+
+en: Allow access to media files
+uk: Дозволити доступ до медіафайлів
+
+en: Allow All
+uk: Дозволити все
+
+en: Allow management of all files
+uk: Дозволити керування всіма файлами
+
+en: Allow Video Autoplay
+uk: Дозволити автовідтворення відео
+
+en: Always
+uk: Завжди
+
+en: Amazon Fire TV
+uk: Amazon Fire TV
+
+en: Amazon Photos
+uk: Amazon Photos
+
+en: AmazonSettings
+uk: Налаштування Amazon
+
+en: Ask me later
+uk: Запитати пізніше
+
+en: Attempt to Connect to %s failed.
+uk: Не вдалося під’єднатися до %s.
+
+en: Auto
+uk: Автоматично
+
+en: Back
+uk: Назад
+
+en: Billing Cycle Starts:
+uk: Початок розрахункового періоду:
+
+en: Body sensors
+uk: Натільні датчики
+
+en: Broadcast Channels
+uk: Ефірні канали
+
+en: Broadcast Channels description.
+uk: Опис ефірних каналів.
+
+en: Broadcast Download Setting
+uk: Налаштування завантаження з ефіру
+
+en: Buy Episode %1$d\n%2$s %3$s
+uk: Купити серію %1$d\n%2$s %3$s
+
+en: Buy Season %1$d\n%2$s %3$s
+uk: Купити сезон %1$d\n%2$s %3$s
+
+en: Calendar
+uk: Календар
+
+en: Camera
+uk: Камера
+
+en: Camera Connected
+uk: Камеру під’єднано
+
+en: Cancel
+uk: Скасувати
+
+en: Category Icon
+uk: Значок категорії
+
+en: Checked
+uk: Вибрано
+
+en: Checking Your Watchlist
+uk: Перевірка вашого списку
+
+en: Child Profiles
+uk: Дитячі профілі
+
+en: Choose a different system language.
+uk: Виберіть іншу мову системи.
+
+en: Configure display resolution.
+uk: Налаштування роздільної здатності екрана.
+
+en: Configure settings for Store Mode.
+uk: Налаштування режиму магазину.
+
+en: Confirm
+uk: Підтвердити
+
+en: CONNECT
+uk: ПІД’ЄДНАТИ
+
+en: Connection Not Successful
+uk: Не вдалося під’єднатися
+
+en: Contacts
+uk: Контакти
+
+en: Content
+uk: Вміст
+
+en: Continue
+uk: Продовжити
+
+en: Debug
+uk: Налагодження
+
+en: Deep Sleep
+uk: Глибокий сон
+
+en: Deny anyway
+uk: Усе одно заборонити
+
+en: Developer Options
+uk: Параметри розробника
+
+en: Developer options
+uk: Параметри розробника
+
+en: Dimmer
+uk: Затемнення
+
+en: Directed by:
+uk: Режисер:
+
+en: Disable
+uk: Вимкнути
+
+en: Disable Amazon Photos
+uk: Вимкнути Amazon Photos
+
+en: Disabled
+uk: Вимкнено
+
+en: Eco mode
+uk: Економний режим
+
+en: Enable
+uk: Увімкнути
+
+en: Enable Freeview Play
+uk: Увімкнути Freeview Play
+
+en: Enabled
+uk: Увімкнено
+
+en: Enter Your ZIP code
+uk: Уведіть поштовий індекс
+
+en: Facts
+uk: Факти
+
+en: Failed
+uk: Не вдалося
+
+en: Featured Content
+uk: Рекомендований вміст
+
+en: Fetching…
+uk: Отримання…
+
+en: Fire TV Settings
+uk: Налаштування Fire TV
+
+en: Fire TV Stick
+uk: Fire TV Stick
+
+en: Flash Briefing
+uk: Короткі новини
+
+en: Force stop
+uk: Примусово зупинити
+
+en: Freeview Play
+uk: Freeview Play
+
+en: FRIENDS
+uk: ДРУЗІ
+
+en: Got It
+uk: Зрозуміло
+
+en: Hold Select for All Options
+uk: Утримуйте OK, щоб побачити всі варіанти
+
+en: Inputs
+uk: Входи
+
+en: IR LED Lights
+uk: ІЧ-підсвітка
+
+en: Issues & Feedback
+uk: Проблеми та відгуки
+
+en: Kids Settings
+uk: Дитячі налаштування
+
+en: Language
+uk: Мова
+
+en: Launch %s Internet Service Settings.
+uk: Відкрити налаштування інтернет-служб %s.
+
+en: Learn More
+uk: Докладніше
+
+en: Learn more.
+uk: Докладніше.
+
+en: Level
+uk: Рівень
+
+en: Loading %s…
+uk: Завантаження: %s…
+
+en: Location
+uk: Розташування
+
+en: Manage video quality for Prime Video.
+uk: Керування якістю відео Prime Video.
+
+en: Measuring
+uk: Вимірювання
+
+en: Media
+uk: Медіафайли
+
+en: Menu Button
+uk: Кнопка меню
+
+en: Microphone
+uk: Мікрофон
+
+en: More
+uk: Більше
+
+en: More Info
+uk: Докладніше
+
+en: More Ways\nto Watch
+uk: Інші способи\nперегляду
+
+en: Mute
+uk: Вимкнути звук
+
+en: Netflix ESN
+uk: Netflix ESN
+
+en: Never used
+uk: Не використовувався
+
+en: Next
+uk: Далі
+
+en: No results found
+uk: Нічого не знайдено
+
+en: Not Connected
+uk: Не під’єднано
+
+en: Not used for %s days
+uk: Не використовувався %s дн.
+
+en: Notification Settings
+uk: Налаштування сповіщень
+
+en: OK
+uk: OK
+
+en: Okay
+uk: OK
+
+en: On
+uk: Увімк.
+
+en: Other
+uk: Інше
+
+en: Over the Air Channels
+uk: Ефірні канали
+
+en: Personalize Fire TV
+uk: Налаштуйте Fire TV під себе
+
+en: Phone
+uk: Телефон
+
+en: Picture in Picture
+uk: Картинка в картинці
+
+en: Please enter a 5-digit ZIP code.
+uk: Уведіть поштовий індекс із 5 цифр.
+
+en: Please Set
+uk: Потрібно вказати
+
+en: Press
+uk: Натисніть
+
+en: Press and hold
+uk: Натисніть і утримуйте
+
+en: Previous
+uk: Назад
+
+en: Prime Music
+uk: Prime Music
+
+en: Prime Video Audio Description
+uk: Аудіоопис Prime Video
+
+en: Profiles
+uk: Профілі
+
+en: progress bar
+uk: індикатор виконання
+
+en: Quality of the video
+uk: Якість відео
+
+en: Quiet Time
+uk: Тихий час
+
+en: Rating for the video
+uk: Вікова категорія відео
+
+en: Reduce TV power consumption.
+uk: Зменшити споживання енергії телевізором.
+
+en: Repeat Guided Setup
+uk: Повторити початкове налаштування
+
+en: Require Device Verification
+uk: Вимагати підтвердження пристрою
+
+en: Resume
+uk: Продовжити
+
+en: Retry
+uk: Повторити
+
+en: Run the TV self-diagnostic tools.
+uk: Запустити самоперевірку телевізора.
+
+en: Search
+uk: Пошук
+
+en: Search %1$s
+uk: Пошук: %1$s
+
+en: Search Action
+uk: Дія пошуку
+
+en: Search Settings
+uk: Пошук у налаштуваннях
+
+en: Searching
+uk: Пошук
+
+en: Searching.
+uk: Пошук.
+
+en: Searching..
+uk: Пошук..
+
+en: Searching...
+uk: Пошук...
+
+en: Session Timeout
+uk: Тривалість сеансу
+
+en: SET
+uk: УСТАНОВИТИ
+
+en: Setting Was Not Updated
+uk: Налаштування не змінено
+
+en: Settings cards refresh in progress
+uk: Оновлення карток налаштувань
+
+en: Shortcut to the $(pn) Settings menu.
+uk: Перехід до меню налаштувань $(pn).
+
+en: Show ESN
+uk: Показати ESN
+
+en: SMS
+uk: SMS
+
+en: Space
+uk: Пробіл
+
+en: Speak to search
+uk: Скажіть, що шукати
+
+en: Speak to search %1$s
+uk: Скажіть, що шукати: %1$s
+
+en: Sports
+uk: Спорт
+
+en: Starting the Audio Pairing overlay service.
+uk: Запуск служби з’єднання аудіопристроїв.
+
+en: Stations, Shows, and More
+uk: Станції, передачі тощо
+
+en: Still Watching
+uk: Ви ще дивитеся?
+
+en: Store Settings
+uk: Налаштування магазину
+
+en: Stored Email Addresses
+uk: Збережені адреси електронної пошти
+
+en: Suggested Settings
+uk: Пропоновані налаштування
+
+en: Summary
+uk: Підсумок
+
+en: Sync Across Devices
+uk: Синхронізація між пристроями
+
+en: Sync Recent Content
+uk: Синхронізувати нещодавній вміст
+
+en: Tap to configure
+uk: Натисніть, щоб налаштувати
+
+en: Things to Try
+uk: Що можна спробувати
+
+en: This list contains no items
+uk: Список порожній
+
+en: Title Cover
+uk: Обкладинка
+
+en: Today
+uk: Сьогодні
+
+en: Traffic
+uk: Затори
+
+en: Turn On
+uk: Увімкнути
+
+en: TV Self Test
+uk: Самоперевірка телевізора
+
+en: TVE Single-Sign-On
+uk: Єдиний вхід для телеканалів
+
+en: Unavailable
+uk: Недоступно
+
+en: Unchecked
+uk: Не вибрано
+
+en: Unmute
+uk: Увімкнути звук
+
+en: View\nAlbum
+uk: Переглянути\nальбом
+
+en: View\nArtist
+uk: Переглянути\nвиконавця
+
+en: View your profiles
+uk: Переглянути ваші профілі
+
+en: Warning
+uk: Увага
+
+en: Warning!
+uk: Увага!
+
+en: Watch Again
+uk: Переглянути знову
+
+en: Weather
+uk: Погода
+
+en: Yes, disable wireless
+uk: Так, вимкнути бездротовий зв’язок
+
+en:  Increase
+uk: Збільшити
+
+en:  Play sample music
+uk: Відтворити приклад музики
+
+en:  Decrease
+uk: Зменшити
+
+# ---- Texts of Amazon's other apps that show up in the settings, and some that its settings keep elsewhere ----
+
+en: Fire TV
+uk: Fire TV
+
+en: Beta Access
+uk: Доступ до бета-версій
+
+en: Fire TV Mobile App
+uk: Мобільний застосунок Fire TV
+
+en: Amazon Silk
+uk: Amazon Silk
+
+en: Appstore
+uk: Appstore
+
+en: Your Ads Privacy Choices
+uk: Ваш вибір щодо реклами та конфіденційності
+
+en: Press SELECT to customize
+uk: Натисніть OK, щоб налаштувати
+
+en: Get quick help troubleshooting Wi-Fi connectivity issues.
+uk: Швидка допомога в разі проблем із Wi-Fi.
+
+en: Show captions for Alexa responses when available.
+uk: Показувати субтитри до відповідей Alexa, якщо вони є.
+
+en: Show closed captions for videos when available.
+uk: Показувати субтитри до відео, якщо вони є.
+
+# Legal & Compliance
+
+en: Legal Notices
+uk: Юридичні повідомлення
+
+en: Terms of Use
+uk: Умови використання
+
+en: Safety & Compliance
+uk: Безпека та відповідність вимогам
+
+en: Privacy
+uk: Конфіденційність
+
+en: Alexa & Alexa Device FAQs
+uk: Поширені запитання про Alexa та її пристрої
+
+en: Warranty
+uk: Гарантія
+
+# Equipment Control
+
+en: Manage Equipment
+uk: Керування обладнанням
+
+en: Add Equipment
+uk: Додати обладнання
+
+en: TV
+uk: Телевізор
+
+en: Advanced Settings
+uk: Додаткові налаштування
+
+en: Adjust overall equipment controls.
+uk: Загальні налаштування керування обладнанням.
+
+# Live TV
+
+en: Favorite Channels
+uk: Улюблені канали
+
+en: Add & Manage Channels
+uk: Додавання каналів і керування ними
+
+en: %1$d Channels
+uk: Каналів: %1$d
+
+en: Sync Sources
+uk: Синхронізувати джерела
+
+en: Info Banner
+uk: Інформаційний банер
+
+en: Guide / List View
+uk: Програма або список
+
+en: Choose your preferred view for browsing channels.
+uk: Виберіть, як показувати канали.
+
+en: Show detailed program information when switching channels.
+uk: Показувати відомості про передачу під час перемикання каналів.
+
+# Notifications
+
+en: Do Not Interrupt
+uk: Не турбувати
+
+en: App Notifications
+uk: Сповіщення застосунків
+
+en: Block or unblock notifications from individual apps.
+uk: Заборонити або дозволити сповіщення окремих застосунків.
+
+# Settings of the Appstore
+
+en: Automatic Updates
+uk: Автоматичні оновлення
+
+en: External Market Links
+uk: Посилання на інші магазини
+
+en: In-App Purchases
+uk: Покупки в застосунках
+
+en: Manage My Subscriptions
+uk: Керування моїми підписками
+
+en: Simple Sign-in
+uk: Спрощений вхід
+
+en: Auto Download
+uk: Автоматичне завантаження
+
+en: Ask Before Opening
+uk: Запитувати перед відкриттям
+
+en: Display notifications related to Appstore.
+uk: Показувати сповіщення Appstore.
+
+en: Press SELECT to view %1$s
+uk: Натисніть OK, щоб переглянути: %1$s
+
+# ---- Read these too: parental controls ----
+
+en: Adult content settings
+uk: Налаштування вмісту для дорослих
+
+en: All Apps
+uk: Усі застосунки
+
+en: Selected Apps
+uk: Вибрані застосунки
+
+en: Apply
+uk: Застосувати
+
+en: BLOCK CONTENT TYPES
+uk: БЛОКУВАТИ ТИПИ ВМІСТУ
+
+en: Block Content Types
+uk: Блокувати типи вмісту
+
+en: Block content on device by types.
+uk: Блокувати вміст на пристрої за типами.
+
+en: %1$s are blocked.
+uk: Заблоковано: %1$s.
+
+en: %1$s is blocked.
+uk: Заблоковано: %1$s.
+
+en: %1$s are unblocked.
+uk: Розблоковано: %1$s.
+
+en: %1$s is unblocked.
+uk: Розблоковано: %1$s.
+
+en: Press SELECT to unblock %1$s.
+uk: Натисніть OK, щоб розблокувати: %1$s.
+
+en: Press SELECT to block %1$s.
+uk: Натисніть OK, щоб заблокувати: %1$s.
+
+en: Games & Apps
+uk: Ігри та застосунки
+
+en: Music
+uk: Музика
+
+en: Photos
+uk: Фото
+
+en: Change PIN
+uk: Змінити PIN-код
+
+en: Enter PIN
+uk: Уведіть PIN-код
+
+en: Enter PIN Again
+uk: Уведіть PIN-код ще раз
+
+en: Enter New PIN
+uk: Уведіть новий PIN-код
+
+en: Enter Prime Video PIN
+uk: Уведіть PIN-код Prime Video
+
+en: Enter Parental Controls PIN
+uk: Уведіть PIN-код батьківського контролю
+
+en: Incorrect PIN. Please try again.
+uk: Неправильний PIN-код. Спробуйте ще раз.
+
+en: Incorrect or Expired PIN.
+uk: PIN-код неправильний або застарів.
+
+en: Incorrect PIN.
+uk: Неправильний PIN-код.
+
+en: Saving PIN
+uk: Збереження PIN-коду
+
+en: Validating PIN
+uk: Перевірка PIN-коду
+
+en: Age Verification Required
+uk: Потрібно підтвердити вік
+
+en: I have verified my age
+uk: Вік підтверджено
+
+en: Validating your Account…
+uk: Перевірка облікового запису…
+
+en: Enabling Parental Controls…
+uk: Увімкнення батьківського контролю…
+
+en: Skip Turning On Parental Controls
+uk: Не вмикати батьківський контроль
+
+en: Set up purchase and parental controls?
+uk: Налаштувати контроль покупок і батьківський контроль?
+
+en: Saving your preferences…
+uk: Збереження параметрів…
+
+en: Parental Controls Enabled
+uk: Батьківський контроль увімкнено
+
+en: PIN-Protect Broadcast Channels
+uk: PIN-код для ефірних каналів
+
+en: PIN-Protect Inputs
+uk: PIN-код для входів
+
+en: PIN Protect App Launches
+uk: PIN-код для запуску застосунків
+
+en: PIN Protect Amazon Photos App
+uk: PIN-код для Amazon Photos
+
+en: PIN Protect Purchases
+uk: PIN-код для покупок
+
+en: PIN Protect Selected Apps
+uk: PIN-код для вибраних застосунків
+
+en: Viewing Restrictions
+uk: Обмеження перегляду
+
+en: Prime Video Ratings
+uk: Вікові категорії Prime Video
+
+en: Broadcast Ratings
+uk: Вікові категорії ефірних передач
+
+en: Scanning applications for restrictions.
+uk: Перевірка застосунків на обмеження.
+
+en: Purchase and Parental Controls Disabled
+uk: Контроль покупок і батьківський контроль вимкнено
+
+en: Purchase and Parental Controls Enabled
+uk: Контроль покупок і батьківський контроль увімкнено
+
+en: Purchase PIN Enabled
+uk: PIN-код для покупок увімкнено
+
+en: Not Rated
+uk: Без вікової категорії
+
+en: Unrated programs
+uk: Передачі без вікової категорії
+
+en: General
+uk: Для всіх
+
+en: Family
+uk: Сімейний
+
+en: Teen
+uk: Для підлітків
+
+en: Young Adults
+uk: Для молоді
+
+en: Mature
+uk: Для дорослих
+
+en: Suitable for all ages.
+uk: Для будь-якого віку.
+
+en: Suitable for ages 6 and above.
+uk: Для дітей від 6 років.
+
+en: Suitable for ages 7 and above.
+uk: Для дітей від 7 років.
+
+en: Suitable for ages 10 and above.
+uk: Для дітей від 10 років.
+
+en: Suitable for ages 12 and above.
+uk: Для дітей від 12 років.
+
+en: Suitable for ages 13 and above.
+uk: Для дітей від 13 років.
+
+en: Suitable for ages 14 and above.
+uk: Для дітей від 14 років.
+
+en: Suitable for ages 15 and above.
+uk: Для дітей від 15 років.
+
+en: Suitable for ages 16 and above.
+uk: Від 16 років.
+
+en: Suitable for Teens.
+uk: Для підлітків.
+
+en: Suitable for Young Adults.
+uk: Для молоді.
+
+en: Suitable for Adults.
+uk: Для дорослих.
+
+# ---- In English on purpose: never seen in the settings (names inside the app, the keyboard, the player) ----
+
+# en: FR
+# en: ${availableDisplaySize} of ${totalDisplaySize} available
+# en: MMMM d, yyyy
+# en: primevideo.com/cc
+# en: www.amazon.co.uk/cc
+# en: www.amazon.de/cc
+# en: www.amazon.co.jp/cc
+# en: www.amazon.com/cc
+# en: FireTVKeyboardLibrary
+# en: {0,ordinal} day of every month
+# en: category_one
+# en: category_two
+# en: category_three
+# en: default_test
+# en: default_test_cde
+# en: default_test_cus
+# en: default_test_cde_en_us
+# en: default_test_cus_de_de
+# en: default_test_cus_en_us
+# en: default_test_en_us
+# en: default_test_de_de
+# en: default_test_depfm
+# en: default_test_uspfm
+# en: default_test_depfm_cus
+# en: default_test_uspfm_cde
+# en: default_test_uspfm_cus
+# en: default_test_depfm_cus_en_us
+# en: default_test_uspfm_cde_de_de
+# en: default_test_uspfm_cde_en_us
+# en: default_test_uspfm_cus_en_us
+# en: default_test_uspfm_en_us
+# en: default_test_depfm_en_us
+# en: default_test_uspfm_de_de
+# en: ${productName} is formatting your SD Card
+# en: IMDb Logo
+# en: ABC
+# en: abc
+# en: Field %1$d of %2$d
+# en: accents
+# en: Convert
+# en: Hide Number
+# en: Hold %c to hide PIN
+# en: letters
+# en: Shift
+# en: caps lock
+# en: caps lock pressed
+# en: Show Number
+# en: Hold %c to show PIN
+# en: symbols
+# en: accents layout
+# en: date picker layout
+# en: email layout
+# en: information
+# en: ip address layout
+# en: alpha numeric layout
+# en: numbers layout
+# en: alpha numeric password layout
+# en: secret pin layout
+# en: selection list
+# en: symbols layout
+# en: url layout
+# en: dot
+# en: Number deleted
+# en: %c deleted
+# en: Down 8
+# en: Select 5
+# en: Left 4
+# en: Pin is empty
+# en: Pin set to %s
+# en: Pin shown. %s
+# en: Left 9
+# en: Up 1
+# en: Right 7
+# en: Up 6
+# en: Down 3
+# en: Right 2
+# en: Select 0
+# en: Receive launcher library settings changed notifications
+# en: Launcher Library Settings
+# en: Access to a Launcher Menu activity
+# en: Launcher Menu
+# en: Disable Closed Captioning
+# en: Enable Closed Captioning
+# en: Fast Forward
+# en: Fast Forward %1$dX
+# en: Disable High Quality
+# en: Enable High Quality
+# en: More Actions
+# en: Pause
+# en: Play
+# en: Repeat All
+# en: Repeat None
+# en: Repeat One
+# en: Rewind
+# en: Rewind %1$dX
+# en: Disable Shuffle
+# en: Enable Shuffle
+# en: Skip Next
+# en: Skip Previous
+# en: Deselect Thumb Down
+# en: Select Thumb Down
+# en: Deselect Thumb Up
+# en: Select Thumb Up
+# en: LEADERBOARDS
+# en: Loading tile Bg
+# en: Loading tile Fg
+# en: Loading tile icon
+# en: Known For %s
+# en: Music Purchase
+# en: Views
+# en: Watch On Vevo
+# en: Music You Own
+# en: Access to the Launcher Menu Navigator
+# en: Launcher Menu Navigator
+# en: Use these commands anytime. %s
+# en: YOU OWN THIS TITLE
+# en: RENTED
+# en: YOU OWN THIS SEASON
+# en: and
+# en: , and
+# en: or
+# en: , or
+# en: Play Album
+# en: Play All Songs
+# en: Play Button
+# en: Play Movie
+# en: Watch Trailer
+# en: poster
+# en: preference_one
+# en: preference_two
+# en: preference_three
+# en: preference_four
+# en: Remove from %1$s
+# en: Remove from List
+# en: Remove from Recent
+# en: Remove from Watchlist
+# en: Runtime:
+# en: hr
+# en: min
+# en: hours
+# en: minutes
+# en: seconds
+# en: sec
+# en: hour
+# en: minute
+# en: second
+# en: Set Album as Screen Saver
+# en: Backspace
+# en: Shuffle Album
+# en: Shuffle All Songs
+# en: Similar to This
+# en: Starring:
+# en: Start Slideshow
+# en: test
+# en: test_codes
+# en: generic
+# en: bueller
+# en: montoya
+# en: test_german
+# en: test_german_DE
+# en: test_german_DE_de
+# en: test_german_DE_en
+# en: test_german_DE_en_us
+# en: test_german_DE_rDE
+# en: test_german_DE_rDE_de
+# en: test_german_DE_rDE_de_de
+# en: test_german_DE_rDE_en
+# en: test_german_DE_rDE_en_us
+# en: test_german_en
+# en: test_german_en_us
+# en: test_loc
+# en: test_loc_l
+# en: test_pfm
+# en: test_pfm_loc
+# en: test_pfm_loc_l
+# en: test_pfm_loc_p
+# en: test_pfm_loc_p_l
+# en: test_pfm_p
+# en: AppDialogActivity
+# en: www.amazon.com/firetvstorage
+# en: www.amazon.co.uk/firetvstorage
+# en: www.amazon.de/firetvspeicher
+# en: Watch from Beginning

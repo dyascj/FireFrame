@@ -18,6 +18,7 @@ final class AmazonTests {
 
     static void run() throws Exception {
         texts();
+        dump();
         pages();
         opening();
         following();
@@ -79,6 +80,31 @@ final class AmazonTests {
         } catch (IllegalArgumentException e) {
             check("names the line of " + what + ": " + e.getMessage(), String.valueOf(e.getMessage()).contains("line " + line + ":"));
         }
+    }
+
+    // ---- Amazon's texts in an app, as "aapt2 dump resources" prints them, for amazon-texts.sh ----
+
+    static void dump() {
+        String dump = "Binary APK\nPackage name=x id=7f\n"
+                + "  type array id=01 entryCount=2\n"
+                + "    resource 0x7f010000 array/colour_titles\n      (en-rUS) (array) size=3\n        [\"Default\", \"White\", \n         \"Red\"]\n"
+                + "    resource 0x7f010001 array/colour_values\n      (en-rUS) (array) size=2\n        [\"WHITE\", \"RED\"]\n"
+                + "    resource 0x7f020002 plurals/days\n      (en-rUS) (plurals) size=2\n        one=\"Day\"\n        other=\"Days\"\n"
+                + "    resource 0x7f0302d5 string/card\n      (en-rUS) \"Equipment\n      Control\"\n"
+                + "    resource 0x7f0302d6 string/quoted\n      () \"Say \"Alexa\" first\"\n      (de) \"Sag \"Alexa\"\"\n"
+                + "    resource 0x7f0302d7 string/both\n      () \"Colour\"\n      (en-rUS) \"Color\"\n"
+                + "    resource 0x7f0302d8 string/german\n      (de) \"Nur deutsch\"\n"
+                + "    resource 0x7f0302da string/bold\n      (en-rUS) (styled string) \"No devices\" b:0,9\n"
+                + "    resource 0x7f0302d9 string/link\n      () @0x7f0302d5\n"
+                + "    resource 0x7f040000 layout/page\n      () (file) res/layout/page.xml type=XML\n";
+        check("texts of an app", AmazonDump.texts(dump).equals(java.util.Arrays.asList(
+                "Default", "White", "Red", "Day", "Days", "Equipment Control", "Say \"Alexa\" first", "Color", "No devices")));
+
+        String table = pair("Day", "День") + pair("Gone", "Немає") + "# en: Red\n";
+        check("what has no translation, and what Amazon doesn't use any more", AmazonDump.compare(table, java.util.Arrays.asList("Day", "Red", "White", "One two three four five six seven"), java.util.Arrays.asList("Day"), false)
+                .equals("en: White\nuk: \n\n# Not found in Amazon's apps: Gone\n"));
+        check("with the long ones", AmazonDump.compare(table, java.util.Arrays.asList("One two three four five six seven", "%1$s", "4K"), java.util.Arrays.asList("Gone"), true)
+                .equals("en: One two three four five six seven\nuk: \n\n# Not found in Amazon's apps: Day\n"));
     }
 
     // ---- Pages, recorded on a stick with uiautomator. Names, numbers and the like were replaced. ----

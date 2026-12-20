@@ -27,10 +27,11 @@ import java.util.List;
 // Amazon's page keeps working underneath: the copy never gets a key. AmazonCopy decides what is drawn, AmazonView draws.
 final class AmazonSettings {
     static final String GRID = ".MainSettingsActivity"; // in Amazon's launcher
-    // The pages that open from the grid and have the standard layout: the start of their activities' names.
+    // The pages of the settings with the standard layout, in several of Amazon's apps: the start of their activities' names.
     static final String[] PAGES = {
         "com.amazon.tv.settings.v2.tv.", "com.amazon.tv.devicecontrolsettings.", "com.amazon.vizzini.setting.",
-        "com.amazon.tv.livetv.settings.",
+        "com.amazon.tv.livetv.settings.", "com.amazon.venezia.settings.", "com.amazon.tv.notificationcenter.settings.",
+        "com.amazon.tv.legal.notices.", "com.amazon.tv.parentalcontrols.",
     };
     static final int MORE_EVENTS = AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED | AccessibilityEvent.TYPE_VIEW_FOCUSED;
     // Without this flag Android leaves out the icons in a list, and the copy would hide them.

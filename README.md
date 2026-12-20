@@ -18,6 +18,7 @@ Plus one command that turns off Amazon's ads, tracking and background bloat.
 This is [UkrSoftTech](https://github.com/UkrSoftTech)'s fork of [FireFrame](https://github.com/dyascj/FireFrame) by [@dyascj](https://github.com/dyascj). It's the same app under an app ID of its own, made for Ukrainian viewers:
 
 - **In Ukrainian** on a Ukrainian TV, or when you choose *Українська* under *Settings > Language*.
+- **Amazon's settings in Ukrainian (Beta),** on Fire OS 8. Amazon has no Ukrainian, so FireFrame reads the page and lays a Ukrainian copy over it. See [below](#amazons-settings-in-ukrainian).
 - **Ukrainian apps first:** a new dock starts with MEGOGO, Kyivstar TV, SWEET.TV, YouTube and the Silk browser, as far as they're installed. A dock you've already arranged stays as it is.
 
 What else is different:
@@ -29,6 +30,17 @@ What else is different:
   Release certificate, SHA-256: 00ae54586ad666eb2cbecadb747432e1771a824a58138c45edd7a9d372f10d3e
 
 [firetv](https://github.com/UkrSoftTech/fire-tv-ua) installs it on a Fire TV Stick, checks this certificate, and gives it the Home button. The rest of this page is FireFrame's own documentation, and its scripts work here too.
+
+### Amazon's settings in Ukrainian
+
+While FireFrame is in Ukrainian, so are the settings of the Fire TV: the grid they start with, and the names of the settings on nearly every page behind it. Amazon's own page stays underneath and does all the work. The remote works as before, and nothing on the Fire TV is changed.
+
+- **What stays in English:** the longer descriptions on the right, pages with a layout of their own such as Help, dialogs such as the question before a factory reset, and everything else of Amazon's. In a list with icons, such as the Wi-Fi networks, the selected setting is explained in Ukrainian on the left.
+- **When in doubt, you see Amazon's page.** FireFrame only covers what it fully understands. What it reads is neither stored nor sent.
+- **The TV's second language must be English.** FireFrame goes by Amazon's English texts. [firetv](https://github.com/UkrSoftTech/fire-tv-ua) sets a stick that was in English up that way.
+- **To switch it off:** FireFrame's settings, *Fire TV settings in Ukrainian (Beta)*. Tested on a Fire TV Stick 4K Plus with Fire OS 8.1.8.6.
+
+For the maintainer: an update of Fire OS can bring new texts, which then show up in English. `./amazon-texts.sh <tv-ip>` lists them. Their translations go into [amazon-uk.txt](app/assets/amazon-uk.txt).
 
 ### Publish a release
 
@@ -272,6 +284,7 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 | Dock and apps > Recently used apps | On (default), Off. A row of the last apps at the top of the app drawer |
 | Dock and apps > Hidden apps | The number of apps hidden from FireFrame (see Folders). OK opens them, and OK on one shows it again |
 | Block Amazon home screen | On, Off. On: Amazon's home screen is always covered. Off: FireFrame stays out of the way and Amazon's home screen can be used (the "Amazon home screen" entry in the settings menu works either way). |
+| Fire TV settings in Ukrainian (Beta) | On (default), Off. Only there while FireFrame is in Ukrainian, on Fire OS 8. See [Amazon's settings in Ukrainian](#amazons-settings-in-ukrainian) |
 | Updates > | Check for updates (checks right away; the row shows the result). Automatic update check (On = once a day, Off = never). Install update (appears when a newer release is known; Android asks for one OK on the TV) |
 | Quick menu (Beta) | Off, On. On: a long press on Home shows FireFrame's own menu instead of Amazon's (see below). Off by default |
 | Setup guide | Opens the setup guide again (see Guided setup) |
