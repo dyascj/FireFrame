@@ -71,9 +71,10 @@ final class AmazonTests {
         check("a number is a number", loose.find("Favorite Channels") == null);
 
         AmazonTexts real = real();
+        // Made up, so that a translation of a real text never gets in the way.
         for (String en : new String[] {"Pair your phone with your Fire TV to use it as a remote.", "Wi-Fi with guests", "Search Engine",
-                "Connected to the internet through your phone", "Choose the color depth for your Fire TV",
-                "Remove all personal data and downloaded content from your Streaming Media Player."}) {
+                "Connected to the internet through your phone", "Choose a color for the cover of your Fire TV",
+                "Remove all pictures and games from your Streaming Media Player."}) {
             check("stays Amazon's: " + en, real.find(en) == null);
         }
         check("the real table has texts", real.size() > 0);
