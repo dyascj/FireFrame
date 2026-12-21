@@ -1,0 +1,5 @@
+- For each release, raise `versionName` and `versionCode` in `app/AndroidManifest.xml`.
+- Set `versionCode` to FireFrame's code × 100 plus the fork's release, so 1.4.0.2 is 1002.
+- Run `sh test.sh` to check; it should print `All checks passed`.
+- Keep placeholders such as `%1$s` and `$(pn)` unchanged in translations.
+- Write commit messages without any mention of AI or a co-author.
