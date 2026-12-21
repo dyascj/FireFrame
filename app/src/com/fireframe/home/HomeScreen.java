@@ -1328,7 +1328,7 @@ public class HomeScreen extends FrameLayout {
     void showCaption(String text) {
         caption.setText(text);
         caption.animate().cancel();
-        caption.animate().alpha(1).setDuration(160).withEndAction(() ->
+        caption.animate().alpha(1).setStartDelay(0).setDuration(160).withEndAction(() ->
                 caption.animate().alpha(0).setStartDelay(2600).setDuration(400).start()).start();
     }
 
