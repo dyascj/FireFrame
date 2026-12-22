@@ -145,6 +145,25 @@ public class Tests {
             check("full-bleed icon foreground is retained", fullBleedResult.alpha[48 * iw + 27] > 120);
         }
 
+        // A round icon with a mark: the mark must stay visible, and the icon's soft edge must stay soft.
+        int[] round = new int[iw * ih], roundAlpha = new int[iw * ih];
+        for (int y = 0; y < ih; y++) for (int x = 0; x < iw; x++) {
+            double d = Math.hypot(x - 47.5, y - 47.5);
+            int a = d < 40 ? 255 : d < 44 ? 40 : 0; // a faint shadow around the disc
+            boolean mark = Math.abs(x - 47.5) < 10 && Math.abs(y - 47.5) < 10;
+            roundAlpha[y * iw + x] = a;
+            round[y * iw + x] = (a << 24) | (mark ? 0xffffff : 0xd01020);
+        }
+        OpaqueIconSegmenter.Result disc = OpaqueIconSegmenter.segment(iw, ih, round, roundAlpha);
+        check("round icon is segmented", disc != null);
+        if (disc != null) {
+            check("round icon keeps its mark apart from the disc",
+                    Math.abs(disc.alpha[48 * iw + 48] - disc.alpha[48 * iw + 20]) > 120);
+            boolean soft = true;
+            for (int i = 0; i < disc.alpha.length; i++) if (disc.alpha[i] > roundAlpha[i]) soft = false;
+            check("no pixel becomes more solid than it was in the icon", soft);
+        }
+
         // NightMath (the night schedule)
         check("23:00 is night from 22 to 6", NightMath.inWindow(23, 22, 6));
         check("0:00 and 3:00 are night from 22 to 6", NightMath.inWindow(0, 22, 6) && NightMath.inWindow(3, 22, 6));
