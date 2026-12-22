@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
         if (screen == null) return; // finished in onCreate by the crash guard, see there
         if (android.os.Build.VERSION.SDK_INT == 25) EarlyBoot.recordShown(this);
         HomeService.pausedUntil = 0;
+        HomeService.appInFront(true);
         HomeWatcher.start(this);
         screen.onShown(false);
         screen.post(screen.welcome::startIfFresh);
@@ -48,10 +49,35 @@ public class MainActivity extends Activity {
         screen.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
                 screen.getViewTreeObserver().removeOnPreDrawListener(this);
-                screen.postDelayed(HomeService::appShown, 150);
+                tellWhenDrawn();
                 return true;
             }
         });
+    }
+
+    // Drawing can take longer than any fixed delay when memory is short, so wait until the picture has gone to the
+    // screen, and a little more for Android to show the window. The long delay is only in case that is never reported.
+    private void tellWhenDrawn() {
+        final Runnable shown = new Runnable() {
+            boolean told;
+            @Override public void run() {
+                if (told) return;
+                told = true;
+                HomeService.appShown();
+            }
+        };
+        if (android.os.Build.VERSION.SDK_INT < 29) {
+            screen.postDelayed(shown, 150);
+            return;
+        }
+        screen.getViewTreeObserver().registerFrameCommitCallback(() -> screen.postDelayed(shown, 150));
+        screen.postDelayed(shown, 2000);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        HomeService.appInFront(false);
     }
 
     // Fire TV starts on Amazon's home screen; this opens FireFrame as soon as the TV has booted, or FireFrame has updated.

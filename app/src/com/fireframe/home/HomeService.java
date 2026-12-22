@@ -7,6 +7,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.PixelFormat;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.WindowManager;
@@ -17,7 +19,8 @@ import android.view.accessibility.AccessibilityWindowInfo;
 // Fire TV won't let another app be the home screen, and Amazon's launcher can't be turned off.
 // So this service keeps Amazon's home screen out of sight:
 //  1. As soon as Amazon's launcher opens (Home, or leaving an app) it shows FireFrame as an overlay
-//     window. Overlays aren't held back the way app launches are.
+//     window. Overlays aren't held back the way app launches are. The overlay is drawn ahead and kept
+//     transparent: when memory is short, drawing it only then takes longer than Amazon's launcher does.
 //  2. It opens the FireFrame app too, which Fire OS holds back for 5 seconds after Home. When the app
 //     has drawn, the overlay steps aside. Same screen, so the swap can't be seen.
 //  3. An app picked on the overlay in those 5 seconds would be held back too. So FireFrame presses
@@ -50,6 +53,10 @@ public class HomeService extends AccessibilityService {
     HomeScreen overlay;
     View veil; // night mode over other apps (Look.applyNight): attached only while it is night and the setting is on
     boolean added, showing, hideWhenMenusClose, hudOpen;
+    boolean ready; // the waiting overlay looks the way Home should show it
+    static boolean appInFront;
+    final Handler main = new Handler(Looper.getMainLooper());
+    final Runnable getReady = this::getReady, openApp = this::openApp;
     long hudClosedUntil; // while closing, Amazon's menu must not bring ours up again
     boolean safeToasted; // the "paused" message is shown once per service lifetime
     final Runnable hideNow = this::hide;
@@ -90,9 +97,15 @@ public class HomeService extends AccessibilityService {
     static void appShown() {
         HomeWatcher.appShown();
         HomeService s = running;
+        if (s != null) s.ready = false; // from now on the app can change, and the overlay follows when it is left
         if (s == null || !s.showing) return;
         if (s.overlay.layers.isEmpty()) s.hide();
         else s.hideWhenMenusClose = true;
+    }
+
+    static void appInFront(boolean front) {
+        appInFront = front;
+        if (!front && running != null) running.getReadySoon();
     }
 
     static void menusClosed() {
@@ -137,20 +150,25 @@ public class HomeService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         running = this;
-        // The overlay window stays attached and hidden, so showing it is instant, even the first time.
+        // The overlay window stays attached and drawn, but transparent, so showing it is quick, even the first time.
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         overlay = new HomeScreen(this);
-        overlay.setVisibility(View.GONE);
+        overlay.waiting = true;
+        // Not OPAQUE: Android would take everything under it for covered, though it can't be seen, and no longer keep
+        // the screen on for a video.
         lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, HIDDEN, PixelFormat.OPAQUE);
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, HIDDEN, PixelFormat.TRANSLUCENT);
+        lp.alpha = 0;
         attach();
+        getReadySoon();
         registerReceiver(homePressed, new IntentFilter("com.amazon.tv.launcher.HOME_PRESSED"));
     }
 
     @Override
     public boolean onUnbind(Intent intent) {
         unregisterReceiver(homePressed);
+        main.removeCallbacksAndMessages(null);
         setNightVeil(0); // needs running, so before it is cleared below
         if (added) wm.removeViewImmediate(overlay);
         added = false;
@@ -165,6 +183,9 @@ public class HomeService extends AccessibilityService {
         try {
             wm.addView(overlay, lp);
             added = true;
+            // Android sets aside three buffers of 8 MB for a window at once, unless it may have see-through parts.
+            // Then it takes them as they are needed.
+            overlay.getParent().requestTransparentRegion(overlay);
         } catch (RuntimeException e) {
             added = false;
         }
@@ -226,9 +247,9 @@ public class HomeService extends AccessibilityService {
         if (!showing) {
             showing = true;
             hideWhenMenusClose = false;
-            overlay.setVisibility(View.VISIBLE);
+            overlay.waiting = ready = false;
         }
-        setFocusable(true);
+        window(SHOWN, 1);
         overlay.onShown(false);
         overlay.hud.openHud();
     }
@@ -341,6 +362,12 @@ public class HomeService extends AccessibilityService {
         }
         if (paused()) return;
         show();
+        main.removeCallbacks(openApp);
+        main.post(openApp); // after the overlay has been shown, see show()
+    }
+
+    void openApp() {
+        if (paused()) return;
         startActivity(new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
     }
@@ -348,14 +375,19 @@ public class HomeService extends AccessibilityService {
     void show() {
         if (overlay == null || !attach()) return;
         overlay.removeCallbacks(hideNow);
-        boolean appearing = !showing; // Home again: back to the dock, menus closed
+        final boolean appearing = !showing; // Home again: back to the dock, menus closed
+        boolean first = appearing && ready; // it already looks right: show it before anything else
         if (appearing) {
             showing = true;
             hideWhenMenusClose = false;
-            overlay.setVisibility(View.VISIBLE);
+            overlay.waiting = ready = false;
         }
-        setFocusable(true);
-        overlay.onShown(appearing);
+        if (!first) overlay.onShown(appearing);
+        window(SHOWN, 1);
+        // Android holds back what is posted now until it has dealt with the window.
+        if (first) main.post(() -> {
+            if (showing) overlay.onShown(true);
+        });
     }
 
     void hide() {
@@ -363,14 +395,42 @@ public class HomeService extends AccessibilityService {
         overlay.removeCallbacks(hideNow);
         showing = false;
         hideWhenMenusClose = false;
+        overlay.waiting = true;
+        window(HIDDEN, 0);
+        getReadySoon();
+    }
+
+    // Not at once: the overlay may still be on the screen, or the app that was just opened needs the time.
+    void getReadySoon() {
+        main.removeCallbacks(getReady);
+        main.postDelayed(getReady, 500);
+    }
+
+    // Taking the window away for a moment frees its buffers, 8 MB each: after an animation it has three, and to wait it
+    // needs one, or two once the clock has moved on.
+    void getReady() {
+        if (showing || appInFront || overlay == null) return; // it is done when the app is left
+        ready = false;
         overlay.setVisibility(View.GONE);
-        setFocusable(false);
+        main.post(() -> { // after Android has taken it away, see show()
+            overlay.setVisibility(View.VISIBLE);
+            if (showing) { // Home was pressed just now
+                overlay.onShown(false); // the focus went with the window
+                return;
+            }
+            overlay.getReady();
+            ready = true;
+        });
     }
 
     void setFocusable(boolean focusable) {
-        int flags = focusable ? SHOWN : HIDDEN;
-        if (lp.flags == flags) return;
+        window(focusable ? SHOWN : HIDDEN, lp.alpha);
+    }
+
+    void window(int flags, float alpha) {
+        if (lp.flags == flags && lp.alpha == alpha) return;
         lp.flags = flags;
+        lp.alpha = alpha;
         wm.updateViewLayout(overlay, lp);
     }
 
