@@ -610,6 +610,7 @@ public class HomeScreen extends FrameLayout {
     }
 
     boolean dockFit() { return "on".equals(prefs.getString("dock_fit", "off")); }
+    boolean dockCenter() { return "center".equals(prefs.getString("dock_align", "center")); }
 
     // Where a dock for this many tiles sits, in the 1920x1080 layout: the full width, or with "Dynamic dock" on,
     // centred and only as wide as its tiles. The quick menu uses it too, so both docks are the same size.
@@ -633,7 +634,12 @@ public class HomeScreen extends FrameLayout {
             dockScroller.setClipToPadding(true);
             dockRow.setPadding(0, px(15), 0, px(15)); // room for a focused tile to grow, inside the clip
         } else {
-            dockScroller.setPadding(px(15), px(15), px(15), px(15));
+            // Centred dock: the scroll view keeps a narrower row on the left, so the leftover space becomes
+            // padding on both sides. When the tiles don't fit, the padding goes back to the glass bar's edge.
+            int pad = px(15);
+            int content = Math.max(1, dock.size()) * px(tileW()); // glass tiles have no gap between them
+            int extra = dockCenter() ? Math.max(0, (px(box[2]) - 2 * pad - content) / 2) : 0;
+            dockScroller.setPadding(pad + extra, pad, pad + extra, pad);
             dockScroller.setClipToPadding(false);
             dockRow.setPadding(0, 0, 0, 0);
         }
