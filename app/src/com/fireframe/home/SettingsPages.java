@@ -65,6 +65,7 @@ final class SettingsPages {
     static final Setting[] WEATHER_SETTINGS = {
         new Setting("weather", "Weather", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("weather_city", "Weather city", "", null, null),
+        new Setting("weather_cityname", "City name on Home", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("temp", "Temperature", "auto", new String[] {"auto", "c", "f"}, new String[] {"Auto", "°C", "°F"}),
     };
     static final Setting[] BACKGROUND_SETTINGS = {

@@ -70,7 +70,8 @@ final class Weather {
         }).start();
     }
 
-    // "Cloudy  12°C", or "" when weather is off, has no city yet or is too old to trust.
+    // "Cloudy  12°C", or "" when weather is off, has no city yet or is too old to trust. With the city
+    // name turned on in the settings, the city leads: "Paris  ·  Cloudy  12°C".
     static String line(SharedPreferences p) {
         if (!"on".equals(p.getString("weather", "off"))) return "";
         long at = p.getLong("weather_at", 0);
@@ -80,6 +81,9 @@ final class Weather {
         double c = p.getFloat("weather_temp", 0);
         String temp = Math.round(f ? Wmo.toFahrenheit(c) : c) + (f ? "°F" : "°C");
         String name = L.t(Wmo.describe(p.getInt("weather_code", -1)));
-        return name.isEmpty() ? temp : name + "  " + temp;
+        String text = name.isEmpty() ? temp : name + "  " + temp;
+        String city = p.getString("weather_city", "");
+        if ("on".equals(p.getString("weather_cityname", "off")) && !city.isEmpty()) text = city + "  ·  " + text;
+        return text;
     }
 }
