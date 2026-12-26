@@ -6,11 +6,11 @@ import java.util.Map;
 
 // Translations. The English text is the key: L.t("Apps") is "Apps" in English and "Apps" or whatever
 // the table below says in German. A text with no entry stays English, so nothing breaks when one is missing.
-// To add a language: add a column to the table, a case to german()/locale(), and a choice in HomeScreen.SETTINGS.
+// To add a language: add a table, a case to german()/french()/locale(), and a choice in the settings.
 final class L {
     private L() {}
 
-    static String lang = "auto"; // "auto" follows the TV's language; or "en", "de". Set from the settings.
+    static String lang = "auto"; // "auto" follows the TV's language; or "en", "de", "fr". Set from the settings.
 
     static final Map<String, String> DE = new HashMap<>();
     static {
@@ -84,6 +84,9 @@ final class L {
             {"Dock size", "Dock-Größe"},
             {"Compact", "Kompakt"},
             {"Dynamic dock", "Dynamisches Dock"},
+            {"Dock alignment", "Dock-Ausrichtung"},
+            {"Left", "Links"},
+            {"Center", "Mitte"},
             {"Dock style", "Dock-Stil"},
             {"Glass bar", "Glasleiste"},
             {"Separate tiles", "Einzelne Kacheln"},
@@ -190,8 +193,188 @@ final class L {
         for (String[] e : m) DE.put(e[0], e[1]);
     }
 
+    static final Map<String, String> FR = new HashMap<>();
+    static {
+        String[][] m = {
+            {"Couldn't open that app", "Impossible d'ouvrir cette application"},
+            {"Couldn't open that", "Impossible d'ouvrir cela"},
+            {"← → Move", "← → Déplacer"},
+            {"↑ ↓ Menu", "↑ ↓ Menu"},
+            {"Menu key: Folder with %s", "Touche Menu : Dossier avec %s"},
+            {"Menu key: Into %s", "Touche Menu : Dans %s"},
+            {"OK Done", "OK Terminé"},
+            {"Back Cancel", "Retour Annuler"},
+            {"Remove from Home", "Retirer de l'accueil"},
+            {"Add to Home", "Ajouter à l'accueil"},
+            {"App info", "Infos sur l'application"},
+            {"Removed from Home", "Retiré de l'accueil"},
+            {"Added to Home", "Ajouté à l'accueil"},
+            {"Apps", "Applications"},
+            {"Hold OK or press Menu to add an app to Home", "Maintiens OK ou appuie sur Menu pour ajouter une application à l'accueil"},
+            {"Your photo", "Ta photo"},
+            {"Amazon's home screen isn't available", "L'écran d'accueil d'Amazon n'est pas disponible"},
+            {"FireFrame settings", "Paramètres de FireFrame"},
+            {"Fire TV settings", "Paramètres de Fire TV"},
+            {"TV settings", "Paramètres de la TV"},
+            {"Amazon home screen", "Écran d'accueil Amazon"},
+            {"Update to FireFrame %s", "Mettre à jour vers FireFrame %s"},
+            {"Downloading FireFrame %s…", "Téléchargement de FireFrame %s…"},
+            {"Couldn't download the update. Check the Wi-Fi and try again.", "Impossible de télécharger la mise à jour. Vérifie le Wi-Fi et réessaie."},
+            {"FireFrame %s is out. Update it from Settings, top right.", "FireFrame %s est sorti. Mets-le à jour depuis les Paramètres, en haut à droite."},
+            {"FireFrame couldn't update: %s", "FireFrame n'a pas pu se mettre à jour : %s"},
+            {"This FireFrame was signed by someone else, so Android can't update it from the releases. Install the release APK once, or build and publish your own.", "Cette version de FireFrame a été signée par quelqu'un d'autre, donc Android ne peut pas la mettre à jour depuis les versions publiées. Installe une fois l'APK de la version publiée, ou compile et publie la tienne."},
+            {"Updates", "Mises à jour"},
+            {"Check for updates", "Vérifier les mises à jour"},
+            {"Automatic update check", "Vérification automatique des mises à jour"},
+            {"Install update", "Installer la mise à jour"},
+            {"Checking…", "Vérification…"},
+            {"Up to date", "À jour"},
+            {"Update available: %s", "Mise à jour disponible : %s"},
+            {"Check failed", "Échec de la vérification"},
+            {"Downloading…", "Téléchargement…"},
+            {"Couldn't download", "Impossible de télécharger"},
+            {"Confirm on the TV", "Confirme sur la TV"},
+            {"Settings", "Paramètres"},
+            {"Language", "Langue"},
+            {"Auto", "Auto"},
+            {"Clock", "Horloge"},
+            {"12-hour", "12 h"},
+            {"24-hour", "24 h"},
+            {"Date", "Date"},
+            {"Weather", "Météo"},
+            {"Weather city", "Ville pour la météo"},
+            {"Temperature", "Température"},
+            {"Slideshow", "Diaporama"},
+            {"Glass", "Verre"},
+            {"On", "Activé"},
+            {"Off", "Désactivé"},
+            {"Not set", "Non défini"},
+            {"1 min", "1 min"},
+            {"5 min", "5 min"},
+            {"15 min", "15 min"},
+            {"1 hour", "1 h"},
+            {"Light", "Clair"},
+            {"Normal", "Normal"},
+            {"Dark", "Sombre"},
+            {"Looking up…", "Recherche…"},
+            {"Couldn't find that city. Check the Wi-Fi and the spelling.", "Impossible de trouver cette ville. Vérifie le Wi-Fi et l'orthographe."},
+            {"Weather: %s", "Météo : %s"},
+            {"Open FireFrame from the app list to type text.", "Ouvre FireFrame depuis la liste d'applications pour saisir du texte."},
+            {"Type a name and press OK", "Saisis un nom et appuie sur OK"},
+            {"Dock size", "Taille du dock"},
+            {"Compact", "Compact"},
+            {"Dynamic dock", "Dock dynamique"},
+            {"Dock alignment", "Alignement du dock"},
+            {"Left", "Gauche"},
+            {"Center", "Centré"},
+            {"Dock style", "Style du dock"},
+            {"Glass bar", "Barre en verre"},
+            {"Separate tiles", "Tuiles séparées"},
+            {"App icons", "Icônes des applications"},
+            {"Icon processing preview", "Aperçu du traitement des icônes"},
+            {"Default", "Par défaut"},
+            {"White (Beta)", "Blanc (bêta)"},
+            {"Preview of forced white icons. Long-press an app to revert it to its default icon.", "Aperçu des icônes blanches forcées. Maintiens une application pour revenir à son icône par défaut."},
+            {"Use White (Beta) for this app", "Utiliser Blanc (bêta) pour cette application"},
+            {"Revert to default app icon", "Revenir à l'icône par défaut de l'application"},
+            {"White", "Blanc"},
+            {"In colour", "En couleur"},
+            {"Down opens all apps", "Bas ouvre toutes les applications"},
+            {"Background", "Arrière-plan"},
+            {"Night mode", "Mode nuit"},
+            {"Dock and apps", "Dock et applications"},
+            {"Wallpaper source", "Source du fond d'écran"},
+            {"All", "Tout"},
+            {"Built-in", "Intégrées"},
+            {"My photos", "Mes photos"},
+            {"Wikimedia daily", "Image du jour Wikimedia"},
+            {"NASA daily", "Image du jour NASA"},
+            {"Manual", "Manuel"},
+            {"Schedule", "Planification"},
+            {"Night strength", "Intensité du mode nuit"},
+            {"Medium", "Moyenne"},
+            {"Strong", "Forte"},
+            {"Also in other apps (Beta)", "Aussi dans les autres applications (bêta)"},
+            {"Night from", "Nuit de"},
+            {"Night until", "Nuit jusqu'à"},
+            {"Labels", "Libellés"},
+            {"Always", "Toujours"},
+            {"Only when selected", "Seulement quand sélectionnée"},
+            {"Recently used apps", "Applications récemment utilisées"},
+            {"Recently used", "Récemment utilisées"},
+            {"All apps", "Toutes les applications"},
+            {"Uninstall", "Désinstaller"},
+            {"Night mode on", "Mode nuit activé"},
+            {"Night mode off", "Mode nuit désactivé"},
+            {"FireFrame is paused after repeated crashes. Open it from the app list to turn it back on.", "FireFrame est en pause après des plantages répétés. Ouvre-le depuis la liste d'applications pour le réactiver."},
+            {"Clock size", "Taille de l'horloge"},
+            {"Small", "Petite"},
+            {"Large", "Grande"},
+            {"Never", "Jamais"},
+            {"App names in the drawer", "Noms des applications dans le tiroir"},
+            {"Quick menu (Beta)", "Menu rapide (bêta)"},
+            {"Block Amazon home screen", "Bloquer l'écran d'accueil Amazon"},
+            {"Profiles", "Profils"},
+            {"Sleep", "Veille"},
+            {"Mirror display", "Affichage miroir"},
+            {"Setup guide", "Guide de configuration"},
+            {"OK Choose  ·  Back Leave the guide", "OK Choisir  ·  Retour Quitter le guide"},
+            {"Welcome to FireFrame", "Bienvenue sur FireFrame"},
+            {"FireFrame replaces Amazon's home screen with a calm one. The next screens explain the main features and let you turn them on or leave them off. Every option, and more, is in Settings, top right. Nothing leaves the TV unless you turn on the weather or a picture of the day.", "FireFrame remplace l'écran d'accueil d'Amazon par un écran calme. Les prochains écrans expliquent les principales fonctionnalités et te permettent de les activer ou de les laisser désactivées. Toutes les options, et plus encore, se trouvent dans les Paramètres, en haut à droite. Rien ne quitte la TV à moins que tu n'actives la météo ou l'image du jour."},
+            {"Set up", "Configurer"},
+            {"Skip", "Ignorer"},
+            {"The language of FireFrame's menus. Auto follows the TV. Default: Auto.", "La langue des menus de FireFrame. Auto suit la TV. Par défaut : Auto."},
+            {"12 or 24 hours. Auto follows the TV. Default: Auto.", "12 ou 24 heures. Auto suit la TV. Par défaut : Auto."},
+            {"Shows today's date under the clock. Default: Off.", "Affiche la date du jour sous l'horloge. Par défaut : Désactivé."},
+            {"Shows the weather under the clock. It needs the internet: the coordinates of your city go to open-meteo.com, a free weather service, about every 30 minutes, which shows the TV's IP address to that service. Default: Off.", "Affiche la météo sous l'horloge. Cela nécessite Internet : les coordonnées de ta ville sont envoyées à open-meteo.com, un service météo gratuit, environ toutes les 30 minutes, qui voit l'adresse IP de la TV. Par défaut : Désactivé."},
+            {"Choose a city…", "Choisis une ville…"},
+            {"Next", "Suivant"},
+            {"Where the wallpaper comes from. The built-in pictures work offline. Wikimedia or NASA picture of the day downloads one new picture a day (one request, up to 12 MB) and shows the TV's IP address to that site. Your own photos can be added from a computer later. Default: All.", "D'où vient le fond d'écran. Les images intégrées fonctionnent hors ligne. L'image du jour Wikimedia ou NASA télécharge une nouvelle image par jour (une requête, jusqu'à 12 Mo) et voit l'adresse IP de la TV. Tes propres photos peuvent être ajoutées depuis un ordinateur plus tard. Par défaut : Tout."},
+            {"A warm, dark veil over FireFrame for the evening, with a moon button in the top row. Manual: you turn it on with the moon. Schedule: on from 22:00 to 6:00, which you can change in Settings. It uses almost no resources. Default: Off.", "Un voile sombre et chaud sur FireFrame pour la soirée, avec un bouton lune dans la barre du haut. Manuel : tu l'actives avec la lune. Planification : activé de 22h00 à 6h00, ce que tu peux modifier dans les Paramètres. Cela n'utilise presque aucune ressource. Par défaut : Désactivé."},
+            {"Normal or compact app tiles. Compact shows more of the wallpaper. Default: Normal.", "Tuiles d'applications normales ou compactes. Compact montre plus du fond d'écran. Par défaut : Normal."},
+            {"App names", "Noms des applications"},
+            {"Shows the name under each app: always, only under the selected app, or never. Default: Always.", "Affiche le nom sous chaque application : toujours, seulement sous l'application sélectionnée, ou jamais. Par défaut : Toujours."},
+            {"A long press on Home opens FireFrame's own quick menu (Profiles, Apps, Sleep, Mirror display, Settings) instead of Amazon's. It is new: Amazon's menu may show for a moment before it. With it off, Amazon's menu stays as it is. Default: Off.", "Un appui long sur Accueil ouvre le menu rapide de FireFrame (Profils, Applications, Veille, Affichage miroir, Paramètres) au lieu de celui d'Amazon. Il est nouveau : le menu d'Amazon peut s'afficher un instant avant. Si tu le désactives, le menu d'Amazon reste tel quel. Par défaut : Désactivé."},
+            {"Fewer Amazon ads and less tracking", "Moins de publicités Amazon et moins de suivi"},
+            {"Only a computer can switch off Amazon's built-in apps, so FireFrame can't do it here. On a computer in the same network, run:\n\n./fireframe.sh setup %s\n\nIt explains each group, asks before it changes anything, and everything can be undone.", "Seul un ordinateur peut désactiver les applications intégrées d'Amazon, donc FireFrame ne peut pas le faire ici. Sur un ordinateur du même réseau, lance :\n\n./fireframe.sh setup %s\n\nIl explique chaque groupe, demande avant de changer quoi que ce soit, et tout peut être annulé."},
+            {"Finish", "Terminer"},
+            {"Folder", "Dossier"},
+            {"Folder name", "Nom du dossier"},
+            {"Rename", "Renommer"},
+            {"Delete folder", "Supprimer le dossier"},
+            {"Create folder", "Créer un dossier"},
+            {"Add apps", "Ajouter des applications"},
+            {"Press OK on an app to add it to Home", "Appuie sur OK sur une application pour l'ajouter à l'accueil"},
+            {"Press OK on an app to put it in this folder", "Appuie sur OK sur une application pour la mettre dans ce dossier"},
+            {"Take out of folder", "Sortir du dossier"},
+            {"Added to %s", "Ajouté à %s"},
+            {"Hold OK or press Menu to take an app out of the folder", "Maintiens OK ou appuie sur Menu pour sortir une application du dossier"},
+            {"Hide app", "Masquer l'application"},
+            {"Hidden apps", "Applications masquées"},
+            {"Press OK on an app to show it again", "Appuie sur OK sur une application pour la montrer à nouveau"},
+            {"Shown again", "Montrée à nouveau"},
+            {"App hidden", "Application masquée"},
+            {"No hidden apps", "Aucune application masquée"},
+            {"Clear", "Dégagé"},
+            {"Mostly clear", "Peu nuageux"},
+            {"Partly cloudy", "Partiellement nuageux"},
+            {"Cloudy", "Nuageux"},
+            {"Fog", "Brouillard"},
+            {"Drizzle", "Bruine"},
+            {"Rain", "Pluie"},
+            {"Snow", "Neige"},
+            {"Showers", "Averses"},
+            {"Thunderstorm", "Orage"},
+        };
+        for (String[] e : m) FR.put(e[0], e[1]);
+    }
+
     static boolean german() {
         return "de".equals(lang) || ("auto".equals(lang) && "de".equals(Locale.getDefault().getLanguage()));
+    }
+
+    static boolean french() {
+        return "fr".equals(lang) || ("auto".equals(lang) && "fr".equals(Locale.getDefault().getLanguage()));
     }
 
     static String t(String en) {
@@ -199,11 +382,15 @@ final class L {
             String de = DE.get(en);
             if (de != null) return de;
         }
+        if (french()) {
+            String fr = FR.get(en);
+            if (fr != null) return fr;
+        }
         return en;
     }
 
     // For dates: the language picked in the settings, or the TV's own.
     static Locale locale() {
-        return german() ? Locale.GERMAN : "en".equals(lang) ? Locale.ENGLISH : Locale.getDefault();
+        return german() ? Locale.GERMAN : french() ? Locale.FRENCH : "en".equals(lang) ? Locale.ENGLISH : Locale.getDefault();
     }
 }
