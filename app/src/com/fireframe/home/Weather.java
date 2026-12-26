@@ -25,12 +25,21 @@ final class Weather {
 
     // {name, latitude, longitude} of the best match for a city, or null if there is none.
     // Blocks on the network, so call it off the main thread. Throws when offline.
+    // When the interface is French or the TV is set to France, French cities win over
+    // same-named ones abroad (Paris, TX over Paris, FR is never the case the other way round).
     static String[] lookup(String city) throws Exception {
-        String url = "https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language="
+        boolean fr = L.french() || "FR".equals(Locale.getDefault().getCountry());
+        String url = "https://geocoding-api.open-meteo.com/v1/search?count=" + (fr ? 10 : 1) + "&format=json&language="
                 + (L.german() ? "de" : L.french() ? "fr" : "en") + "&name=" + URLEncoder.encode(city, "UTF-8");
         JSONArray results = new JSONObject(Updater.read(url)).optJSONArray("results");
         if (results == null || results.length() == 0) return null;
         JSONObject c = results.getJSONObject(0);
+        if (fr) {
+            for (int i = 0; i < results.length(); i++) {
+                JSONObject r = results.getJSONObject(i);
+                if ("FR".equals(r.optString("country_code"))) { c = r; break; }
+            }
+        }
         return new String[] {c.getString("name"),
                 String.format(Locale.US, "%.4f", c.getDouble("latitude")),
                 String.format(Locale.US, "%.4f", c.getDouble("longitude"))};
