@@ -65,6 +65,7 @@ final class SettingsPages {
     static final Setting[] WEATHER_SETTINGS = {
         new Setting("weather", "Weather", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("weather_city", "Weather city", "", null, null),
+        new Setting("weather_cityname", "City name on Home", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("temp", "Temperature", "auto", new String[] {"auto", "c", "f"}, new String[] {"Auto", "°C", "°F"}),
     };
     static final Setting[] BACKGROUND_SETTINGS = {
@@ -82,6 +83,7 @@ final class SettingsPages {
     static final Setting[] DOCK_SETTINGS = {
         new Setting("dock_size", "Dock size", "normal", new String[] {"normal", "compact"}, new String[] {"Normal", "Compact"}),
         new Setting("dock_fit", "Dynamic dock", "off", OFF_ON, OFF_ON_SHOWN),
+        new Setting("dock_align", "Dock alignment", "center", new String[] {"left", "center"}, new String[] {"Left", "Center"}),
         new Setting("dock_style", "Dock style", "glass", new String[] {"glass", "tiles"}, new String[] {"Glass bar", "Separate tiles"}),
         new Setting("icons", "App icons", "white", new String[] {"white", "auto", "color"}, new String[] {"Default", "White (Beta)", "In colour"}),
         new Setting("icon_preview", "Icon processing preview", "", null, null),
@@ -98,7 +100,7 @@ final class SettingsPages {
         new Setting("update_install", "Install update", "", null, null), // shown only while a newer release is known (openSettingsPage)
     };
     static final Setting[] SETTINGS = {
-        new Setting("lang", "Language", "auto", new String[] {"auto", "en", "de"}, new String[] {"Auto", "English", "Deutsch"}),
+        new Setting("lang", "Language", "auto", new String[] {"auto", "en", "de", "fr"}, new String[] {"Auto", "English", "Deutsch", "Français"}),
         new Setting("clock", "Clock", "auto", new String[] {"auto", "12", "24"}, new String[] {"Auto", "12-hour", "24-hour"}),
         new Setting("clock_size", "Clock size", "normal", new String[] {"small", "normal", "large"}, new String[] {"Small", "Normal", "Large"}),
         new Setting("date", "Date", "off", OFF_ON, OFF_ON_SHOWN),
@@ -157,7 +159,7 @@ final class SettingsPages {
         if (st.key.equals("slide")) s.prefs.edit().putLong("slide_at", System.currentTimeMillis()).apply();
         if (st.key.equals("weather") || st.key.equals("temp")) s.prefs.edit().putLong("weather_at", 0).apply(); // fetch again now
         s.look.applyGlass();
-        if (st.key.equals("dock_size") || st.key.equals("dock_fit") || st.key.equals("labels") || st.key.equals("dock_style") || st.key.equals("icons")) s.buildDock();
+        if (st.key.equals("dock_size") || st.key.equals("dock_fit") || st.key.equals("dock_align") || st.key.equals("labels") || st.key.equals("dock_style") || st.key.equals("icons")) s.buildDock();
         if (st.key.equals("clock_size")) s.look.applyClockSize();
         if (st.key.startsWith("night")) {
             s.prefs.edit().remove("night_ov").apply(); // a change of the setting overrides the moon button
