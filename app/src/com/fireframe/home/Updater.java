@@ -31,8 +31,7 @@ public class Updater extends BroadcastReceiver {
 
     // The releases of the repo named in res/values/config.xml, so a fork can follow its own releases.
     static String latest(Context c) {
-        int id = c.getResources().getIdentifier("update_repo", "string", c.getPackageName());
-        return "https://api.github.com/repos/" + (id == 0 ? "dyascj/FireFrame" : c.getString(id)) + "/releases/latest";
+        return "https://api.github.com/repos/" + c.getString(R.string.update_repo) + "/releases/latest";
     }
 
     static SharedPreferences prefs(Context c) {
@@ -113,7 +112,8 @@ public class Updater extends BroadcastReceiver {
                     s.fsync(out);
                 }
                 // The installer adds its result to this intent, so it has to be mutable.
-                int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? 0x02000000 : 0);
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
                 s.commit(PendingIntent.getBroadcast(c, id, new Intent(c, Updater.class), flags).getIntentSender());
                 s.close();
                 new Handler(Looper.getMainLooper()).post(started);

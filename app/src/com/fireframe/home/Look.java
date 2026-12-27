@@ -113,7 +113,7 @@ final class Look {
             if (sb.length() > 0) sb.append("  ·  ");
             sb.append(weather);
         }
-        s.dateLine.setText(sb);
+        if (!android.text.TextUtils.equals(s.dateLine.getText(), sb)) s.dateLine.setText(sb);
         s.dateLine.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);
     }
 }

@@ -54,10 +54,11 @@ connect() {
   echo "Connected to $(tv getprop ro.product.model), $os"
 }
 
-# Says how well this Fire OS is known, so nobody is surprised. Fire OS 6, 7 and 8 are Android 5.1, 9 and 11.
+# Fire TV API levels are listed at https://developer.amazon.com/docs/fire-tv/fire-os-overview
 compat() {
   case "$(tv getprop ro.build.version.sdk)" in
-    22) echo "Fire OS 6: works, with the differences in the README (FireFrame watches the system log for Home)." ;;
+    22) echo "Fire OS 5 has not been tested." ;;
+    25) echo "On Fire OS 6, FireFrame watches the system log for Home. See the README for details." ;;
     28) echo "Fire OS 7: tested by the project (Fire TV Stick HD, 4K Max 1st gen)." ;;
     30) echo "Fire OS 8: tested (Fire TV Stick 4K Plus 2025, model AFTMA08C15, Fire OS 8.1.5.8 and 8.1.8.6). Updates need one OK on the TV, since Android 11 can't install silently." ;;
     *) echo "This Android version has not been tested. It may still work; please report what you see (Issues on GitHub)." ;;
@@ -197,12 +198,13 @@ setup)
   fi
 
   say "PART 2: FireFrame's own settings. Everything can be changed later in FireFrame's Settings (top right)."
-  pick lang "Language" "The language of FireFrame's menus. Default: Auto (follows the TV)." auto=Auto en=English de=Deutsch
+  pick lang "Language" "The language of FireFrame's menus. Default: Auto (follows the TV)." auto=Auto en=English de=Deutsch fr=Français
   pick clock "Clock" "12 or 24 hours. Default: Auto." auto=Auto 12="12-hour" 24="24-hour"
   pick date "Date" "Shows today's date under the clock. Default: off." off=Off on=On
   pick bg_source "Background" "Where the wallpaper comes from. Built-in pictures work offline. Wikimedia or NASA picture of the day downloads one picture a day (up to 12 MB) and shows the TV's IP address to that site. Default: all." all=All builtin="Built-in only" wiki="Wikimedia picture of the day" nasa="NASA picture of the day"
   pick night "Night mode" "A warm, dark veil for the evening with a moon button. Manual: you turn it on. Schedule: 22:00 to 6:00 (changeable). Almost no resources. Default: off." off=Off manual=Manual schedule=Schedule
   pick dock_size "Dock size" "Compact tiles show more of the wallpaper. Default: normal." normal=Normal compact=Compact
+  pick dock_align "Dock alignment" "Line up the apps in the centre or on the left when the dock has room." center=Center left=Left
   pick labels "App names" "Names under the apps. Default: always." always=Always focus="Only under the selected app" never=Never
   pick hud "Quick menu (Beta)" "A long press on Home opens FireFrame's own menu instead of Amazon's (Profiles, Apps, Sleep, Mirror display, Settings). New: Amazon's menu may flash for a moment first. Off leaves Amazon's menu alone. Default: off." off=Off on=On
   if [ -n "$chosen" ]; then
@@ -329,7 +331,7 @@ undo)
     rm -f "$LOG"; tv rm -f $TVLOG
   else
     echo "No record of what was turned off, so turning on everything in debloat.txt."
-    grep -v '^[[:space:]]*#' debloat.txt | while read -r tier pkg note; do
+    grep -v '^[[:space:]]*#' debloat.txt | while read -r _ pkg _; do
       [ -n "$pkg" ] && tv pm enable "$pkg" >/dev/null 2>&1 && echo "turned on  $pkg" || true
     done
   fi

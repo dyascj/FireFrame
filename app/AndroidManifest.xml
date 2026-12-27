@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.fireframe.home" android:versionCode="11" android:versionName="1.4.1">
+    package="com.fireframe.home" android:versionCode="12" android:versionName="1.5.0">
     <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="34" />
     <!-- Android 11+ only shows a launcher the apps it asks for. -->
     <queries>
+        <intent>
+            <action android:name="android.media.tv.TvInputService" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
@@ -46,6 +49,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".InputActivity"
+            android:exported="false" android:noHistory="true" android:excludeFromRecents="true"
+            android:screenOrientation="landscape" />
         <!-- Only Fire OS 6 (API 25) needs the early start. Keep the rest of the app credential protected. -->
         <receiver android:name=".EarlyBoot$Receiver" android:enabled="@bool/early_boot"
             android:directBootAware="true" android:exported="false">
@@ -75,6 +81,6 @@
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/home_service" />
         </service>
         <!-- HomeService's job on Fire OS 6, which doesn't start accessibility services. -->
-        <service android:name=".HomeWatcher" android:exported="false" />
+        <service android:name=".HomeWatcher" android:enabled="@bool/home_watcher" android:exported="false" />
     </application>
 </manifest>

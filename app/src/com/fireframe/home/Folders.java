@@ -51,7 +51,9 @@ final class Folders {
             boolean forceWhite = "auto".equals(s.iconMode()) && !s.appUsesDefaultIcon(p);
             boolean inColor = s.colorIcons() && !s.appUsesDefaultIcon(p);
             String logo = (defaultIcon || s.appUsesDefaultIcon(p)) ? HomeScreen.LOGOS.get(p) : null;
-            if (logo != null) {
+            if (HdmiPorts.TILE.equals(p)) {
+                s.setInputIcon(icon);
+            } else if (logo != null) {
                 icon.setImageBitmap(s.logo(logo));
                 icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             } else {
