@@ -68,6 +68,26 @@ public class Tests {
         check("Auto falls back to English", L.code().equals("en") && L.t("Settings").equals("Settings"));
         java.util.Locale.setDefault(tv);
 
+        HdmiPorts ports = new HdmiPorts();
+        check("no Inputs tile without HDMI ports", ports.list().isEmpty());
+        ports.add("tv/HW10", null, false, " HDMI 1 ");
+        ports.add("tv/HW2", null, false, null);
+        ports.add("tv/HW2", null, false, "duplicate");
+        ports.add("tv/HW3", null, false, "Console");
+        ports.add("tv/HW4", null, true, "Hidden input");
+        ports.add("tv/CEC", "tv/HW3", false, "Console over CEC");
+        java.util.List<HdmiPorts.Port> choices = ports.list();
+        check("only visible physical ports are listed once", choices.size() == 3);
+        check("HDMI fallback labels cannot duplicate a port name",
+                choices.get(0).label.equals("HDMI 2") && choices.get(2).label.equals("HDMI 1"));
+        check("keep the user's input name and original ID",
+                choices.get(1).id.equals("tv/HW3") && choices.get(1).label.equals("Console"));
+        HdmiPorts unnamed = new HdmiPorts();
+        unnamed.add("a", null, false, "TV Service");
+        unnamed.add("b", null, false, "TV Service");
+        check("distinguish ports that share one service label",
+                unnamed.list().get(0).label.equals("HDMI 1") && unnamed.list().get(1).label.equals("HDMI 2"));
+
         // Crash guard (CrashMath.tooMany): 3 crashes within 5 minutes switches safe mode on
         long min = 60 * 1000, now = 100 * min;
         check("3 crashes in 1 minute is too many", CrashMath.tooMany(new long[] {now - 50_000, now - 30_000, now - 10_000}, now));

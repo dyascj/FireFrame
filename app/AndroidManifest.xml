@@ -5,6 +5,9 @@
     <!-- Android 11+ only shows a launcher the apps it asks for. -->
     <queries>
         <intent>
+            <action android:name="android.media.tv.TvInputService" />
+        </intent>
+        <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
         </intent>
@@ -46,6 +49,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".InputActivity"
+            android:exported="false" android:noHistory="true" android:excludeFromRecents="true"
+            android:screenOrientation="landscape" />
         <!-- Only Fire OS 6 (API 25) needs the early start. Keep the rest of the app credential protected. -->
         <receiver android:name=".EarlyBoot$Receiver" android:enabled="@bool/early_boot"
             android:directBootAware="true" android:exported="false">

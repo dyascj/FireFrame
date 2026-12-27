@@ -489,6 +489,7 @@ public class HomeScreen extends FrameLayout {
                     labels.put(p, r.activityInfo.applicationInfo.loadLabel(pm).toString());
             }
         }
+        if (!Inputs.available(ctx).isEmpty()) labels.put(HdmiPorts.TILE, L.t("Inputs"));
         List<String> names = new ArrayList<>(labels.keySet());
         Collections.sort(names, (a, b) -> labels.get(a).compareToIgnoreCase(labels.get(b)));
         Map<String, String> sorted = new LinkedHashMap<>();
@@ -514,6 +515,7 @@ public class HomeScreen extends FrameLayout {
     }
 
     boolean isSystem(String p) {
+        if (HdmiPorts.TILE.equals(p)) return true;
         try {
             return (pm.getApplicationInfo(p, 0).flags & ApplicationInfo.FLAG_SYSTEM) != 0;
         } catch (PackageManager.NameNotFoundException e) {
@@ -775,7 +777,10 @@ public class HomeScreen extends FrameLayout {
         boolean forceWhite = !appDefaultOverride && (forceMonochrome || "auto".equals(iconMode()));
         boolean inColor = !forceMonochrome && !appDefaultOverride && colorIcons(); // the preview is always white
         String logo = defaultIcon ? LOGOS.get(p) : null;
-        if (logo != null) {
+        if (HdmiPorts.TILE.equals(p)) {
+            setInputIcon(icon);
+            col.addView(icon, new LinearLayout.LayoutParams(px(82), px(82)));
+        } else if (logo != null) {
             icon.setImageBitmap(logo(logo));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             col.addView(icon, new LinearLayout.LayoutParams(px(150), px(78)));
@@ -818,6 +823,10 @@ public class HomeScreen extends FrameLayout {
                 folders.pickApp(p, folder);
                 return;
             }
+            if (HdmiPorts.TILE.equals(p)) {
+                Inputs.choose(this, v);
+                return;
+            }
             if (where == FOLDER) closeLayer(); // the folder closes as the app opens
             launch(p, label);
         });
@@ -835,6 +844,11 @@ public class HomeScreen extends FrameLayout {
             return true;
         });
         return t;
+    }
+
+    void setInputIcon(ImageView image) {
+        image.setImageResource(ctx.getResources().getIdentifier("inputs", "drawable", ctx.getPackageName()));
+        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
     }
 
     void setLegacyMonochromeIcon(ImageView image, String packageName) {
@@ -1049,7 +1063,7 @@ public class HomeScreen extends FrameLayout {
             items.add(L.t("Create folder"));
             actions.add(() -> folders.createFolder(p));
         }
-        if (where != DOCK) {
+        if (where != DOCK && !HdmiPorts.TILE.equals(p)) {
             items.add(L.t("App info"));
             actions.add(() -> start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + p))));
         }
@@ -1189,6 +1203,7 @@ public class HomeScreen extends FrameLayout {
     }
 
     boolean isInstalled(String p) {
+        if (HdmiPorts.TILE.equals(p)) return !Inputs.available(ctx).isEmpty();
         try { pm.getPackageInfo(p, 0); return true; } catch (PackageManager.NameNotFoundException e) { return false; }
     }
 
@@ -1262,9 +1277,11 @@ public class HomeScreen extends FrameLayout {
     }
 
     void showIconProcessingPreview(View anchor) {
+        Map<String, String> apps = installed();
+        apps.remove(HdmiPorts.TILE); // FireFrame draws this icon itself
         showGrid(L.t("Icon processing preview"),
                 L.t("Preview of forced white icons. Long-press an app to revert it to its default icon."),
-                installed(), DRAWER, null, anchor, true);
+                apps, DRAWER, null, anchor, true);
     }
 
     void iconPreviewMenu(View anchor, String packageName) {
