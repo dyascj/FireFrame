@@ -26,6 +26,31 @@ final class OpaqueIconSegmenter {
 
     private OpaqueIconSegmenter() {}
 
+    // Measure the solid part against its own bounds. A soft shadow can make a round badge
+    // look sparse enough to skip segmentation, which loses the mark inside the disc.
+    static Result whiteMask(int width, int height, int[] pixels, int[] alpha) {
+        int left = width, top = height, right = -1, bottom = -1, solid = 0, visible = 0;
+        for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
+            int a = alpha[y * width + x];
+            if (a > 10) visible++;
+            if (a <= 245) continue;
+            solid++;
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+        }
+        if (visible < alpha.length * 0.005f) return null;
+        int area = solid == 0 ? 0 : (right - left + 1) * (bottom - top + 1);
+        float fill = solid / (float) Math.max(1, area);
+        boolean margin = area < alpha.length * 0.96f;
+        if (!margin || fill >= 0.70f) {
+            Result mask = segment(width, height, pixels, alpha);
+            if (mask != null || !margin || fill >= 0.84f) return mask;
+        }
+        return new Result(alpha, 0.98f, false, visible / (float) alpha.length, 0f);
+    }
+
     static Result segment(int width, int height, int[] pixels, int[] sourceAlpha) {
         if (width < 16 || height < 16 || pixels == null || pixels.length != width * height) return null;
         final int count = width * height;
@@ -36,14 +61,13 @@ final class OpaqueIconSegmenter {
         }
 
         int minX = width, minY = height, maxX = -1, maxY = -1;
-        int visible = 0, fullyOpaque = 0;
+        int visible = 0;
         for (int y = 0; y < height; y++) {
             int row = y * width;
             for (int x = 0; x < width; x++) {
                 int a = alpha[row + x];
                 if (a > 10) {
                     visible++;
-                    if (a > 245) fullyOpaque++;
                     if (x < minX) minX = x;
                     if (x > maxX) maxX = x;
                     if (y < minY) minY = y;
@@ -56,7 +80,6 @@ final class OpaqueIconSegmenter {
         final int boxWidth = maxX - minX + 1;
         final int boxHeight = maxY - minY + 1;
         final float boxArea = boxWidth * boxHeight;
-        final float alphaOccupancy = fullyOpaque / boxArea;
         final boolean transparentOuterMargin = boxArea < count * 0.96f;
 
         boolean[] valid = new boolean[count];

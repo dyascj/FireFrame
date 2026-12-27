@@ -178,7 +178,7 @@ public class Tests {
             roundAlpha[y * iw + x] = a;
             round[y * iw + x] = (a << 24) | (mark ? 0xffffff : 0xd01020);
         }
-        OpaqueIconSegmenter.Result disc = OpaqueIconSegmenter.segment(iw, ih, round, roundAlpha);
+        OpaqueIconSegmenter.Result disc = OpaqueIconSegmenter.whiteMask(iw, ih, round, roundAlpha);
         check("round icon is segmented", disc != null);
         if (disc != null) {
             check("round icon keeps its mark apart from the disc",
@@ -187,6 +187,13 @@ public class Tests {
             for (int i = 0; i < disc.alpha.length; i++) if (disc.alpha[i] > roundAlpha[i]) soft = false;
             check("no pixel becomes more solid than it was in the icon", soft);
         }
+
+        int[] thin = new int[iw * ih];
+        for (int i = 8; i < iw - 8; i++) thin[i * iw + i] = 255;
+        check("a thin transparent logo keeps its existing silhouette",
+                OpaqueIconSegmenter.whiteMask(iw, ih, thin, thin).alpha == thin);
+        check("an empty icon falls back safely",
+                OpaqueIconSegmenter.whiteMask(iw, ih, thin, new int[thin.length]) == null);
 
         // NightMath (the night schedule)
         check("23:00 is night from 22 to 6", NightMath.inWindow(23, 22, 6));

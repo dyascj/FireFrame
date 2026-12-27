@@ -141,43 +141,12 @@ final class MonochromeIconProcessor {
         int[] pixels = new int[count];
         bitmap.getPixels(pixels, 0, SIZE, 0, 0, SIZE, SIZE);
 
-        int minX = SIZE, minY = SIZE, maxX = -1, maxY = -1;
-        int visible = 0, solid = 0;
         int[] alpha = new int[count];
-        for (int y = 0; y < SIZE; y++) for (int x = 0; x < SIZE; x++) {
-            int i = y * SIZE + x;
-            int a = Color.alpha(pixels[i]);
-            alpha[i] = a;
-            if (a > 10) {
-                visible++;
-                if (a > 245) solid++;
-                minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-                minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-            }
-        }
-        if (visible < count * 0.005f || maxX < minX || maxY < minY) {
-            return new Result(null, "safe fallback", 0f);
-        }
-
-        int boxArea = (maxX - minX + 1) * (maxY - minY + 1);
-        float occupancy = solid / (float) boxArea;
-        boolean hasTransparentMargin = boxArea < count * 0.96f;
-
-        // A round icon fills about 0.78 of its box: its outline alone would be a blank white disc, so look for the
-        // mark inside a shape that full first.
-        if (hasTransparentMargin && occupancy < 0.70f) {
-            Bitmap white = whiteFromAlpha(alpha);
-            return new Result(white, "existing transparency", 0.98f);
-        }
-
-        OpaqueIconSegmenter.Result segmented = OpaqueIconSegmenter.segment(SIZE, SIZE, pixels, alpha);
-        if (segmented == null && hasTransparentMargin && occupancy < 0.84f) { // a full shape in one colour
-            return new Result(whiteFromAlpha(alpha), "existing transparency", 0.98f);
-        }
-        if (segmented == null) return new Result(null, "safe fallback", 0f);
-        Bitmap white = whiteFromAlpha(segmented.alpha);
-        String method = hasTransparentMargin ? "transparent tile segmentation" : "opaque background segmentation";
-        return new Result(white, method, segmented.confidence);
+        for (int i = 0; i < count; i++) alpha[i] = Color.alpha(pixels[i]);
+        OpaqueIconSegmenter.Result result = OpaqueIconSegmenter.whiteMask(SIZE, SIZE, pixels, alpha);
+        if (result == null) return new Result(null, "safe fallback", 0f);
+        return new Result(whiteFromAlpha(result.alpha),
+                result.alpha == alpha ? "existing transparency" : "background segmentation", result.confidence);
     }
 
     private static Bitmap whiteFromAlpha(int[] alpha) {
