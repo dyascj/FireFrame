@@ -26,7 +26,7 @@ The stock Fire TV home screen above was captured on the stick FireFrame was buil
 - **An app drawer** with everything installed, and a row of recently used apps. Hold OK on any app to put it on the dock, put it in a folder, hide it or uninstall it.
 - **Folders** on the dock, with their own names. See [Folders](#folders).
 - **Move mode.** Hold OK on a dock app: it lifts, the others wiggle, and Left and Right move it. See [Moving apps on the dock](#moving-apps-on-the-dock).
-- **Settings on the TV.** Clock style and size, date, weather, dock size and style, a dynamic dock that's only as wide as its apps, default, white or colour icons, Down to open all apps, labels, glass darkness, and English or German. All off or automatic until you change them. See [Settings](#settings).
+- **Settings on the TV.** Clock style and size, date, weather, dock size and style, a dynamic dock that's only as wide as its apps, default, white or colour icons, Down to open all apps, labels, glass darkness, and English, German or French. All off or automatic until you change them. See [Settings](#settings).
 - **A setup guide** on the TV on a fresh install, and `./fireframe.sh setup` on your computer, which explains each option and each group of Amazon apps before changing anything. See [Guided setup](#guided-setup-recommended).
 - **Wallpapers.** Five public domain NASA photos of Earth at night, your own photo, a folder of photos as a slideshow, or the Wikimedia or NASA picture of the day. Wallpapers fade into each other.
 - **Night mode.** A warm dark veil, on with the moon button or on a schedule, optionally over other apps too (Beta).
@@ -201,7 +201,7 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 
 | Setting | Choices |
 | --- | --- |
-| Language | Auto (follows the TV), English, Deutsch |
+| Language | Auto (follows the TV), English, Deutsch, Français |
 | Clock | Auto (follows the TV), 12-hour, 24-hour |
 | Clock size | Small, Normal (default), Large |
 | Date | Off, On. Shows e.g. "Mon, 23 Nov" under the clock |
@@ -317,7 +317,7 @@ It could. If Home stops opening FireFrame after an update, run `./fireframe.sh i
 | `app/src/.../HomeService.java` | the Home button: overlay plus redirect |
 | `app/src/.../MainActivity.java` | FireFrame as an app, and the boot receiver |
 | `app/src/.../Updater.java` | checks GitHub releases and installs updates |
-| `app/src/.../Weather.java`, `L.java` | the weather, and the English and German texts |
+| `app/src/.../Weather.java`, `L.java` | the weather, and the English, German and French texts |
 | `test.sh` | checks the plain Java parts (version compare, weather codes, translations) with just a JDK |
 | `build.sh` | builds the APK with the SDK's own tools, no Gradle, in about ten seconds |
 | `fireframe.sh` | guided setup, install, debloat, wallpaper, weather, memory and undo |

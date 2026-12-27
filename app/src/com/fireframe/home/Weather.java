@@ -27,7 +27,7 @@ final class Weather {
     // Blocks on the network, so call it off the main thread. Throws when offline.
     static String[] lookup(String city) throws Exception {
         String url = "https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language="
-                + (L.german() ? "de" : "en") + "&name=" + URLEncoder.encode(city, "UTF-8");
+                + L.code() + "&name=" + URLEncoder.encode(city, "UTF-8");
         JSONArray results = new JSONObject(Updater.read(url)).optJSONArray("results");
         if (results == null || results.length() == 0) return null;
         JSONObject c = results.getJSONObject(0);
