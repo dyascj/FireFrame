@@ -138,7 +138,7 @@ final class OpaqueIconSegmenter {
                             candidate[i] = false;
                             rawAlpha[i] = 0;
                         } else {
-                            rawAlpha[i] = 255 - rawAlpha[i];
+                            rawAlpha[i] = Math.max(0, alpha[i] - rawAlpha[i]); // soft edges and shadows stay soft
                             candidate[i] = rawAlpha[i] > 68;
                             if (candidate[i]) candidateCount++;
                         }

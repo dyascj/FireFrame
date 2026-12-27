@@ -612,6 +612,9 @@ public class HomeScreen extends FrameLayout {
         builtLook = dockLook();
         layoutDock(dockBuilt);
         dockBuilt = true;
+        // Removing the focused tile makes Android focus something else for a moment, a top button: that isn't the
+        // user going there, so without the remote (see onShown) lastTop is put back below.
+        int top = lastTop;
         dockRow.removeAllViews();
         for (String p : dock) {
             View t = p.startsWith(Folders.FOLDER_PREFIX) ? folders.folderTile(p, tileW(), tileH()) : tile(p, apps.get(p), tileW(), tileH(), DOCK, null);
@@ -623,11 +626,12 @@ public class HomeScreen extends FrameLayout {
             dockRow.addView(add, dockTileParams());
         }
         fixDockEdges();
-        if (layers.isEmpty() && ((onDock && hasWindowFocus()) || (focused == null && lastTop < 0))) {
+        if (layers.isEmpty() && (onDock || (focused == null && top < 0))) {
             snap = true;
             dockRow.getChildAt(Math.min(keep, dockRow.getChildCount() - 1)).requestFocus();
             snap = false;
         }
+        if (!hasWindowFocus()) lastTop = top;
     }
 
     boolean dockFit() { return "on".equals(prefs.getString("dock_fit", "off")); }
@@ -746,8 +750,8 @@ public class HomeScreen extends FrameLayout {
         boolean appDefaultOverride = appUsesDefaultIcon(p);
         boolean defaultIcon = appDefaultOverride || (!forceMonochrome && "white".equals(iconMode()));
         boolean forceWhite = !appDefaultOverride && (forceMonochrome || "auto".equals(iconMode()));
-        boolean inColor = "color".equals(iconMode()) && !appUsesDefaultIcon(p);
-        String logo = (defaultIcon || appUsesDefaultIcon(p)) ? LOGOS.get(p) : null;
+        boolean inColor = !forceMonochrome && !appDefaultOverride && colorIcons(); // the preview is always white
+        String logo = defaultIcon ? LOGOS.get(p) : null;
         if (logo != null) {
             icon.setImageBitmap(logo(logo));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -766,7 +770,8 @@ public class HomeScreen extends FrameLayout {
         style(name, 32, medium);
         name.setSingleLine();
         name.setEllipsize(TextUtils.TruncateAt.END);
-        name.setText(label);
+        // Only the shown name says so: launch() needs the app's real name to find its tile on Amazon's launcher.
+        name.setText(forceMonochrome && appDefaultOverride ? label + " · " + L.t("Default") : label);
         name.setGravity(Gravity.CENTER);
         name.setMaxWidth(px(w - 36));
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
@@ -794,13 +799,15 @@ public class HomeScreen extends FrameLayout {
             launch(p, label);
         });
         t.setOnLongClickListener(v -> {
-            if (where == DOCK) move.startMove(v); // holding a dock tile picks it up
+            if (forceMonochrome) iconPreviewMenu(v, p);
+            else if (where == DOCK) move.startMove(v); // holding a dock tile picks it up
             else if (where != PICK) appMenu(v, p, where, folder);
             return true;
         });
         t.setOnKeyListener((v, k, e) -> {
             if (k != KeyEvent.KEYCODE_MENU) return false;
-            if (e.getAction() == KeyEvent.ACTION_UP && where == DOCK) move.startMove(v); // Menu does what holding OK does
+            if (e.getAction() == KeyEvent.ACTION_UP && forceMonochrome) iconPreviewMenu(v, p);
+            else if (e.getAction() == KeyEvent.ACTION_UP && where == DOCK) move.startMove(v); // Menu does what holding OK does
             else if (e.getAction() == KeyEvent.ACTION_UP && where != PICK) appMenu(v, p, where, folder);
             return true;
         });
@@ -1278,16 +1285,12 @@ public class HomeScreen extends FrameLayout {
         }
         if (!recent.isEmpty()) gridHeader(grid, L.t("Recently used"));
         for (String r : recent) {
-            String previewLabel = forceMonochrome && appUsesDefaultIcon(r) ? apps.get(r) + " · " + L.t("Default") : apps.get(r);
-            View t = gridTile(grid, r, previewLabel, where, folder, forceMonochrome);
-            if (forceMonochrome) t.setOnLongClickListener(v -> { iconPreviewMenu(v, r); return true; });
+            View t = gridTile(grid, r, apps.get(r), where, folder, forceMonochrome);
             if (first == null) first = t;
         }
         if (!recent.isEmpty()) gridHeader(grid, L.t("All apps"));
         for (Map.Entry<String, String> a : apps.entrySet()) {
-            String previewLabel = forceMonochrome && appUsesDefaultIcon(a.getKey()) ? a.getValue() + " · " + L.t("Default") : a.getValue();
-            View t = gridTile(grid, a.getKey(), previewLabel, where, folder, forceMonochrome);
-            if (forceMonochrome) t.setOnLongClickListener(v -> { iconPreviewMenu(v, a.getKey()); return true; });
+            View t = gridTile(grid, a.getKey(), a.getValue(), where, folder, forceMonochrome);
             if (first == null) first = t;
         }
         if (where == FOLDER) { // the way to put more apps in

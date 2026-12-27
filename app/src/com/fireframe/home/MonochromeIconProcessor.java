@@ -163,12 +163,17 @@ final class MonochromeIconProcessor {
         float occupancy = solid / (float) boxArea;
         boolean hasTransparentMargin = boxArea < count * 0.96f;
 
-        if (hasTransparentMargin && occupancy < 0.84f) {
+        // A round icon fills about 0.78 of its box: its outline alone would be a blank white disc, so look for the
+        // mark inside a shape that full first.
+        if (hasTransparentMargin && occupancy < 0.70f) {
             Bitmap white = whiteFromAlpha(alpha);
             return new Result(white, "existing transparency", 0.98f);
         }
 
         OpaqueIconSegmenter.Result segmented = OpaqueIconSegmenter.segment(SIZE, SIZE, pixels, alpha);
+        if (segmented == null && hasTransparentMargin && occupancy < 0.84f) { // a full shape in one colour
+            return new Result(whiteFromAlpha(alpha), "existing transparency", 0.98f);
+        }
         if (segmented == null) return new Result(null, "safe fallback", 0f);
         Bitmap white = whiteFromAlpha(segmented.alpha);
         String method = hasTransparentMargin ? "transparent tile segmentation" : "opaque background segmentation";
