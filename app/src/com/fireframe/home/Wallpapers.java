@@ -35,8 +35,10 @@ final class Wallpapers {
     int seenPhotoVersion;
 
     // The wallpaper and its blur, shared by the app and the overlay so they're decoded once.
-    static String cachedKey;
-    static Bitmap cachedPhoto, cachedBlur;
+    static volatile String cachedKey;
+    static volatile Bitmap cachedPhoto, cachedBlur;
+    static volatile int cachedVersion; // the photoVersion they were decoded for
+    static final Object DECODING = new Object();
 
     final HomeScreen s;
 
@@ -161,26 +163,53 @@ final class Wallpapers {
     void showWallpaper(final String key) {
         shownWallpaper = key;
         seenPhotoVersion = photoVersion;
-        if (key.equals(cachedKey) && cachedPhoto != null) {
+        final int version = photoVersion;
+        if (cached(key, version)) {
             setPhoto(cachedPhoto);
             blur = cachedBlur;
             invalidateGlass(s.root);
             return;
         }
         new Thread(() -> {
-            Bitmap b = decode(key);
-            if (b == null) b = decode(WALLPAPERS[0][0]);
-            final Bitmap photo = b, soft = blurred(b);
+            final Bitmap photo, soft;
+            // One at a time: the app and the overlay change the wallpaper in the same moment, and would each keep a copy.
+            synchronized (DECODING) {
+                if (!cached(key, version)) {
+                    Bitmap b = decode(key);
+                    if (b == null) b = decode(WALLPAPERS[0][0]);
+                    cachedKey = null;
+                    cachedBlur = blurred(b);
+                    cachedPhoto = toGraphics(b);
+                    cachedVersion = version;
+                    cachedKey = key;
+                }
+                photo = cachedPhoto;
+                soft = cachedBlur;
+            }
             s.post(() -> {
-                cachedKey = key;
-                cachedPhoto = photo;
-                cachedBlur = soft;
                 setPhoto(photo);
                 blur = soft;
                 s.root.invalidate();
                 invalidateGlass(s.root);
             });
         }).start();
+    }
+
+    static boolean cached(String key, int version) {
+        return key.equals(cachedKey) && cachedVersion == version && cachedPhoto != null;
+    }
+
+    // Moves a photo into graphics memory. Otherwise it is there twice, as Android copies it there to draw it.
+    static Bitmap toGraphics(Bitmap b) {
+        if (android.os.Build.VERSION.SDK_INT < 26) return b;
+        try {
+            Bitmap g = b.copy(Bitmap.Config.HARDWARE, false);
+            if (g == null) return b;
+            b.recycle();
+            return g;
+        } catch (RuntimeException e) {
+            return b;
+        }
     }
 
     // Shows a photo as the wallpaper. When another one is on screen, the new one fades in over it.
@@ -218,7 +247,13 @@ final class Wallpapers {
             while ((o.outWidth / (o.inSampleSize * 2) >= s.screenW && o.outHeight / (o.inSampleSize * 2) >= s.screenH)
                     || (long) (o.outWidth / o.inSampleSize) * (o.outHeight / o.inSampleSize) > cap) o.inSampleSize *= 2;
             o.inJustDecodeBounds = false;
-            try (InputStream in = open(key)) { return BitmapFactory.decodeStream(in, null, o); }
+            Bitmap b;
+            try (InputStream in = open(key)) { b = BitmapFactory.decodeStream(in, null, o); }
+            if (b == null) return null;
+            int[] size = Pictures.cover(b.getWidth(), b.getHeight(), s.screenW, s.screenH);
+            Bitmap fit = Bitmap.createScaledBitmap(b, size[0], size[1], true); // b itself if it has that size
+            if (fit != b) b.recycle();
+            return fit;
         } catch (Exception | OutOfMemoryError e) { // a bad picture falls back to the built-in one, never a crash loop
             return null;
         }

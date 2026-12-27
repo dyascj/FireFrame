@@ -62,6 +62,12 @@ public class Tests {
         check("widen swaps the width in a thumbnail address",
                 Pictures.widen("https://upload.wikimedia.org/x/thumb/a/b/Name.jpg/640px-Name.jpg", 1920)
                         .equals("https://upload.wikimedia.org/x/thumb/a/b/Name.jpg/1920px-Name.jpg"));
+        check("a picture is made just big enough to cover the screen",
+                java.util.Arrays.equals(Pictures.cover(2700, 1500, 1920, 1080), new int[] {1944, 1080})
+                        && java.util.Arrays.equals(Pictures.cover(2000, 1500, 1920, 1080), new int[] {1920, 1440}));
+        check("a picture that isn't bigger than the screen keeps its size",
+                java.util.Arrays.equals(Pictures.cover(1920, 1080, 1920, 1080), new int[] {1920, 1080})
+                        && java.util.Arrays.equals(Pictures.cover(1280, 2000, 1920, 1080), new int[] {1280, 2000}));
 
         // CsvList (the hidden apps)
         check("a listed item is in the list", CsvList.has("a,b,c", "b"));

@@ -140,7 +140,8 @@ public class HomeScreen extends FrameLayout {
         @Override public void run() {
             String clockPref = prefs.getString("clock", "auto");
             boolean h24 = "24".equals(clockPref) || ("auto".equals(clockPref) && android.text.format.DateFormat.is24HourFormat(ctx));
-            clock.setText(android.text.format.DateFormat.format(h24 ? "H:mm" : "h:mm", new java.util.Date()));
+            CharSequence time = android.text.format.DateFormat.format(h24 ? "H:mm" : "h:mm", new java.util.Date());
+            if (!android.text.TextUtils.equals(clock.getText(), time)) clock.setText(time); // else no need to draw again
             wall.maybeSlide();
             look.applyNight();
             wall.fetchDaily();
@@ -169,6 +170,7 @@ public class HomeScreen extends FrameLayout {
         @Override public void onReceive(Context c, Intent i) {
             appsChanged = true;
             if (hasWindowFocus() && layers.isEmpty()) buildDock();
+            else if (waiting) ((HomeService) ctx).getReadySoon();
         }
     };
 
@@ -365,6 +367,25 @@ public class HomeScreen extends FrameLayout {
     boolean snap; // while set, a focus change shows at once instead of fading
     View nightScrim, moonBtn, imageBtn, gridBtn, settingsBtn;
 
+    // HomeService keeps the overlay drawn in a window that can't be seen. Until that is shown, nothing needs to fade.
+    boolean waiting;
+
+    @Override
+    public boolean isShown() {
+        return !waiting && super.isShown();
+    }
+
+    // Makes the waiting overlay look the way the next press on Home shows it: on the dock, and up to date. The app may
+    // be in use meanwhile, so what the two share about the focus stays as it is.
+    void getReady() {
+        int dockApp = lastDock, top = lastTop;
+        long resetAt = homeResetAt;
+        onShown(true);
+        lastDock = dockApp;
+        lastTop = top;
+        homeResetAt = resetAt;
+    }
+
     // The overlay must not pass its focus on to the first button when it hides or shows: that button would be lit
     // for a moment and the focus would seem to jump from there to the dock. So focus is blocked until onShown
     // has put it on the dock.
@@ -402,7 +423,7 @@ public class HomeScreen extends FrameLayout {
         look.applyNight();
         look.applyClockSize();
         tick.run();
-        Updater.check(ctx, () -> showCaption(String.format(L.t("FireFrame %s is out. Update it from Settings, top right."), Updater.available(ctx))));
+        if (!waiting) Updater.check(ctx, () -> showCaption(String.format(L.t("FireFrame %s is out. Update it from Settings, top right."), Updater.available(ctx))));
         if (reset) while (!layers.isEmpty()) closeLayer();
         if (!wall.wallpaperKey().equals(wall.shownWallpaper) || wall.seenPhotoVersion != Wallpapers.photoVersion) wall.showWallpaper(wall.wallpaperKey());
         if ((appsChanged || seenDockVersion != dockVersion || builtTileW != tileW() || !dockLook().equals(builtLook)) && layers.isEmpty()) buildDock();

@@ -14,4 +14,11 @@ final class Pictures {
     static String widen(String thumbnail, int width) {
         return thumbnail.replaceFirst("/\\d+px-([^/]+)$", "/" + width + "px-$1");
     }
+
+    // The size to keep a picture in: just big enough to cover the screen, and never bigger than the picture is.
+    static int[] cover(int width, int height, int screenW, int screenH) {
+        double k = Math.max((double) screenW / width, (double) screenH / height);
+        if (k >= 1) return new int[] {width, height};
+        return new int[] {(int) Math.round(width * k), (int) Math.round(height * k)};
+    }
 }

@@ -22,6 +22,7 @@ final class GlassView extends FrameLayout {
     Bitmap shaderFor;
 
     void setTint(int color) {
+        if (tint.getColor() == color) return; // no need to draw again
         tint.setColor(color);
         invalidate();
     }
