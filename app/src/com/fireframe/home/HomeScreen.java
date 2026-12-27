@@ -798,13 +798,22 @@ public class HomeScreen extends FrameLayout {
         style(name, 32, medium);
         name.setSingleLine();
         name.setEllipsize(TextUtils.TruncateAt.END);
-        // Only the shown name says so: launch() needs the app's real name to find its tile on Amazon's launcher.
-        name.setText(forceMonochrome && appDefaultOverride ? label + " · " + L.t("Default") : label);
+        name.setText(label);
         name.setGravity(Gravity.CENTER);
         name.setMaxWidth(px(w - 36));
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
-        nlp.topMargin = px(22);
+        nlp.topMargin = px(forceMonochrome ? 10 : 22);
         col.addView(name, nlp);
+        if (forceMonochrome) {
+            t.setTag(p);
+            // Keep the override visible even if the app's name is long or hidden.
+            TextView marker = new TextView(ctx);
+            style(marker, 22, medium);
+            marker.setText(L.t("Default"));
+            marker.setAlpha(0.75f);
+            marker.setVisibility(appDefaultOverride ? View.VISIBLE : View.INVISIBLE);
+            col.addView(marker, new LinearLayout.LayoutParams(-2, -2));
+        }
         t.addView(col, new FrameLayout.LayoutParams(-1, -1));
         if (where == DOCK) {
             if (look.labelsOnFocus()) { // the name shows only while the tile is selected, and the icon fills the room
@@ -831,14 +840,14 @@ public class HomeScreen extends FrameLayout {
             launch(p, label);
         });
         t.setOnLongClickListener(v -> {
-            if (forceMonochrome) iconPreviewMenu(v, p);
+            if (forceMonochrome) iconPreviewMenu(v, p, label);
             else if (where == DOCK) move.startMove(v); // holding a dock tile picks it up
             else if (where != PICK) appMenu(v, p, where, folder);
             return true;
         });
         t.setOnKeyListener((v, k, e) -> {
             if (k != KeyEvent.KEYCODE_MENU) return false;
-            if (e.getAction() == KeyEvent.ACTION_UP && forceMonochrome) iconPreviewMenu(v, p);
+            if (e.getAction() == KeyEvent.ACTION_UP && forceMonochrome) iconPreviewMenu(v, p, label);
             else if (e.getAction() == KeyEvent.ACTION_UP && where == DOCK) move.startMove(v); // Menu does what holding OK does
             else if (e.getAction() == KeyEvent.ACTION_UP && where != PICK) appMenu(v, p, where, folder);
             return true;
@@ -1280,19 +1289,24 @@ public class HomeScreen extends FrameLayout {
         Map<String, String> apps = installed();
         apps.remove(HdmiPorts.TILE); // FireFrame draws this icon itself
         showGrid(L.t("Icon processing preview"),
-                L.t("Preview of forced white icons. Long-press an app to revert it to its default icon."),
+                L.t("Hold OK or press Menu to switch between white and default icons."),
                 apps, DRAWER, null, anchor, true);
     }
 
-    void iconPreviewMenu(View anchor, String packageName) {
+    void iconPreviewMenu(View anchor, String packageName, String label) {
         boolean overridden = appUsesDefaultIcon(packageName);
         String action = overridden ? "Use White (Beta) for this app" : "Revert to default app icon";
         menu(anchor, new String[] {L.t(action)}, which -> {
             setAppDefaultIcon(packageName, !overridden);
-            View settingsAnchor = layers.isEmpty() ? null : (View) layers.get(layers.size() - 1).getTag();
-            if (!layers.isEmpty()) closeLayer();
-            if (settingsAnchor != null && settingsAnchor.isAttachedToWindow()) {
-                showIconProcessingPreview(settingsAnchor);
+            // Update both copies if the app is also in Recents. Keep the same scroll position and focus.
+            GridLayout grid = (GridLayout) anchor.getParent();
+            for (int i = 0; i < grid.getChildCount(); i++) {
+                View old = grid.getChildAt(i);
+                if (!packageName.equals(old.getTag())) continue;
+                View updated = tile(packageName, label, 270, 196, DRAWER, null, true);
+                grid.removeViewAt(i);
+                grid.addView(updated, i, old.getLayoutParams());
+                if (old == anchor) updated.requestFocus();
             }
         });
     }
