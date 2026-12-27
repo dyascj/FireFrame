@@ -87,6 +87,16 @@ public class Tests {
         unnamed.add("b", null, false, "TV Service");
         check("distinguish ports that share one service label",
                 unnamed.list().get(0).label.equals("HDMI 1") && unnamed.list().get(1).label.equals("HDMI 2"));
+        HdmiPorts custom = new HdmiPorts();
+        custom.add("a", null, false, "Console");
+        custom.add("b", null, false, "HDMI");
+        check("a renamed first port still counts when numbering the next one",
+                custom.list().get(1).label.equals("HDMI 2"));
+        HdmiPorts identical = new HdmiPorts();
+        identical.add("a", null, false, "HDMI 1");
+        identical.add("b", null, false, "hdmi 1");
+        check("a repeated label does not reserve a port number",
+                identical.list().get(0).label.equals("HDMI 1") && identical.list().get(1).label.equals("HDMI 2"));
 
         // Crash guard (CrashMath.tooMany): 3 crashes within 5 minutes switches safe mode on
         long min = 60 * 1000, now = 100 * min;

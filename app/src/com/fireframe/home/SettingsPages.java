@@ -198,6 +198,11 @@ final class SettingsPages {
             s.style(label, 30, s.medium);
             s.style(value, 30, s.medium);
             value.setAlpha(0.75f);
+            if ("weather_city".equals(st.key)) {
+                value.setSingleLine();
+                value.setMaxWidth(s.px(650));
+                value.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            }
             label.setPadding(s.px(32), 0, 0, 0);
             value.setPadding(0, 0, s.px(32), 0);
             row.addView(label, new FrameLayout.LayoutParams(-2, -2, Gravity.LEFT | Gravity.CENTER_VERTICAL));

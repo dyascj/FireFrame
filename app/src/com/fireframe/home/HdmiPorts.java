@@ -36,11 +36,13 @@ final class HdmiPorts {
             String key = port.label.toUpperCase(Locale.ROOT);
             if (!labels.add(key)) repeated.add(key);
         }
+        labels.removeAll(repeated);
         List<Port> result = new ArrayList<>();
         int next = 1;
         for (Port port : ports) {
             String label = port.label;
             if (label.isEmpty() || repeated.contains(label.toUpperCase(Locale.ROOT)) || "HDMI".equalsIgnoreCase(label)) {
+                next = Math.max(next, result.size() + 1);
                 do { label = "HDMI " + next++; } while (labels.contains(label));
             }
             result.add(new Port(port.id, label));
