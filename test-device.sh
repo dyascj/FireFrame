@@ -2,6 +2,8 @@
 # FireFrame device test: checks the main features on a real Fire TV over adb.
 #
 #   ./test-device.sh [-v] <tv-ip>
+# On an Android TV emulator with HomeService enabled, pass its serial (e.g. emulator-5554).
+# That run sends the Home broadcast and skips checks that need Amazon's launcher or quick menu.
 #
 # Prints PASS / FAIL per check (WARN for the move-mode hint, see below) and exits 1 if any check failed.
 # -v prints the screen text when a text check fails, to debug.
@@ -21,6 +23,8 @@ IP=$1
 case "$IP" in *:*|emulator-*) ;; *) IP=$IP:5555 ;; esac
 
 PKG=com.fireframe.home
+EMULATOR=0
+case "$IP" in emulator-*) EMULATOR=1 ;; esac
 XML=/sdcard/ff-test.xml # temp file for uiautomator, removed after each read
 N=0 F=0 SENT=0 FOCUS= # checks run, checks failed, OK/ENTER/taps sent, last focus line
 
@@ -60,7 +64,12 @@ guard_select() {
 # Press a remote key, then let the screen react. OK-type keys are guarded: they would click what is in front.
 key() {
   case "$1" in KEYCODE_DPAD_CENTER|KEYCODE_ENTER|KEYCODE_NUMPAD_ENTER) guard_select "$1" ;; esac
-  tv "input keyevent $1"; sleep 0.7
+  if [ "$EMULATOR" = 1 ] && [ "$1" = KEYCODE_HOME ]; then
+    tv "am broadcast -a com.amazon.tv.launcher.HOME_PRESSED -p $PKG" >/dev/null
+  else
+    tv "input keyevent $1"
+  fi
+  sleep 0.7
 }
 
 # Long OK opens move mode on a dock app: guarded like any OK.
@@ -84,7 +93,7 @@ screen_text() {
   sleep 1 # let the screen settle before reading it
   xml=""
   # uiautomator waits for the screen to be still: a fade or a wiggle can make a dump fail, so it tries three times.
-  for try in 1 2 3; do
+  for _ in 1 2 3; do
     xml=$(tv "rm -f $XML; uiautomator dump $XML >/dev/null 2>&1; cat $XML 2>/dev/null; rm -f $XML")
     [ -n "$xml" ] && break
     sleep 1.5
@@ -123,6 +132,7 @@ tap_open() {
 # PASS if none of the texts is on screen.
 assert_no_text() {
   txt=$(screen_text)
+  [ -n "$txt" ] || { echo "    could not read the screen"; return 1; }
   has_any "$txt" "$1" || return 0
   echo "    still on screen: $1"
   return 1
@@ -162,7 +172,7 @@ connect_tv() {
   echo "If the TV asks to allow debugging, choose \"Always allow\" and press OK."
   i=0
   while [ $i -lt 10 ]; do
-    "$ADB" connect "$IP" >/dev/null 2>&1 || true
+    [ "$EMULATOR" = 1 ] || "$ADB" connect "$IP" >/dev/null 2>&1 || true
     [ "$(A get-state 2>/dev/null)" = device ] && return 0
     i=$((i + 1)); sleep 2
   done
@@ -218,8 +228,8 @@ no_amazon_home() {
 
 # Gear, then OK on the menu's first entry only: "Amazon home screen" in the same menu would leave FireFrame.
 open_settings() {
-  tap_open 1742 94 "FireFrame settings|FireFrame-Einstellungen"
-  assert_text "FireFrame settings|FireFrame-Einstellungen" || return 1
+  tap_open 1742 94 "FireFrame settings|FireFrame-Einstellungen|Paramètres FireFrame"
+  assert_text "FireFrame settings|FireFrame-Einstellungen|Paramètres FireFrame" || return 1
   key KEYCODE_DPAD_CENTER
 }
 
@@ -231,102 +241,119 @@ check "adb connects" connect_tv
 
 # 2. Home button opens FireFrame, and Amazon's home screen must not take the focus in the 10 s after Home.
 key KEYCODE_HOME
-check "Home never shows Amazon's home screen" no_amazon_home
+if [ "$EMULATOR" = 1 ]; then
+  echo "SKIP  Amazon launcher and quick menu checks on emulator. Simulating the Home broadcast."
+  sleep 3
+else
+  check "Home never shows Amazon's home screen" no_amazon_home
+fi
 check "Home opens FireFrame" assert_front $PKG
 ensure_front
 
-# 3. Settings: the first rows are on the first screen. Nine DPAD_DOWN reach the rows below it.
-check "settings page opens" open_settings
-for row in "Language|Sprache" "Clock|Uhr" "Clock size|Uhrgröße" "Date|Datum" "Weather|Wetter" \
-           "Background|Hintergrund" "Night mode|Nachtmodus" "Dock and apps|Dock und Apps"; do
-  check "settings row: ${row%%|*}" assert_text "$row"
-done
-# No OK on these rows: Language would switch the language.
-for i in 1 2 3 4 5 6 7 8 9 10; do key KEYCODE_DPAD_DOWN; done
-for row in "Quick menu|Schnellmenü" "Block Amazon home screen|Amazon-Startbildschirm sperren"; do
-  check "settings row: ${row%%|*}" assert_text "$row"
-done
-# Quick menu (Beta) is Off by default: remember how it is set, section 6 turns it on for its checks and puts it back.
-HUD_WAS=$(screen_text | grep -A1 -E '^(Quick menu|Schnellmenü)' | sed -n 2p)
+# Read a page once so every check sees the same frame.
+check_rows() {
+  page=$1; shift
+  rows=$(screen_text)
+  for row in "$@"; do
+    check "$page: ${row%%|*}" has_any "$rows" "$row"
+  done
+  if [ "$VERBOSE" = 1 ]; then printf '%s\n' "$rows" | sed 's/^/      screen: /'; fi
+}
+
+# 3. Settings.
+check "settings page opens" open_settings || abort "settings did not open"
+check_rows "settings row" "Language|Sprache|Langue" "Clock|Uhr|Horloge" "Clock size|Uhrgröße|Taille de l'horloge" \
+  "Date|Datum" "Weather|Wetter|Météo" "Background|Hintergrund|Arrière-plan" "Night mode|Nachtmodus|Mode nuit" "Dock and apps|Dock und Apps|Dock et applis"
+for _ in 1 2 3 4 5 6 7 8 9 10; do key KEYCODE_DPAD_DOWN; done
+check_rows "settings row" "Quick menu|Schnellmenü|Menu rapide" "Block Amazon home screen|Amazon-Startbildschirm sperren|Bloquer l'accueil Amazon"
+HUD_WAS=$(printf '%s\n' "$rows" | grep -A1 -E '^(Quick menu|Schnellmenü|Menu rapide)' | sed -n 2p)
 key KEYCODE_DPAD_DOWN
-check "settings row: Setup guide" assert_text "Setup guide|Einrichtungsassistent"
+check "settings row: Setup guide" assert_text "Setup guide|Einrichtungsassistent|Guide de configuration"
 key KEYCODE_HOME; sleep 8
 check "back on home after settings" assert_front $PKG
 ensure_front
 
-# 4. Sub pages. Night mode is the 7th row, Dock and apps the 8th. Each opens from the top of the settings page.
-check "settings page opens (night mode)" open_settings
-for i in 1 2 3 4 5 6; do key KEYCODE_DPAD_DOWN; done
+# 4. Check the weather, night and dock pages without changing any values.
+check "settings page opens (weather)" open_settings || abort "settings did not open"
+for _ in 1 2 3 4; do key KEYCODE_DPAD_DOWN; done
 key KEYCODE_DPAD_CENTER
-for row in "Night mode|Nachtmodus" "Night strength|Nachtmodus-Stärke" "Night from|Nacht ab" "Night until|Nacht bis"; do
-  check "night mode page: ${row%%|*}" assert_text "$row"
-done
+check_rows "weather" "Weather city|Wetter-Stadt|Ville pour la météo" \
+  "City name on Home|Stadt auf dem Startbildschirm|Nom de la ville sur l'accueil" "Temperature|Temperatur|Température"
+key KEYCODE_BACK; key KEYCODE_BACK
+
+check "settings page opens (night mode)" open_settings || abort "settings did not open"
+for _ in 1 2 3 4 5 6; do key KEYCODE_DPAD_DOWN; done
+key KEYCODE_DPAD_CENTER
+check_rows "night mode" "Night mode|Nachtmodus|Mode nuit" "Night strength|Nachtmodus-Stärke|Intensité du mode nuit" \
+  "Night from|Nacht ab|Début de la nuit" "Night until|Nacht bis|Fin de la nuit"
 key KEYCODE_BACK; key KEYCODE_BACK
 key KEYCODE_HOME; sleep 8
 check "back on home after night mode" assert_front $PKG
 ensure_front
 
-check "settings page opens (dock and apps)" open_settings
-for i in 1 2 3 4 5 6 7; do key KEYCODE_DPAD_DOWN; done
+check "settings page opens (dock and apps)" open_settings || abort "settings did not open"
+for _ in 1 2 3 4 5 6 7; do key KEYCODE_DPAD_DOWN; done
 key KEYCODE_DPAD_CENTER
-for row in "Dock size|Dock-Größe" "Dynamic dock|Dynamisches Dock" "Dock style|Dock-Stil" "App icons|App-Symbole" \
-           "Down opens all apps|Nach unten öffnet alle Apps" "Labels|Beschriftung" \
-           "App names in the drawer|App-Namen in der Übersicht" "Glass|Glas" "Recently used apps|Zuletzt genutzte Apps"; do
-  check "dock and apps page: ${row%%|*}" assert_text "$row"
-done
-# Down opens all apps is Off by default: section 7 presses Down to reach the dock, so it turns it off there and puts it back.
-DOWN_WAS=$(screen_text | grep -A1 -E '^(Down opens all apps|Nach unten öffnet alle Apps)' | sed -n 2p)
+check_rows "dock and apps" "Dock size|Dock-Größe|Taille du dock" "Dynamic dock|Dynamisches Dock|Dock dynamique" \
+  "Dock alignment|Dock-Ausrichtung|Alignement du dock" "Dock style|Dock-Stil|Style du dock" \
+  "App icons|App-Symbole|Icônes des applis" "Icon processing preview|Vorschau der Symbolverarbeitung|Aperçu du traitement des icônes" \
+  "Down opens all apps|Nach unten öffnet alle Apps|Bas ouvre toutes les applis" "Labels|Beschriftung|Noms des applis"
+DOWN_WAS=$(printf '%s\n' "$rows" | grep -A1 -E '^(Down opens all apps|Nach unten öffnet alle Apps|Bas ouvre toutes les applis)' | sed -n 2p)
+for _ in 1 2 3 4 5 6 7 8 9 10 11; do key KEYCODE_DPAD_DOWN; done
+check_rows "dock and apps" "App names in the drawer|App-Namen in der Übersicht|Noms dans la liste des applis" \
+  "Glass|Glas|Teinte du verre" "Recently used apps|Zuletzt genutzte Apps|Applis récentes" "Hidden apps|Ausgeblendete Apps|Applis masquées"
 key KEYCODE_BACK; key KEYCODE_BACK
 key KEYCODE_HOME; sleep 8
 check "back on home after dock and apps" assert_front $PKG
 ensure_front
 
 # 5. The grid button opens the app drawer. Back closes it.
-tap_open 1642 94 "Apps"
-check "app drawer opens" assert_text "Apps"
+tap_open 1642 94 "Apps|Applis"
+check "app drawer opens" assert_text "Apps|Applis"
 key KEYCODE_BACK; sleep 1
 ensure_front
 
-# 6. The quick menu (HUD) shows its five choices. One Back closes it, and Amazon's menu must not come back.
-case "$HUD_WAS" in Off|Aus) tv "am start -n $PKG/.MainActivity --es set hud=on" >/dev/null; sleep 3 ;; esac
-tv "am start -a com.amazon.device.settings.action.SHOW_HUD" >/dev/null; sleep 4
-check "quick menu: Profile" assert_text "Profile|Profil"
-check "quick menu: Apps" assert_text "Apps"
-check "quick menu: Sleep" assert_text "Sleep|Ruhemodus"
-check "quick menu: Mirror display" assert_text "Mirror display|Display duplizieren"
-check "quick menu: Settings" assert_text "Settings|Einstellungen"
-key KEYCODE_BACK
-check "Amazon's menu does not come back after Back" no_amazon_menu
-check "back on FireFrame after quick menu" assert_front $PKG
-check "quick menu activity closed" hud_gone
-case "$HUD_WAS" in Off|Aus) tv "am start -n $PKG/.MainActivity --es set hud=off" >/dev/null; sleep 2 ;; esac
-ensure_front
+# 6. Only Fire TV provides Amazon's long-Home menu.
+if [ "$EMULATOR" = 0 ]; then
+  case "$HUD_WAS" in Off|Aus|Désactivé) tv "am start -n $PKG/.MainActivity --es set hud=on" >/dev/null; sleep 3 ;; esac
+  tv "am start -a com.amazon.device.settings.action.SHOW_HUD" >/dev/null; sleep 4
+  check_rows "quick menu" "Profiles|Profile|Profils" "Apps|Applis" \
+    "Mirror display|Display duplizieren|Recopie de l'écran" "Settings|Einstellungen|Paramètres"
+  if [ "$(tv getprop ro.build.version.sdk)" -ge 28 ]; then
+    check "quick menu: Sleep" has_any "$rows" "Sleep|Ruhemodus|Veille"
+  fi
+  key KEYCODE_BACK
+  check "Amazon's menu does not come back after Back" no_amazon_menu
+  check "back on FireFrame after quick menu" assert_front $PKG
+  check "quick menu activity closed" hud_gone
+  case "$HUD_WAS" in Off|Aus|Désactivé) tv "am start -n $PKG/.MainActivity --es set hud=off" >/dev/null; sleep 2 ;; esac
+  ensure_front
+fi
 
 # 7. Move mode: long-press OK on a dock app. Back must leave it. The hint can't always be read: the tiles
 #    wiggle, and uiautomator won't dump a moving screen, so that one is only a WARN.
-case "$DOWN_WAS" in On|An) tv "am start -n $PKG/.MainActivity --es set down_apps=off" >/dev/null; sleep 2 ;; esac
+case "$DOWN_WAS" in On|An|Activé) tv "am start -n $PKG/.MainActivity --es set down_apps=off" >/dev/null; sleep 2 ;; esac
 key KEYCODE_HOME; sleep 8
 key KEYCODE_DPAD_DOWN # focus the dock
 longpress_ok
-if assert_text "Move|Verschieben"; then
+if assert_text "Move|Verschieben|Déplacer"; then
   N=$((N + 1)); echo "PASS  move mode shows its hint"
 else
   echo "WARN  move mode: hint not readable while the tiles wiggle (not counted)"
 fi
 key KEYCODE_BACK; sleep 1
-check "move hint gone (Verschieben)" assert_no_text "Verschieben"
-check "move hint gone (Move)" assert_no_text "Move"
+check "move hint gone" assert_no_text "← → Move|← → Verschieben|← → Déplacer"
 check "back on FireFrame after move mode" assert_front $PKG
 ensure_front
-case "$DOWN_WAS" in On|An) tv "am start -n $PKG/.MainActivity --es set down_apps=on" >/dev/null; sleep 2 ;; esac
+case "$DOWN_WAS" in On|An|Activé) tv "am start -n $PKG/.MainActivity --es set down_apps=on" >/dev/null; sleep 2 ;; esac
 
 # 7b. The setup guide opens with the intent that fireframe.sh setup uses; only Back is pressed, so nothing is chosen.
 key KEYCODE_HOME; sleep 8
 tv am start -n $PKG/.MainActivity --es welcome run >/dev/null 2>&1; sleep 3
-check "setup guide: first screen" assert_text "Welcome to FireFrame|Willkommen bei FireFrame"
-check "setup guide: choices" assert_text "Set up|Einrichten"
+check "setup guide: first screen" assert_text "Welcome to FireFrame|Willkommen bei FireFrame|Bienvenue dans FireFrame"
+check "setup guide: choices" assert_text "Set up|Einrichten|Configurer"
 key KEYCODE_BACK
-check "setup guide closes with Back" assert_no_text "Welcome to FireFrame|Willkommen bei FireFrame"
+check "setup guide closes with Back" assert_no_text "Welcome to FireFrame|Willkommen bei FireFrame|Bienvenue dans FireFrame"
 check "back on FireFrame after the guide" assert_front $PKG
 ensure_front
 

@@ -203,6 +203,7 @@ setup)
   pick bg_source "Background" "Where the wallpaper comes from. Built-in pictures work offline. Wikimedia or NASA picture of the day downloads one picture a day (up to 12 MB) and shows the TV's IP address to that site. Default: all." all=All builtin="Built-in only" wiki="Wikimedia picture of the day" nasa="NASA picture of the day"
   pick night "Night mode" "A warm, dark veil for the evening with a moon button. Manual: you turn it on. Schedule: 22:00 to 6:00 (changeable). Almost no resources. Default: off." off=Off manual=Manual schedule=Schedule
   pick dock_size "Dock size" "Compact tiles show more of the wallpaper. Default: normal." normal=Normal compact=Compact
+  pick dock_align "Dock alignment" "Line up the apps in the centre or on the left when the dock has room." center=Center left=Left
   pick labels "App names" "Names under the apps. Default: always." always=Always focus="Only under the selected app" never=Never
   pick hud "Quick menu (Beta)" "A long press on Home opens FireFrame's own menu instead of Amazon's (Profiles, Apps, Sleep, Mirror display, Settings). New: Amazon's menu may flash for a moment first. Off leaves Amazon's menu alone. Default: off." off=Off on=On
   if [ -n "$chosen" ]; then
@@ -329,7 +330,7 @@ undo)
     rm -f "$LOG"; tv rm -f $TVLOG
   else
     echo "No record of what was turned off, so turning on everything in debloat.txt."
-    grep -v '^[[:space:]]*#' debloat.txt | while read -r tier pkg note; do
+    grep -v '^[[:space:]]*#' debloat.txt | while read -r _ pkg _; do
       [ -n "$pkg" ] && tv pm enable "$pkg" >/dev/null 2>&1 && echo "turned on  $pkg" || true
     done
   fi

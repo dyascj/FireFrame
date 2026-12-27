@@ -2,9 +2,10 @@ package com.fireframe.home;
 
 // Checks for the parts of FireFrame that are plain Java. Run them with ./test.sh
 public class Tests {
-    static int failed;
+    static int checks, failed;
 
     static void check(String what, boolean ok) {
+        checks++;
         if (!ok) { failed++; System.out.println("FAIL  " + what); }
     }
 
@@ -257,6 +258,6 @@ public class Tests {
                 !BootMath.openAtBoot(amazon + ".extra/x.HomeActivity", amazon));
 
         if (failed > 0) { System.out.println(failed + " failed"); System.exit(1); }
-        System.out.println("All checks passed");
+        System.out.println("All " + checks + " checks passed");
     }
 }
