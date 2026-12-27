@@ -54,10 +54,11 @@ connect() {
   echo "Connected to $(tv getprop ro.product.model), $os"
 }
 
-# Says how well this Fire OS is known, so nobody is surprised. Fire OS 6, 7 and 8 are Android 5.1, 9 and 11.
+# Fire TV API levels are listed at https://developer.amazon.com/docs/fire-tv/fire-os-overview
 compat() {
   case "$(tv getprop ro.build.version.sdk)" in
-    22) echo "Fire OS 6: works, with the differences in the README (FireFrame watches the system log for Home)." ;;
+    22) echo "Fire OS 5 has not been tested." ;;
+    25) echo "On Fire OS 6, FireFrame watches the system log for Home. See the README for details." ;;
     28) echo "Fire OS 7: tested by the project (Fire TV Stick HD, 4K Max 1st gen)." ;;
     30) echo "Fire OS 8: tested (Fire TV Stick 4K Plus 2025, model AFTMA08C15, Fire OS 8.1.5.8 and 8.1.8.6). Updates need one OK on the TV, since Android 11 can't install silently." ;;
     *) echo "This Android version has not been tested. It may still work; please report what you see (Issues on GitHub)." ;;

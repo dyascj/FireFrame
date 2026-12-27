@@ -81,6 +81,6 @@
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/home_service" />
         </service>
         <!-- HomeService's job on Fire OS 6, which doesn't start accessibility services. -->
-        <service android:name=".HomeWatcher" android:exported="false" />
+        <service android:name=".HomeWatcher" android:enabled="@bool/home_watcher" android:exported="false" />
     </application>
 </manifest>

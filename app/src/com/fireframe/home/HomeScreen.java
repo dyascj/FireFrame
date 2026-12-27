@@ -859,7 +859,7 @@ public class HomeScreen extends FrameLayout {
     }
 
     void setInputIcon(ImageView image) {
-        image.setImageResource(ctx.getResources().getIdentifier("inputs", "drawable", ctx.getPackageName()));
+        image.setImageResource(R.drawable.inputs);
         image.setScaleType(ImageView.ScaleType.FIT_CENTER);
     }
 

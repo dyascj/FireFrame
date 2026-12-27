@@ -4,6 +4,7 @@ import android.app.Service;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.UserManager;
@@ -25,6 +26,7 @@ public class EarlyBoot extends Service {
     }
 
     private static int bootCount(Context c) {
+        if (Build.VERSION.SDK_INT < 24) return -1;
         return Settings.Global.getInt(c.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
     }
 
@@ -49,7 +51,9 @@ public class EarlyBoot extends Service {
             try {
                 // Safe and MainActivity need credential protected storage. If locked,
                 // or if we can't deduplicate launches, leave it to BOOT_COMPLETED.
-                if (!getSystemService(UserManager.class).isUserUnlocked()) return;
+                if (Build.VERSION.SDK_INT != 25) return;
+                UserManager user = getSystemService(UserManager.class);
+                if (user == null || !user.isUserUnlocked()) return;
                 if (bootCount(this) < 0 || alreadyShown(this) || Safe.active(this)) return;
                 startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } finally {
