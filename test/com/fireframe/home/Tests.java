@@ -47,6 +47,12 @@ public class Tests {
         check("French settings", L.t("Settings").equals("Paramètres") && L.t("Clear").equals("Dégagé"));
         check("French format strings keep %s", String.format(L.t("Weather: %s"), "Lyon").equals("Météo\u00a0: Lyon"));
         check("French dates", L.locale().equals(java.util.Locale.FRENCH));
+        check("French city and temperature", Wmo.line("Lyon", 3, 12.3, false).equals("Lyon  ·  Nuageux  12°C"));
+        check("weather without a city or condition", Wmo.line("", -1, 0, true).equals("32°F"));
+        check("French city tie-break", Wmo.preferredCountry("fr", java.util.Locale.US).equals("FR"));
+        check("French TV region", Wmo.preferredCountry("en", java.util.Locale.FRANCE).equals("FR"));
+        check("French Canadian TV", Wmo.preferredCountry("fr", java.util.Locale.CANADA_FRENCH).equals("CA"));
+        check("unchanged geocoding elsewhere", Wmo.preferredCountry("de", java.util.Locale.GERMANY).isEmpty());
         check("Every German text has a French one", L.FR.keySet().equals(L.DE.keySet()));
         for (String en : L.DE.keySet()) {
             check("Same %s count in German for " + en, en.split("%s", -1).length == L.DE.get(en).split("%s", -1).length);

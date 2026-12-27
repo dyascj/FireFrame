@@ -157,7 +157,6 @@ final class SettingsPages {
         s.prefs.edit().putString(st.key, next).apply();
         if (st.key.equals("lang")) { L.lang = next; s.buildDock(); } // folder names and labels come out in the new language
         if (st.key.equals("slide")) s.prefs.edit().putLong("slide_at", System.currentTimeMillis()).apply();
-        if (st.key.equals("weather") || st.key.equals("temp")) s.prefs.edit().putLong("weather_at", 0).apply(); // fetch again now
         s.look.applyGlass();
         if (st.key.equals("dock_size") || st.key.equals("dock_fit") || st.key.equals("dock_align") || st.key.equals("labels") || st.key.equals("dock_style") || st.key.equals("icons")) s.buildDock();
         if (st.key.equals("clock_size")) s.look.applyClockSize();
@@ -267,10 +266,12 @@ final class SettingsPages {
 
 
     interface Done { void done(String name); }
+    static int cityRequest; // shared by the overlay and the app
 
     // Looks a city up and keeps it for the weather. "" or "off" clears it. done gets the name found,
     // "" when cleared, or null if there was no such city or no connection.
     void setCity(final String city, final Done done) {
+        final int request = ++cityRequest;
         if (city.isEmpty() || city.equalsIgnoreCase("off")) {
             s.prefs.edit().remove("weather_city").remove("weather_lat").remove("weather_lon").putLong("weather_at", 0).apply();
             s.look.updateDateLine();
@@ -282,6 +283,7 @@ final class SettingsPages {
             try { found = Weather.lookup(city); } catch (Exception e) { /* offline: found stays null */ }
             final String[] r = found;
             s.post(() -> {
+                if (request != cityRequest) return;
                 if (r != null) {
                     // Picking a city is a clear sign you want the weather, so it turns on.
                     s.prefs.edit().putString("weather_city", r[0]).putString("weather_lat", r[1])
