@@ -162,7 +162,9 @@ public class HomeService extends AccessibilityService {
         lp.alpha = 0;
         attach();
         getReadySoon();
-        registerReceiver(homePressed, new IntentFilter("com.amazon.tv.launcher.HOME_PRESSED"));
+        IntentFilter home = new IntentFilter("com.amazon.tv.launcher.HOME_PRESSED");
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(homePressed, home, Context.RECEIVER_EXPORTED);
+        else registerReceiver(homePressed, home);
     }
 
     @Override
@@ -409,7 +411,7 @@ public class HomeService extends AccessibilityService {
     // Taking the window away for a moment frees its buffers, 8 MB each: after an animation it has three, and to wait it
     // needs one, or two once the clock has moved on.
     void getReady() {
-        if (showing || appInFront || overlay == null) return; // it is done when the app is left
+        if (showing || appInFront || !added) return; // it is done when the app is left
         ready = false;
         overlay.setVisibility(View.GONE);
         main.post(() -> { // after Android has taken it away, see show()

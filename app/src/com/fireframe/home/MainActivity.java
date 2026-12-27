@@ -10,6 +10,7 @@ import android.view.ViewTreeObserver;
 // FireFrame as an app: the Home screen in a window of its own. See HomeScreen for everything else.
 public class MainActivity extends Activity {
     HomeScreen screen;
+    int resumeId;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -44,12 +45,13 @@ public class MainActivity extends Activity {
         HomeWatcher.start(this);
         screen.onShown(false);
         screen.post(screen.welcome::startIfFresh);
+        final int id = ++resumeId;
         // Once this has drawn, the overlay covering Amazon's launcher can step aside. Not sooner, or
         // Amazon's launcher shows through for a moment.
         screen.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
                 screen.getViewTreeObserver().removeOnPreDrawListener(this);
-                tellWhenDrawn();
+                if (id == resumeId) tellWhenDrawn(id);
                 return true;
             }
         });
@@ -57,21 +59,29 @@ public class MainActivity extends Activity {
 
     // Drawing can take longer than any fixed delay when memory is short, so wait until the picture has gone to the
     // screen, and a little more for Android to show the window. The long delay is only in case that is never reported.
-    private void tellWhenDrawn() {
+    private void tellWhenDrawn(int id) {
         final Runnable shown = new Runnable() {
             boolean told;
             @Override public void run() {
-                if (told) return;
+                if (told || id != resumeId) return;
                 told = true;
+                screen.removeCallbacks(this);
                 HomeService.appShown();
             }
         };
-        if (android.os.Build.VERSION.SDK_INT < 29) {
+        if (android.os.Build.VERSION.SDK_INT < 29 || !screen.isHardwareAccelerated()) {
             screen.postDelayed(shown, 150);
             return;
         }
         screen.getViewTreeObserver().registerFrameCommitCallback(() -> screen.postDelayed(shown, 150));
         screen.postDelayed(shown, 2000);
+    }
+
+    @Override
+    protected void onPause() {
+        // A late frame or timeout from this visit must not dismiss the next Home overlay.
+        resumeId++;
+        super.onPause();
     }
 
     @Override

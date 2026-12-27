@@ -356,7 +356,7 @@ public class HomeScreen extends FrameLayout {
             }
         }
         if (w == null || !wall.choices().contains(w)) return;
-        if (Wallpapers.CUSTOM.equals(w)) { Wallpapers.cachedKey = null; Wallpapers.photoVersion++; } // a new photo under the same name
+        if (Wallpapers.CUSTOM.equals(w)) Wallpapers.photoVersion++; // a new photo under the same name
         prefs.edit().putString("wallpaper", w).apply();
     }
 
