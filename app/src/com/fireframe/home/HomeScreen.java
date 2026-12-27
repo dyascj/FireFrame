@@ -426,7 +426,7 @@ public class HomeScreen extends FrameLayout {
         if (!waiting) Updater.check(ctx, () -> showCaption(String.format(L.t("FireFrame %s is out. Update it from Settings, top right."), Updater.available(ctx))));
         if (reset) while (!layers.isEmpty()) closeLayer();
         if (!wall.wallpaperKey().equals(wall.shownWallpaper) || wall.seenPhotoVersion != Wallpapers.photoVersion) wall.showWallpaper(wall.wallpaperKey());
-        if ((appsChanged || seenDockVersion != dockVersion || builtTileW != tileW() || !dockLook().equals(builtLook)) && layers.isEmpty()) buildDock();
+        if (layers.isEmpty() && dockChanged()) buildDock();
         if (!layers.isEmpty() || dockRow.getChildCount() == 0) return;
         View f = findFocus();
         // Both copies keep focus on the same dock app or top button, so swapping one for the other can't be seen.
@@ -547,7 +547,23 @@ public class HomeScreen extends FrameLayout {
         for (String value : packages) { if (out.length() > 0) out.append(','); out.append(value); }
         return out.toString();
     }
-    String dockLook() { return prefs.getString("dock_style", "glass") + "," + iconMode() + "," + prefs.getString("icon_default_apps", ""); }
+    // Either copy can change these while the other is waiting for the remote.
+    String dockLook() {
+        return dockTiles() + "," + dockFit() + "," + dockCenter() + "," + prefs.getString("labels", "always")
+                + "," + L.code() + "," + iconMode() + "," + prefs.getString("icon_default_apps", "")
+                + ";" + prefs.getString("hidden_apps", "");
+    }
+
+    boolean dockChanged() {
+        return appsChanged || seenDockVersion != dockVersion || builtTileW != tileW() || !dockLook().equals(builtLook);
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        // An overlay menu can stay open after the activity resumes.
+        if (focused && ctx instanceof Activity && layers.isEmpty() && dockChanged()) buildDock();
+    }
+
     int dockGapPx() { return dockTiles() ? px(8) : 0; } // on each side of a tile
     int dockStepPx() { return px(tileW()) + 2 * dockGapPx(); }
     int dockVisible() { return Math.max(1, (px(1920) - 2 * px(70)) / dockStepPx()); } // 70 leaves the screen edges to the arrows
@@ -610,7 +626,7 @@ public class HomeScreen extends FrameLayout {
         dock = dockApps(apps);
         builtTileW = tileW();
         builtLook = dockLook();
-        layoutDock(dockBuilt);
+        layoutDock(dockBuilt && !waiting);
         dockBuilt = true;
         // Removing the focused tile makes Android focus something else for a moment, a top button: that isn't the
         // user going there, so without the remote (see onShown) lastTop is put back below.
@@ -654,7 +670,8 @@ public class HomeScreen extends FrameLayout {
         glass.transparent = tiles;
         glass.invalidate();
         if (tiles) {
-            int side = (px(1920) - dockVisible() * dockStepPx()) / 2;
+            int visible = dockCenter() ? Math.min(dockVisible(), Math.max(1, dock.size())) : dockVisible();
+            int side = (px(1920) - visible * dockStepPx()) / 2;
             dockScroller.setPadding(side, 0, side, 0);
             dockScroller.setClipToPadding(true);
             dockRow.setPadding(0, px(15), 0, px(15)); // room for a focused tile to grow, inside the clip
