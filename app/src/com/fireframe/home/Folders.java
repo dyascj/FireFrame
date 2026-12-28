@@ -47,10 +47,9 @@ final class Folders {
         minis.setColumnCount(shownApps.size() <= 1 ? 1 : 2);
         for (String p : shownApps) {
             ImageView icon = new ImageView(s.ctx);
-            boolean defaultIcon = s.appUsesDefaultIcon(p) || "white".equals(s.iconMode());
             boolean forceWhite = "auto".equals(s.iconMode()) && !s.appUsesDefaultIcon(p);
             boolean inColor = s.colorIcons() && !s.appUsesDefaultIcon(p);
-            String logo = (defaultIcon || s.appUsesDefaultIcon(p)) ? HomeScreen.LOGOS.get(p) : null;
+            String logo = inColor ? null : HomeScreen.LOGOS.get(p);
             if (HdmiPorts.TILE.equals(p)) {
                 s.setInputIcon(icon);
             } else if (logo != null) {

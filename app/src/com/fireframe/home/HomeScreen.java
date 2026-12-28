@@ -93,6 +93,8 @@ public class HomeScreen extends FrameLayout {
             {"org.jellyfin.androidtv", "jellyfin"}, {"org.xbmc.kodi", "kodi"},
             {"com.zdf.android.mediathek", "zdf"},
             {"de.swr.ard.avp.mobile.android.amazon", "ard"},
+            {"com.disney.disneyplus", "disney"},
+            {"de.prosiebensat1digital.seventv", "joyn"},
         };
         for (String[] e : m) LOGOS.put(e[0], e[1]);
     }
@@ -776,10 +778,9 @@ public class HomeScreen extends FrameLayout {
         col.setGravity(Gravity.CENTER);
         ImageView icon = new ImageView(ctx);
         boolean appDefaultOverride = appUsesDefaultIcon(p);
-        boolean defaultIcon = appDefaultOverride || (!forceMonochrome && "white".equals(iconMode()));
         boolean forceWhite = !appDefaultOverride && (forceMonochrome || "auto".equals(iconMode()));
         boolean inColor = !forceMonochrome && !appDefaultOverride && colorIcons(); // the preview is always white
-        String logo = defaultIcon ? LOGOS.get(p) : null;
+        String logo = inColor ? null : LOGOS.get(p);
         if (HdmiPorts.TILE.equals(p)) {
             setInputIcon(icon);
             col.addView(icon, new LinearLayout.LayoutParams(px(82), px(82)));
