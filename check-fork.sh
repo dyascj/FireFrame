@@ -11,7 +11,6 @@ ID=ua.ukrsofttech.fireframe
 REPO=UkrSoftTech/FireFrameUA
 MANIFEST=app/AndroidManifest.xml
 CONFIG=app/res/values/config.xml
-HOME_SCREEN=app/src/com/fireframe/home/HomeScreen.java
 DOCK="com.megogo.application com.kyivstar.tv.androidtv tv.sweet.tvplayer com.amazon.firetv.youtube com.google.android.youtube.tv com.amazon.cloud9"
 TAG=$1
 failed=0
@@ -47,8 +46,8 @@ for name_in_ps1 in "'$ID'" "'$ID/com.fireframe.home.MainActivity'"; do
   grep -qF "$name_in_ps1" fireframe.ps1 || problem "fireframe.ps1 doesn't name $name_in_ps1."
 done
 
-dock=$(sed -n '/ DEFAULT_DOCK = {/,/};/p' "$HOME_SCREEN" | grep -o '"[^"]*"' | head -6 | tr -d '"' | tr '\n' ' ')
-[ "$dock" = "$DOCK " ] || problem "The dock in HomeScreen.java doesn't start with the fork's own apps."
+dock=$(sed -n '/ DOCK = {/,/};/p' app/src/com/fireframe/home/UaApps.java | grep -o '"[^"]*"' | tr -d '"' | tr '\n' ' ')
+[ "$dock" = "$DOCK " ] || problem "The dock in UaApps.java isn't the fork's own apps."
 
 # The updates of sideloaded apps are called from FireFrame's own files, and a merge can lose such a line without
 # breaking the build. Where each belongs is in docs/CONTRIBUTING.md.

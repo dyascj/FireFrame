@@ -1,6 +1,7 @@
 package com.fireframe.home;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
@@ -11,6 +12,20 @@ final class UaApps {
 
     static final String[] PKGS = {"com.megogo.application", "com.kyivstar.tv.androidtv", "tv.sweet.tvplayer", PaymentHints.TV_BRO};
     static final String[] NAMES = {"MEGOGO", "Kyivstar TV", "SWEET.TV", "TV Bro"};
+
+    // The fork's apps at the front of the dock when nothing is saved yet: MEGOGO, Kyivstar TV, SWEET.TV, YouTube and
+    // the Silk browser. See check-fork.sh.
+    static final String[] DOCK = {
+        "com.megogo.application", "com.kyivstar.tv.androidtv", "tv.sweet.tvplayer",
+        "com.amazon.firetv.youtube", "com.google.android.youtube.tv", "com.amazon.cloud9",
+    };
+
+    // The fork's apps, then FireFrame's own DEFAULT_DOCK, each once. HomeScreen.dockApps goes by it.
+    static String[] dock(String[] fireframe) {
+        List<String> out = new ArrayList<>(Arrays.asList(DOCK));
+        for (String p : fireframe) if (!out.contains(p)) out.add(p);
+        return out.toArray(new String[0]);
+    }
 
     // TV Bro doesn't come from APKMirror but from its own release, the one the payment hint uses, checked against
     // the hash it had on 2026-12-24.

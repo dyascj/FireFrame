@@ -65,11 +65,8 @@ import java.util.Set;
 public class HomeScreen extends FrameLayout {
     // The dock when nothing is saved yet: these, in order, if installed, topped up to six with other apps.
     static final String[] DEFAULT_DOCK = {
-        // This fork's own: MEGOGO, Kyivstar TV, SWEET.TV, YouTube and the Silk browser. See check-fork.sh.
-        "com.megogo.application", "com.kyivstar.tv.androidtv", "tv.sweet.tvplayer",
-        "com.amazon.firetv.youtube", "com.google.android.youtube.tv",
-        "com.amazon.cloud9",
         "com.netflix.ninja",
+        "com.amazon.firetv.youtube", "com.google.android.youtube.tv",
         "com.disney.disneyplus",
         "com.hulu.plus", "com.hulu.livingroomplus",
         "com.crunchyroll.crunchyroid",
@@ -531,7 +528,7 @@ public class HomeScreen extends FrameLayout {
             }
             return out;
         }
-        for (String p : DEFAULT_DOCK) if (apps.containsKey(p) && !out.contains(p)) out.add(p);
+        for (String p : UaApps.dock(DEFAULT_DOCK)) if (apps.containsKey(p) && !out.contains(p)) out.add(p); // Ukrainian home
         for (String p : apps.keySet()) {
             if (out.size() >= 6) break;
             if (!out.contains(p) && !isSystem(p)) out.add(p);
