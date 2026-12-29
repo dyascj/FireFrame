@@ -55,7 +55,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -140,7 +139,7 @@ public class HomeScreen extends FrameLayout {
     final Runnable tick = new Runnable() {
         @Override public void run() {
             String clockPref = prefs.getString("clock", "auto");
-            boolean h24 = "24".equals(clockPref) || ("auto".equals(clockPref) && tv24Hours());
+            boolean h24 = "24".equals(clockPref) || ("auto".equals(clockPref) && UaHome.tv24Hours(ctx)); // Ukrainian home
             CharSequence time = android.text.format.DateFormat.format(h24 ? "H:mm" : "h:mm", new java.util.Date());
             if (!android.text.TextUtils.equals(clock.getText(), time)) clock.setText(time); // else no need to draw again
             wall.maybeSlide();
@@ -177,26 +176,11 @@ public class HomeScreen extends FrameLayout {
 
     final Context ctx;
 
-    // The first language chosen for the TV. Locale.getDefault() can be another one: Android gives an app that has
-    // no resources in the first language the next one it knows, which is English on a Ukrainian Fire TV.
-    static Locale tvLanguage() {
-        return android.os.Build.VERSION.SDK_INT >= 24 ? android.os.LocaleList.getDefault().get(0) : Locale.getDefault();
-    }
-
-    // What the owner set for the TV, or what is usual in its language. DateFormat.is24HourFormat would go by the
-    // language Android gives this app, see tvLanguage.
-    boolean tv24Hours() {
-        String set = android.provider.Settings.System.getString(ctx.getContentResolver(), android.provider.Settings.System.TIME_12_24);
-        if ("12".equals(set) || "24".equals(set)) return "24".equals(set);
-        String usual = android.text.format.DateFormat.getBestDateTimePattern(L.tv(), "jmm");
-        return usual.indexOf('H') >= 0 || usual.indexOf('k') >= 0;
-    }
-
     HomeScreen(Context c) {
         super(c);
         ctx = c;
         prefs = ctx.getSharedPreferences("fireframe", Context.MODE_PRIVATE);
-        L.tv = tvLanguage();
+        L.tv = UaHome.tvLanguage(); // Ukrainian home
         L.lang = prefs.getString("lang", "auto");
         pm = ctx.getPackageManager();
         DisplayMetrics dm = new DisplayMetrics();
@@ -438,7 +422,7 @@ public class HomeScreen extends FrameLayout {
         }
         if (move.moving != null) move.endMove(false); // Home pressed mid-move: put the tile back
         // Settings changed in the other copy (the app or the overlay) show up here too.
-        L.tv = tvLanguage();
+        L.tv = UaHome.tvLanguage(); // Ukrainian home
         L.lang = prefs.getString("lang", "auto");
         look.applyGlass();
         look.applyNight();
@@ -1218,9 +1202,9 @@ public class HomeScreen extends FrameLayout {
         if (update != null) {
             items.add(String.format(L.t("Update to FireFrame %s"), update));
             actions.add(() -> {
+                showCaption(String.format(L.t("Downloading FireFrame %s…"), update));
                 Updater.install(ctx, () -> showCaption(L.t("Couldn't download the update. Check the Wi-Fi and try again.")));
-                showCaption(Updater.step.now == UpdateStep.CONFIRM ? L.t("Confirm on the TV")
-                        : String.format(L.t("Downloading FireFrame %s…"), update));
+                UaHome.updateStarted(this); // Ukrainian home
             });
         }
         menu(anchor, items.toArray(new String[0]), which -> actions.get(which).run());

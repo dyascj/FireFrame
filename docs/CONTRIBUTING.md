@@ -182,7 +182,7 @@ On a stick that lacks MEGOGO, Kyivstar TV, SWEET.TV or TV Bro, the setup guide e
 
 | File | What it does |
 | --- | --- |
-| `UaApps.java` | The four apps, which are missing, which to install, and TV Bro's pinned file |
+| `UaApps.java` | The four apps, which are missing, which to install, and TV Bro's pinned file. Also the fork's apps at the front of the dock, see [the home screen](#the-home-screen) |
 | `UaAppsStep.java` | The step itself, drawn into the guide |
 | `test/com/fireframe/home/UaAppsTests.java` | Checks the list against the dock in `check-fork.sh`, and what *Next* installs |
 
@@ -194,6 +194,20 @@ On a stick that lacks MEGOGO, Kyivstar TV, SWEET.TV or TV Bro, the setup guide e
 | `show`, the count | `count.setText((index + 1) + " / " + (STEPS.length + UaAppsStep.extra(this)));` |
 | `show`, the label of a choice | `label.setText(L.t(UaAppsStep.label(this, value, st.labels[i])));` |
 | first line of `choose` | `if (UaAppsStep.next(this, value)) return;` |
+
+## The home screen
+
+`HomeScreen.java` is FireFrame's largest file, and the one that changes most from one version to the next. So the fork's own code isn't in it, and it differs from the original only in these lines, each marked `// Ukrainian home`, and in the two of the [app updates](#app-updates):
+
+| Place | Line | What it does |
+| --- | --- | --- |
+| `tick` | `("auto".equals(clockPref) && UaHome.tv24Hours(ctx)); // Ukrainian home` | The 12/24-hour clock of the TV, not of the language Android gives the app |
+| the constructor, before `L.lang = …` | `L.tv = UaHome.tvLanguage(); // Ukrainian home` | The TV's first language, which Auto follows |
+| `onShown`, before `L.lang = …` | the same line | The same, after a change in the TV's settings |
+| `dockApps`, instead of the loop over `DEFAULT_DOCK` | `for (String p : UaApps.dock(DEFAULT_DOCK)) …` | MEGOGO, Kyivstar TV, SWEET.TV, YouTube and Silk first, then FireFrame's list, which stays as it is |
+| `openSettingsMenu`, after `Updater.install(` | `UaHome.updateStarted(this); // Ukrainian home` | *Confirm on the TV* instead of *Downloading* when Android asks at once |
+
+`UaHome.java` has the code itself, and `UaApps.java` the dock. Put new code for the home screen there too, and call it from a marked line. `check-fork.sh` names every one of these lines that a merge has lost.
 
 ## Checked on a real TV
 

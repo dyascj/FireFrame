@@ -119,6 +119,16 @@ uaapps 'count.setText((index + 1) + " / " + (STEPS.length + UaAppsStep.extra(thi
 uaapps 'label.setText(L.t(UaAppsStep.label(this, value, st.labels[i])));'
 uaapps 'if (UaAppsStep.next(this, value)) return;'
 
+# The home screen: FireFrame's HomeScreen.java calls the fork's own code only in these lines.
+home() {
+  [ "$(grep -cF "$1" app/src/com/fireframe/home/HomeScreen.java)" -eq "${2:-1}" ] \
+    || problem "HomeScreen.java should have this line${2:+ $2 times}, for the home screen: $1. See docs/CONTRIBUTING.md."
+}
+home '("auto".equals(clockPref) && UaHome.tv24Hours(ctx)); // Ukrainian home'
+home 'L.tv = UaHome.tvLanguage(); // Ukrainian home' 2
+home 'for (String p : UaApps.dock(DEFAULT_DOCK)) if (apps.containsKey(p) && !out.contains(p)) out.add(p); // Ukrainian home'
+home 'UaHome.updateStarted(this); // Ukrainian home'
+
 if [ -n "$TAG" ]; then
   [ "$TAG" = "v$name" ] || problem "The tag $TAG doesn't fit version $name."
   # Android and firetv go by the code, so a release with an old one would never reach a stick.

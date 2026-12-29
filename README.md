@@ -441,10 +441,11 @@ It could. If Home stops opening FireFrame after an update, run `./fireframe.sh i
 | File | What it is |
 | --- | --- |
 | `app/src/.../HomeScreen.java` | the whole home screen, one view in plain Java |
+| `app/src/.../UaHome.java`, `UaApps.java` | what this fork adds to the home screen: the TV's language and clock, and the Ukrainian apps on the dock. See [CONTRIBUTING](docs/CONTRIBUTING.md#the-home-screen) |
 | `app/src/.../HomeService.java` | the Home button: overlay plus redirect |
 | `app/src/.../MainActivity.java` | FireFrame as an app, and the boot receiver |
 | `app/src/.../Updater.java` | checks GitHub releases and installs updates |
-| `app/src/.../Weather.java`, `L.java` | the weather, and the English, German and French texts |
+| `app/src/.../Weather.java`, `L.java` | the weather, and the English, German and French texts. The Ukrainian ones are in `Uk.java` |
 | `app/src/.../Inputs.java`, `InputActivity.java` | the HDMI picker and full-screen playback through Android's [TvView](https://developer.android.com/reference/android/media/tv/TvView) |
 | `test.sh` | checks the plain Java code with a JDK, including translations, weather, HDMI port names and white icons |
 | `test-device.sh` | drives an installed copy with Home control enabled. Run `./test-device.sh <tv-ip>` on Fire TV. With an Android TV emulator serial such as `emulator-5554`, it simulates the Home broadcast and skips Amazon's launcher and quick menu |
