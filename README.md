@@ -28,7 +28,7 @@ The stock Fire TV home screen above was captured on the stick FireFrame was buil
 - **Move mode.** Hold OK on a dock app: it lifts, the others wiggle, and Left and Right move it. See [Moving apps on the dock](#moving-apps-on-the-dock).
 - **Settings on the TV.** Clock style and size, date, weather, dock size and style, a dynamic dock that's only as wide as its apps, white or colour icons, Down to open all apps, labels, glass darkness, and English or German. All off or automatic until you change them. See [Settings](#settings).
 - **A setup guide** on the TV on a fresh install, and `./fireframe.sh setup` on your computer, which explains each option and each group of Amazon apps before changing anything. See [Guided setup](#guided-setup-recommended).
-- **Wallpapers.** Five public domain NASA photos of Earth at night, your own photo, a folder of photos as a slideshow, or the Wikimedia or NASA picture of the day. Wallpapers fade into each other.
+- **Wallpapers.** Ten public domain NASA photos, from auroras and city lights to the Bahamas, Saturn and a nebula, your own photo, a folder of photos as a slideshow, or the Wikimedia or NASA picture of the day. Wallpapers fade into each other.
 - **Night mode.** A warm dark veil, on with the moon button or on a schedule, optionally over other apps too (Beta).
 - **Quick menu (Beta).** A long press on Home shows FireFrame's own version of Amazon's menu. Off by default. See [Quick menu](#quick-menu-beta).
 - **Crash guard.** If FireFrame crashes three times in five minutes, it steps aside for an hour so you are never stuck.
@@ -47,6 +47,8 @@ All taken on a Fire TV Stick HD.
 The built-in wallpapers, all public domain photos from NASA:
 
 ![Four FireFrame wallpapers: city lights from the ISS, Earthrise from Apollo 17, an aurora over the South Pacific, and sunrise over Earth](docs/wallpapers.jpg)
+
+![Four more: the Milky Way above Earth's airglow, the Bahamas, Saturn from its own shadow, and the Carina Nebula](docs/wallpapers-2.jpg)
 
 ## Results on a Fire TV Stick HD
 
@@ -215,7 +217,7 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 | Dock and apps > Dock size | Normal, Compact. Compact tiles are smaller, so more fit on the dock |
 | Dock and apps > Dynamic dock | Off, On. On: the dock is centred and only as wide as its apps, so one app gives a one-tile dock. It changes size like a drop of liquid |
 | Dock and apps > Dock style | Glass bar (default), Separate tiles. Separate tiles: no glass bar, the tiles sit a little lower with a gap between them, and only whole tiles are in view (five, or six when compact). The dock scrolls one tile at a time, and arrows at the screen edges show that more apps are off to that side. Dynamic dock has no effect here |
-| Dock and apps > App icons | White (default), In colour. In colour: every app shows its own icon in colour instead of the white logo or grey icon, on the dock, in folders and in the app drawer |
+| Dock and apps > App icons | White (default), In colour. In colour: every app shows its own icon in colour, with rounded corners, instead of the white logo or grey icon, on the dock, in folders and in the app drawer |
 | Dock and apps > Down opens all apps | Off (default), On. On: Down on a dock tile opens the app drawer, like the grid button at the top |
 | Dock and apps > Labels | Always (default), Only when selected, Never. The name under each dock app |
 | Dock and apps > App names in the drawer | On (default), Off |

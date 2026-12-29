@@ -18,6 +18,11 @@ Wallpaper sources:
 | earthrise.jpg | [as17-152-23272](https://images.nasa.gov/details/as17-152-23272) | Earthrise over the Moon, Apollo 17 |
 | southernlights.jpg | [iss067e133437](https://images.nasa.gov/details/iss067e133437) | Aurora over the South Pacific, ISS Expedition 67 |
 | sunrise.jpg | [iss040e080833](https://images.nasa.gov/details/iss040e080833) | Sunrise over Earth's limb, ISS Expedition 40 |
+| milkyway.jpg | [iss073e0982696](https://images.nasa.gov/details/iss073e0982696) | Reddish airglow beneath the Milky Way, by the Arabian Sea, ISS Expedition 73 |
+| bahamas.jpg | [iss071e449837](https://images.nasa.gov/details/iss071e449837) | The waters around The Bahamas, ISS Expedition 71 |
+| nightclouds.jpg | [iss074e0784417](https://images.nasa.gov/details/iss074e0784417) | Noctilucent clouds above northwest China, ISS Expedition 74. Credit: NASA/Chris Williams |
+| saturn.jpg | [PIA14934](https://images.nasa.gov/details/PIA14934) | Saturn, backlit, from its shadow, Cassini. Credit: NASA/JPL-Caltech/Space Science Institute |
+| nebula.jpg | [GSFC_20171208_Archive_e002076](https://images.nasa.gov/details/GSFC_20171208_Archive_e002076) | Pillar in the Carina Nebula, Hubble. Credit: NASA, ESA, and M. Livio and the Hubble 20th Anniversary Team (STScI) |
 
 NASA does not endorse FireFrame.
 

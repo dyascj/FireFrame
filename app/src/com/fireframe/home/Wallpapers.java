@@ -27,6 +27,11 @@ final class Wallpapers {
         {"earthrise", "Earthrise  ·  Apollo 17, NASA"},
         {"southernlights", "Aurora over the South Pacific  ·  ISS Expedition 67, NASA"},
         {"sunrise", "Sunrise over the horizon  ·  ISS Expedition 40, NASA"},
+        {"milkyway", "The Milky Way over the Arabian Sea  ·  ISS Expedition 73, NASA"},
+        {"bahamas", "The Bahamas  ·  ISS Expedition 71, NASA"},
+        {"nightclouds", "Night-shining clouds over China  ·  ISS Expedition 74, NASA"},
+        {"saturn", "Saturn from its own shadow  ·  Cassini, NASA/JPL-Caltech/SSI"},
+        {"nebula", "Carina Nebula  ·  Hubble, NASA/ESA/M. Livio, Hubble 20th Anniversary Team (STScI)"},
     };
     static final String CUSTOM = "custom";
     static final String PHOTO = "photo:"; // a photo from the slideshow folder, by file name
