@@ -34,7 +34,7 @@ The stock Fire TV home screen above was captured on the stick FireFrame was buil
 - **Crash guard.** If FireFrame crashes three times in five minutes, it steps aside for an hour so you are never stuck.
 - **A debloat script** that turns off Amazon's ads, screen tracking, telemetry, shopping, Alexa and Prime Video if you want. Every change is undoable.
 - **Updates itself** from this repo's releases. One OK on the remote, no computer needed.
-- **Small and fast.** A 2 MB app in plain Java with no libraries, made for a stick with 1 GB of RAM.
+- **Small and fast.** A 3.5 MB app in plain Java with no libraries, made for a stick with 1 GB of RAM.
 
 ## Screenshots
 
