@@ -120,9 +120,10 @@ The stock Fire TV home screen above was captured on the stick FireFrame was buil
 - **A home screen that's just your apps.** A photo, a clock and a frosted glass dock with white app logos. The focused app lifts a little, like on Apple TV. Prefer separate tiles, or each app's own icon in colour? Both are in Settings.
 - **The Home button opens FireFrame,** not Amazon's screen. It also opens after a restart.
 - **An app drawer** with everything installed, and a row of recently used apps. Hold OK on any app to put it on the dock, put it in a folder, hide it or uninstall it.
+- **[HDMI inputs](#hdmi-inputs)** in the app drawer on supported TVs. Pin Inputs to the dock to reach a console with the remote.
 - **Folders** on the dock, with their own names. See [Folders](#folders).
 - **Move mode.** Hold OK on a dock app: it lifts, the others wiggle, and Left and Right move it. See [Moving apps on the dock](#moving-apps-on-the-dock).
-- **Settings on the TV.** Clock style and size, date, weather, dock size and style, a dynamic dock that's only as wide as its apps, default, white or colour icons, Down to open all apps, labels, glass darkness, and English, German or Ukrainian. All off or automatic until you change them. See [Settings](#settings).
+- **[Settings on the TV](#settings).** Choose English, German, French or Ukrainian. Change the clock, date, weather, dock alignment, icon style and labels.
 - **A setup guide** on the TV on a fresh install, and `./fireframe.sh setup` on your computer, which explains each option and each group of Amazon apps before changing anything. See [Guided setup](#guided-setup-recommended).
 - **Wallpapers.** Ten photos of Ukraine, from the Carpathians to Kyiv and Lviv, five public domain NASA photos of Earth at night, your own photo, a folder of photos as a slideshow, or the Wikimedia or NASA picture of the day. Wallpapers fade into each other.
 - **Night mode.** A warm dark veil, on with the moon button or on a schedule, optionally over other apps too (Beta).
@@ -255,7 +256,9 @@ Fire OS protects some packages, like crash reporting and the main metrics servic
 
 Fire OS won't let you change the home screen, and it refuses to disable, uninstall, hide or suspend Amazon's launcher without root. I tried all four.
 
-So FireFrame works around it. A small accessibility service keeps a hidden, ready-to-show copy of the home screen in an overlay window. It covers Amazon's launcher the instant that launcher starts to open, before it paints. Two signals trigger it: Amazon's own launcher sends an unguarded `com.amazon.tv.launcher.HOME_PRESSED` broadcast that FireFrame listens for, which lands about half a second sooner than the accessibility window event that acts as the backup. Behind the overlay, FireFrame opens as a normal app, which Fire OS holds back for 5 seconds after Home, and once it has drawn its first frame the overlay steps aside. It's the same screen, so you can't see the handoff.
+FireFrame's accessibility service draws Home in a transparent window while you're in another app. When Amazon's launcher sends `com.amazon.tv.launcher.HOME_PRESSED`, FireFrame makes the window visible. An accessibility event acts as a backup. The window covers Amazon's launcher while Fire OS holds back the FireFrame app for up to five seconds.
+
+On Android 10 and later, the window waits for the app to draw its first frame when hardware acceleration is available. Older versions use a short delay. Keeping the window ready takes extra graphics memory, about 16 MB on the [4K Plus tested for this change](https://github.com/dyascj/FireFrame/pull/36). The window and the app share one scaled wallpaper and its blur.
 
 If you pick an app in those 5 seconds, FireFrame can't start it directly (Fire OS holds it), so it presses that app's tile on Amazon's launcher behind the overlay instead. Amazon's own launches aren't held, so the app opens right away. At boot, FireFrame opens itself as soon as the TV has started, unless you have already opened an app by then.
 
@@ -281,6 +284,12 @@ A long press on the Home button opens Amazon's menu with profiles, apps, sleep, 
 
 Each choice does what Amazon's does: **Profiles** presses Amazon's profile tile (Amazon only lets its own apps open the picker), **Apps** opens FireFrame's app drawer, **Sleep** puts the TV in standby, **Mirror display** opens the mirroring screen and **Settings** opens Amazon's settings. Sleep needs Android 9 or newer, so Fire OS 6 doesn't show it, and on Fire OS 6 Amazon's own menu stays, as FireFrame has no accessibility service there. Amazon's menu can flash for a moment before FireFrame's covers it. Turn it off in the settings if you prefer Amazon's. Nothing is stored or sent.
 
+## HDMI inputs
+
+Open **Apps > Inputs** and pick a port. Press **Back** to leave it. To put the picker on the dock, highlight **Inputs**, press **Menu** or hold **OK**, choose **Add to Home** and press **OK** to finish placing it.
+
+FireFrame shows this tile only when the TV reports visible HDMI inputs. A Fire TV Stick can't switch the ports on the TV it's plugged into. On TVs with Fire TV built in, keep Amazon's Live TV service enabled. If your TV restricts playback in other apps, use the TV's own input menu.
+
 ## Folders
 
 Hold OK on a dock app (or press Menu), press Up, and pick **Create folder**: a folder with that app takes its place on the dock. In the app drawer, the same menu entry puts the app in a new folder on the dock. OK on a folder opens it. To put more apps in, use the **+** at the end of the open folder. In the dock's move mode (below), the Menu key makes a folder with the app you just moved past, or puts the app in the folder it is next to. Hold OK on an app inside a folder to take it out again. A folder with no apps left goes away by itself. Renaming needs the keyboard, so open FireFrame from the app list rather than straight after Home.
@@ -297,12 +306,13 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 
 | Setting | Choices |
 | --- | --- |
-| Language | Auto (follows the TV), English, Deutsch, Українська |
+| Language | Auto (follows the TV), English, Deutsch, Français, Українська |
 | Clock | Auto (follows the TV), 12-hour, 24-hour |
 | Clock size | Small, Normal (default), Large |
 | Date | Off, On. Shows e.g. "Mon, 23 Nov" under the clock |
 | Weather > Weather | Off, On. Shows e.g. "Cloudy 12°C" next to the date |
 | Weather > Weather city | Type a city. Needs FireFrame opened from the app list, since the overlay after Home can't show the keyboard. Or from the computer: `./fireframe.sh weather <ip> "Berlin"` |
+| Weather > City name on Home | Off by default. Turn it on to show the city before the forecast, as in "Paris · Cloudy 12°C" |
 | Weather > Temperature | Auto (°F in the US), °C, °F |
 | Background > Wallpaper source | All (default), Built-in, Ukraine, My photos, Wikimedia daily, NASA daily. Ukraine: the ten built-in photos of Ukraine. The daily pictures download one new picture a day |
 | Background > Slideshow | Off, 1 min, 5 min, 15 min, 1 hour. Cycles through the pictures of the chosen source |
@@ -311,10 +321,11 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 | Night mode > Night from / until | 20:00 to 23:00 (default 22:00), 5:00 to 8:00 (default 6:00) |
 | Night mode > Also in other apps (Beta) | Off, On. On: dims everything with a window above all apps while it is night. Off by default because it uses extra resources; may not dim protected video on every device. |
 | Dock and apps > Dock size | Normal, Compact. Compact tiles are smaller, so more fit on the dock |
-| Dock and apps > Dynamic dock | Off, On. On: the dock is centred and only as wide as its apps, so one app gives a one-tile dock. It changes size like a drop of liquid |
+| Dock and apps > Dynamic dock | Off, On. When on, the glass bar shrinks to fit the apps and stays centred |
+| Dock and apps > Dock alignment | Center or Left. With room to spare, apps now sit in the middle, including after an update. Choose Left for the old layout. This works with both dock styles |
 | Dock and apps > Dock style | Glass bar (default), Separate tiles. Separate tiles: no glass bar, the tiles sit a little lower with a gap between them, and only whole tiles are in view (five, or six when compact). The dock scrolls one tile at a time, and arrows at the screen edges show that more apps are off to that side. Dynamic dock has no effect here |
 | Dock and apps > App icons | Default, White (Beta), In colour. Default: white logos for the apps FireFrame has one for, and a grey version of the app's icon for the rest. White (Beta): FireFrame cuts the logo out of each app's own icon and shows it in white, so every app matches; an icon it can't separate cleanly stays grey. In colour: every app shows its own icon in colour, with rounded corners, on the dock, in folders and in the app drawer |
-| Dock and apps > Icon processing preview | The app drawer as it looks with White (Beta). Long OK on an app switches it back to its Default icon, or to White again |
+| Dock and apps > Icon processing preview | See White (Beta) icons even if you use colour on Home. Hold OK or press Menu on an app to switch between Default and White. The preview marks apps set to Default |
 | Dock and apps > Down opens all apps | Off (default), On. On: Down on a dock tile opens the app drawer, like the grid button at the top |
 | Dock and apps > Labels | Always (default), Only when selected, Never. The name under each dock app |
 | Dock and apps > App names in the drawer | On (default), Off |
@@ -433,14 +444,18 @@ It could. If Home stops opening FireFrame after an update, run `./fireframe.sh i
 | `app/src/.../HomeService.java` | the Home button: overlay plus redirect |
 | `app/src/.../MainActivity.java` | FireFrame as an app, and the boot receiver |
 | `app/src/.../Updater.java` | checks GitHub releases and installs updates |
-| `app/src/.../Weather.java`, `L.java` | the weather, and the English and German texts |
-| `test.sh` | checks the plain Java parts (version compare, weather codes, translations) with just a JDK |
+| `app/src/.../Weather.java`, `L.java` | the weather, and the English, German and French texts |
+| `app/src/.../Inputs.java`, `InputActivity.java` | the HDMI picker and full-screen playback through Android's [TvView](https://developer.android.com/reference/android/media/tv/TvView) |
+| `test.sh` | checks the plain Java code with a JDK, including translations, weather, HDMI port names and white icons |
+| `test-device.sh` | drives an installed copy with Home control enabled. Run `./test-device.sh <tv-ip>` on Fire TV. With an Android TV emulator serial such as `emulator-5554`, it simulates the Home broadcast and skips Amazon's launcher and quick menu |
 | `build.sh` | builds the APK with the SDK's own tools, no Gradle, in about ten seconds |
 | `fireframe.sh` | guided setup, install, debloat, wallpaper, weather, memory and undo |
 | `fireframe.ps1` | the same for Windows, so far only wallpaper. `test/fireframe-ps1/tests.ps1` checks it, with a stand-in for adb |
 | `debloat.txt` | every package the debloat can turn off, with notes |
 
 ## Credits
+
+For 1.5.0, [DeleuilDev](https://github.com/DeleuilDev) and [Percroy2](https://github.com/Percroy2) translated FireFrame into French. Percroy2 also added dock alignment and weather options. [dmaidaniuk](https://github.com/dmaidaniuk) fixed delayed messages and prepared Home to appear sooner after a video. [Despisepq](https://github.com/Despisepq) supplied the dock focus and icon fixes. [tcrxt](https://github.com/dyascj/FireFrame/issues/34) suggested the Inputs tile. [pulgagr's Insignia notes](https://github.com/pulgagr/tv-vibehack-firetv) helped with HDMI playback.
 
 FireFrame borrows ideas from two projects. [CleanFrame](https://github.com/nthnclrk/CleanFrame) by @nthnclrk did the look, a photo with a glass dock, for Samsung's The Frame. [TV Detox](https://github.com/Ansub/tv-detox) by @Ansub did an agent-run cleanup for Android TV, and FireFrame's build script follows its approach.
 

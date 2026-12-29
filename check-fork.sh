@@ -34,6 +34,10 @@ release=$(echo "$name" | sed -n 's/^[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\.\([0-
 grep -qF "<string name=\"update_repo\">$REPO</string>" "$CONFIG" \
   || problem "update_repo in $CONFIG isn't $REPO."
 
+# FireFrame's code takes its resources from com.fireframe.home.R, which aapt2 would make in the app ID's package.
+grep -qF -- '--custom-package com.fireframe.home' build.sh \
+  || problem "build.sh doesn't make R in com.fireframe.home, where FireFrame's code looks for it."
+
 # The classes are still in com.fireframe.home, so a class name can't be made from the app ID.
 for script in fireframe.sh test-device.sh; do
   if grep -qF -e '$PKG/.' -e '$PKG/$PKG' "$script"; then problem "$script builds a class name from the app ID."; fi

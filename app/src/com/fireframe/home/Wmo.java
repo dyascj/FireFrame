@@ -1,5 +1,7 @@
 package com.fireframe.home;
 
+import java.util.Locale;
+
 // Weather codes from Open-Meteo (the WMO table) and temperatures. Plain Java, so test.sh can check it.
 final class Wmo {
     private Wmo() {}
@@ -21,5 +23,19 @@ final class Wmo {
 
     static double toFahrenheit(double celsius) {
         return celsius * 9 / 5 + 32;
+    }
+
+    // Only break ties between places with the same name. Respect a French Canadian TV's region, for example.
+    static String preferredCountry(String language, Locale tv) {
+        if ("FR".equals(tv.getCountry())) return "FR";
+        if (!"fr".equals(language)) return "";
+        return "fr".equals(tv.getLanguage()) && !tv.getCountry().isEmpty() ? tv.getCountry() : "FR";
+    }
+
+    static String line(String city, int code, double celsius, boolean fahrenheit) {
+        String temp = Math.round(fahrenheit ? toFahrenheit(celsius) : celsius) + (fahrenheit ? "°F" : "°C");
+        String name = L.t(describe(code));
+        String text = name.isEmpty() ? temp : name + "  " + temp;
+        return city.isEmpty() ? text : city + "  ·  " + text;
     }
 }

@@ -65,6 +65,7 @@ final class SettingsPages {
     static final Setting[] WEATHER_SETTINGS = {
         new Setting("weather", "Weather", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("weather_city", "Weather city", "", null, null),
+        new Setting("weather_cityname", "City name on Home", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("temp", "Temperature", "auto", new String[] {"auto", "c", "f"}, new String[] {"Auto", "°C", "°F"}),
     };
     static final Setting[] BACKGROUND_SETTINGS = {
@@ -82,6 +83,7 @@ final class SettingsPages {
     static final Setting[] DOCK_SETTINGS = {
         new Setting("dock_size", "Dock size", "normal", new String[] {"normal", "compact"}, new String[] {"Normal", "Compact"}),
         new Setting("dock_fit", "Dynamic dock", "off", OFF_ON, OFF_ON_SHOWN),
+        new Setting("dock_align", "Dock alignment", "center", new String[] {"left", "center"}, new String[] {"Left", "Center"}),
         new Setting("dock_style", "Dock style", "glass", new String[] {"glass", "tiles"}, new String[] {"Glass bar", "Separate tiles"}),
         new Setting("icons", "App icons", "white", new String[] {"white", "auto", "color"}, new String[] {"Default", "White (Beta)", "In colour"}),
         new Setting("icon_preview", "Icon processing preview", "", null, null),
@@ -100,7 +102,7 @@ final class SettingsPages {
         new Setting("app_installs", "App installs", "auto", InstallWays.VALUES, InstallWays.SHOWN), // One-step installs
     };
     static final Setting[] SETTINGS = {
-        new Setting("lang", "Language", "auto", new String[] {"auto", "en", "de", "uk"}, new String[] {"Auto", "English", "Deutsch", "Українська"}),
+        new Setting("lang", "Language", "auto", new String[] {"auto", "en", "de", "fr", "uk"}, new String[] {"Auto", "English", "Deutsch", "Français", "Українська"}),
         new Setting("clock", "Clock", "auto", new String[] {"auto", "12", "24"}, new String[] {"Auto", "12-hour", "24-hour"}),
         new Setting("clock_size", "Clock size", "normal", new String[] {"small", "normal", "large"}, new String[] {"Small", "Normal", "Large"}),
         new Setting("date", "Date", "off", OFF_ON, OFF_ON_SHOWN),
@@ -162,9 +164,8 @@ final class SettingsPages {
         s.prefs.edit().putString(st.key, next).apply();
         if (st.key.equals("lang")) { L.lang = next; s.buildDock(); } // folder names and labels come out in the new language
         if (st.key.equals("slide")) s.prefs.edit().putLong("slide_at", System.currentTimeMillis()).apply();
-        if (st.key.equals("weather") || st.key.equals("temp")) s.prefs.edit().putLong("weather_at", 0).apply(); // fetch again now
         s.look.applyGlass();
-        if (st.key.equals("dock_size") || st.key.equals("dock_fit") || st.key.equals("labels") || st.key.equals("dock_style") || st.key.equals("icons")) s.buildDock();
+        if (st.key.equals("dock_size") || st.key.equals("dock_fit") || st.key.equals("dock_align") || st.key.equals("labels") || st.key.equals("dock_style") || st.key.equals("icons")) s.buildDock();
         if (st.key.equals("clock_size")) s.look.applyClockSize();
         if (st.key.startsWith("night")) {
             s.prefs.edit().remove("night_ov").apply(); // a change of the setting overrides the moon button
@@ -204,6 +205,11 @@ final class SettingsPages {
             s.style(label, 30, s.medium);
             s.style(value, 30, s.medium);
             value.setAlpha(0.75f);
+            if ("weather_city".equals(st.key)) {
+                value.setSingleLine();
+                value.setMaxWidth(s.px(650));
+                value.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            }
             label.setPadding(s.px(32), 0, 0, 0);
             value.setPadding(0, 0, s.px(32), 0);
             row.addView(label, new FrameLayout.LayoutParams(-2, -2, Gravity.LEFT | Gravity.CENTER_VERTICAL));
@@ -271,10 +277,12 @@ final class SettingsPages {
 
 
     interface Done { void done(String name); }
+    static int cityRequest; // shared by the overlay and the app
 
     // Looks a city up and keeps it for the weather. "" or "off" clears it. done gets the name found,
     // "" when cleared, or null if there was no such city or no connection.
     void setCity(final String city, final Done done) {
+        final int request = ++cityRequest;
         if (city.isEmpty() || city.equalsIgnoreCase("off")) {
             s.prefs.edit().remove("weather_city").remove("weather_lat").remove("weather_lon").putLong("weather_at", 0).apply();
             s.look.updateDateLine();
@@ -286,6 +294,7 @@ final class SettingsPages {
             try { found = Weather.lookup(city); } catch (Exception e) { /* offline: found stays null */ }
             final String[] r = found;
             s.post(() -> {
+                if (request != cityRequest) return;
                 if (r != null) {
                     // Picking a city is a clear sign you want the weather, so it turns on.
                     s.prefs.edit().putString("weather_city", r[0]).putString("weather_lat", r[1])

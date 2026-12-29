@@ -118,8 +118,8 @@ final class PaymentHints {
         }
     }
 
-    // The German texts. They are here and not in L, so that taking over a later FireFrame stays easy.
-    static final Map<String, String> DE = new HashMap<>();
+    // The German and French texts. They are here and not in L, so that taking over a later FireFrame stays easy.
+    static final Map<String, String> DE = new HashMap<>(), FR = new HashMap<>();
     static {
         DE.put("This TV has no Google Play", "Auf diesem TV gibt es kein Google Play");
         DE.put("%s only takes payments through Google Play here, so the purchase didn't work.", "%s nimmt Zahlungen hier nur über Google Play an, deshalb hat der Kauf nicht geklappt.");
@@ -129,5 +129,13 @@ final class PaymentHints {
         DE.put("Open here in TV Bro", "Hier in TV Bro öffnen");
         DE.put("To buy on this TV, install the TV Bro browser.", "Um auf diesem TV zu kaufen, installiere den Browser TV Bro.");
         DE.put("Install TV Bro", "TV Bro installieren");
+        FR.put("This TV has no Google Play", "Ce téléviseur n'a pas Google Play");
+        FR.put("%s only takes payments through Google Play here, so the purchase didn't work.", "%s n'accepte ici que les paiements par Google Play, l'achat n'a donc pas abouti.");
+        FR.put("Buy at %s on your phone, with the same account, and watch it here.", "Achetez sur %s avec votre téléphone, avec le même compte, et regardez ici.");
+        FR.put("Got it", "Compris");
+        FR.put("Open here in Silk", "Ouvrir ici dans Silk");
+        FR.put("Open here in TV Bro", "Ouvrir ici dans TV Bro");
+        FR.put("To buy on this TV, install the TV Bro browser.", "Pour acheter sur ce téléviseur, installez le navigateur TV Bro.");
+        FR.put("Install TV Bro", "Installer TV Bro");
     }
 }

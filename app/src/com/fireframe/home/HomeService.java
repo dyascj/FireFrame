@@ -173,7 +173,16 @@ public class HomeService extends AccessibilityService {
         amazon = new AmazonSettings(this, wm); // above the home screen, below the night veil
         amazon.attach();
         payments = new PaymentHint(this); // Payment hint
-        registerReceiver(homePressed, new IntentFilter("com.amazon.tv.launcher.HOME_PRESSED"));
+        registerHomeReceiver(this, homePressed, new IntentFilter("com.amazon.tv.launcher.HOME_PRESSED"));
+    }
+
+    // The Home broadcast comes from a separate app, Amazon's launcher.
+    static void registerHomeReceiver(Context context, BroadcastReceiver receiver, IntentFilter filter) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+        } else {
+            context.registerReceiver(receiver, filter);
+        }
     }
 
     @Override
@@ -431,7 +440,7 @@ public class HomeService extends AccessibilityService {
     // Taking the window away for a moment frees its buffers, 8 MB each: after an animation it has three, and to wait it
     // needs one, or two once the clock has moved on.
     void getReady() {
-        if (showing || appInFront || overlay == null) return; // it is done when the app is left
+        if (showing || appInFront || !added) return; // it is done when the app is left
         ready = false;
         overlay.setVisibility(View.GONE);
         main.post(() -> { // after Android has taken it away, see show()
@@ -470,7 +479,7 @@ public class HomeService extends AccessibilityService {
         for (AccessibilityWindowInfo w : getWindows()) {
             AccessibilityNodeInfo root = w.getRoot();
             if (root == null || !AMAZON_HOME.contentEquals(root.getPackageName())) continue;
-            AccessibilityNodeInfo tile = find(root, label.toLowerCase());
+            AccessibilityNodeInfo tile = find(root, label);
             if (tile != null && tile.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
         }
         return false;
@@ -479,7 +488,7 @@ public class HomeService extends AccessibilityService {
     // A clickable node named like the app ("Hulu" matches "Hulu for Fire TV").
     static AccessibilityNodeInfo find(AccessibilityNodeInfo n, String label) {
         CharSequence d = n.getContentDescription();
-        if (n.isClickable() && d != null && d.toString().toLowerCase().startsWith(label)) return n;
+        if (n.isClickable() && d != null && d.toString().regionMatches(true, 0, label, 0, label.length())) return n;
         for (int i = 0; i < n.getChildCount(); i++) {
             AccessibilityNodeInfo c = n.getChild(i);
             if (c == null) continue;

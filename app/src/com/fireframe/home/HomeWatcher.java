@@ -77,23 +77,28 @@ public class HomeWatcher extends Service {
         cover();
     }
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        running = this;
-        // Keeps the watcher alive when memory is short, which on a Fire TV Stick it usually is.
+    // Both wanted() and the manifest's home_watcher resource restrict this service to API 25
+    // and earlier. These versions predate foreground service types.
+    @android.annotation.SuppressLint("ForegroundServiceType")
+    private void keepAlive() {
         startForeground(1, new Notification.Builder(this)
                 .setSmallIcon(getApplicationInfo().icon)
                 .setContentTitle("FireFrame")
                 .setContentText("Keeps the Home button on FireFrame")
                 .setPriority(Notification.PRIORITY_MIN)
                 .build());
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        running = this;
+        keepAlive();
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         overlay = new HomeScreen(this);
         overlay.setVisibility(View.GONE);
         @SuppressWarnings("deprecation")
-        int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-                : WindowManager.LayoutParams.TYPE_PHONE;
+        int type = WindowManager.LayoutParams.TYPE_PHONE;
         lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 type, HomeService.HIDDEN, PixelFormat.OPAQUE);
@@ -101,7 +106,7 @@ public class HomeWatcher extends Service {
         IntentFilter f = new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
         f.addAction("com.amazon.tv.launcher.HOME_PRESSED");
         f.addAction("amazon.intent.action.HOME_PRESSED");
-        registerReceiver(homePressed, f);
+        HomeService.registerHomeReceiver(this, homePressed, f);
         new Thread(this::readEvents, "FireFrame events").start();
         new Thread(this::readKeys, "FireFrame keys").start();
     }

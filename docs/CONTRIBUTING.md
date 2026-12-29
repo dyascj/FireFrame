@@ -262,7 +262,11 @@ Not checked yet:
 
 ## Take over a newer FireFrame
 
-Merge the original's release into a branch, then run both checks. A merge can bring back the original's app ID, version or update address, and `check-fork.sh` finds that. It also names each line of the [app updates](#app-updates) and the [payment hint](#payments-without-google-play) that a merge has lost: put it back at the place in the table there. New texts of FireFrame need a Ukrainian one in `Uk.java`, and `test.sh` lists them.
+Merge the original's release into a branch, then run both checks. A merge can bring back the original's app ID, version or update address, and `check-fork.sh` finds that. It also names each line of the [app updates](#app-updates) and the [payment hint](#payments-without-google-play) that a merge has lost: put it back at the place in the table there. New texts of FireFrame need a Ukrainian one in `Uk.java`, and `test.sh` lists them. Since FireFrame 1.5.0 its texts have French too, and `test.sh` wants French for the fork's German texts as well: they are in the `FR` maps beside the `DE` ones.
+
+Two things of the fork aren't in FireFrame's files and survive a merge, but a new FireFrame may need more of them:
+- The fork's app ID is `ua.ukrsofttech.fireframe`, so a class in the manifest needs its package (`com.fireframe.home.InputActivity`), and `aapt2` makes `R` in `com.fireframe.home` (`--custom-package` in `build.sh`). `check-fork.sh` checks both.
+- `L.tv` is the TV's first language, which Auto follows. Until the home screen sets it, `L.tv()` is Java's own, which FireFrame's tests set.
 
 ## Pull requests
 

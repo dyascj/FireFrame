@@ -38,10 +38,11 @@ final class UaWallpapers {
                 "Бернардинський монастир, Львів  ·  Dima Pima, Unsplash"},
     };
 
-    // The German texts. The Ukrainian one is in Uk.
-    static final Map<String, String> DE = new HashMap<>();
+    // The German and French texts. The Ukrainian one is in Uk.
+    static final Map<String, String> DE = new HashMap<>(), FR = new HashMap<>();
     static {
         DE.put("Ukraine", "Ukraine");
+        FR.put("Ukraine", "Ukraine");
     }
 
     // The width of a choice in the setup guide, which shows them in a row from x 140 on a 1920 wide screen, 24 apart.

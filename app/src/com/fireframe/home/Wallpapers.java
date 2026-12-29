@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 // The wallpaper: the photos and the picture of the day, the slideshow, and the blur behind the glass.
 final class Wallpapers {
@@ -30,15 +32,30 @@ final class Wallpapers {
     static final String DAILY = "daily:"; // the picture of the day: "daily:wiki" or "daily:nasa"
 
     Bitmap blur;
-    String shownWallpaper;
-    static int photoVersion; // bumped when fireframe.sh wallpaper sends a new photo
+    volatile String shownWallpaper;
+    static volatile int photoVersion; // bumped when fireframe.sh wallpaper sends a new photo
     int seenPhotoVersion;
 
     // The wallpaper and its blur, shared by the app and the overlay so they're decoded once.
-    static volatile String cachedKey;
-    static volatile Bitmap cachedPhoto, cachedBlur;
-    static volatile int cachedVersion; // the photoVersion they were decoded for
-    static final Object DECODING = new Object();
+    private static final ExecutorService DECODER = Executors.newSingleThreadExecutor();
+    private static volatile Photo cached;
+
+    private static final class Photo {
+        final String key;
+        final int version;
+        final Bitmap image, blur;
+
+        Photo(String key, int version, Bitmap bitmap) {
+            this.key = key;
+            this.version = version;
+            blur = blurred(bitmap);
+            image = toGraphics(bitmap);
+        }
+
+        boolean matches(String name, int v) {
+            return version == v && key.equals(name);
+        }
+    }
 
     final HomeScreen s;
 
@@ -100,7 +117,6 @@ final class Wallpapers {
                 to.delete();
             }
         }
-        cachedKey = null;
         photoVersion++;
         return n > 0;
     }
@@ -129,7 +145,6 @@ final class Wallpapers {
 
     // The source changed: start from its first picture, and fetch today's if it's a picture of the day.
     void newSource() {
-        cachedKey = null;
         photoVersion++;
         s.prefs.edit().putLong("daily_at_wiki", 0).putLong("daily_at_nasa", 0).apply();
         Daily.tried = 0;
@@ -143,7 +158,6 @@ final class Wallpapers {
         String src = s.prefs.getString("bg_source", "all");
         if (!src.equals("wiki") && !src.equals("nasa")) return;
         Daily.refresh(s.ctx, s.prefs, src, () -> {
-            cachedKey = null;
             photoVersion++;
             showWallpaper(wallpaperKey());
         });
@@ -164,41 +178,38 @@ final class Wallpapers {
     // Decoding a photo takes a moment on a Fire TV Stick, so it happens off the UI thread.
     void showWallpaper(final String key) {
         shownWallpaper = key;
-        seenPhotoVersion = photoVersion;
-        final int version = photoVersion;
-        if (cached(key, version)) {
-            setPhoto(cachedPhoto);
-            blur = cachedBlur;
-            invalidateGlass(s.root);
+        final int version = seenPhotoVersion = photoVersion;
+        Photo current = cached;
+        if (current != null && current.matches(key, version)) {
+            display(current);
             return;
         }
-        new Thread(() -> {
-            final Bitmap photo, soft;
-            // One at a time: the app and the overlay change the wallpaper in the same moment, and would each keep a copy.
-            synchronized (DECODING) {
-                if (!cached(key, version)) {
-                    Bitmap b = decode(key);
-                    if (b == null) b = decode(WALLPAPERS[0][0]);
-                    cachedKey = null;
-                    cachedBlur = blurred(b);
-                    cachedPhoto = toGraphics(b);
-                    cachedVersion = version;
-                    cachedKey = key;
+        // A single worker shares a decode between the activity and the overlay. Always publish
+        // the photo and its matching blur together, even when the user cycles pictures quickly.
+        DECODER.execute(() -> {
+            if (!key.equals(shownWallpaper) || version != photoVersion) return;
+            Photo next = cached;
+            if (next == null || !next.matches(key, version)) {
+                Bitmap b = decode(key);
+                if (b == null) b = decode(WALLPAPERS[0][0]);
+                if (b == null) return;
+                try {
+                    next = new Photo(key, version, b);
+                } catch (RuntimeException | OutOfMemoryError e) {
+                    return; // keep the previous photo
                 }
-                photo = cachedPhoto;
-                soft = cachedBlur;
+                cached = next;
             }
-            s.post(() -> {
-                setPhoto(photo);
-                blur = soft;
-                s.root.invalidate();
-                invalidateGlass(s.root);
-            });
-        }).start();
+            final Photo result = next;
+            s.post(() -> display(result));
+        });
     }
 
-    static boolean cached(String key, int version) {
-        return key.equals(cachedKey) && cachedVersion == version && cachedPhoto != null;
+    private void display(Photo photo) {
+        if (!photo.matches(shownWallpaper, photoVersion)) return;
+        setPhoto(photo.image);
+        blur = photo.blur;
+        invalidateGlass(s.root);
     }
 
     // Moves a photo into graphics memory. Otherwise it is there twice, as Android copies it there to draw it.
@@ -209,7 +220,7 @@ final class Wallpapers {
             if (g == null) return b;
             b.recycle();
             return g;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | OutOfMemoryError e) {
             return b;
         }
     }
@@ -268,9 +279,11 @@ final class Wallpapers {
         return key.equals(CUSTOM) ? new FileInputStream(customWallpaper()) : s.ctx.getAssets().open("wallpapers/" + key + ".jpg");
     }
 
-    // The frosted glass: the photo shrunk to 96 pixels wide and box-blurred. Drawn stretched, it reads as blur.
+    // Bound both dimensions so a very narrow photo cannot allocate a huge blur.
     static Bitmap blurred(Bitmap b) {
-        int w = 96, h = Math.max(1, Math.round(96f * b.getHeight() / b.getWidth()));
+        float scale = 96f / Math.max(b.getWidth(), b.getHeight());
+        int w = Math.max(1, Math.round(scale * b.getWidth()));
+        int h = Math.max(1, Math.round(scale * b.getHeight()));
         Bitmap mid = Bitmap.createScaledBitmap(b, w * 4, h * 4, true);
         Bitmap small = Bitmap.createScaledBitmap(mid, w, h, true);
         int[] a = new int[w * h], t = new int[w * h];

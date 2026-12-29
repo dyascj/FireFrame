@@ -26,18 +26,30 @@ final class Weather {
     // {name, latitude, longitude} of the best match for a city, or null if there is none.
     // Blocks on the network, so call it off the main thread. Throws when offline.
     static String[] lookup(String city) throws Exception {
-        String url = "https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language="
-                + (L.german() ? "de" : L.ukrainian() ? "uk" : "en") + "&name=" + URLEncoder.encode(city, "UTF-8");
+        String language = L.code();
+        String country = Wmo.preferredCountry(language, Locale.getDefault());
+        String url = "https://geocoding-api.open-meteo.com/v1/search?count=" + (country.isEmpty() ? 1 : 10)
+                + "&format=json&language=" + language + "&name=" + URLEncoder.encode(city, "UTF-8");
         JSONArray results = new JSONObject(Updater.read(url)).optJSONArray("results");
         if (results == null || results.length() == 0) return null;
         JSONObject c = results.getJSONObject(0);
+        if (!country.isEmpty()) {
+            String best = c.getString("name");
+            for (int i = 0; i < results.length(); i++) {
+                JSONObject r = results.getJSONObject(i);
+                if (country.equals(r.optString("country_code")) && best.equalsIgnoreCase(r.optString("name"))) {
+                    c = r;
+                    break;
+                }
+            }
+        }
         return new String[] {c.getString("name"),
                 String.format(Locale.US, "%.4f", c.getDouble("latitude")),
                 String.format(Locale.US, "%.4f", c.getDouble("longitude"))};
     }
 
     // Fetches the weather in the background if it's due. Runs changed on the main thread when it has new data.
-    static synchronized void refresh(final SharedPreferences p, final Runnable changed) {
+    static void refresh(final SharedPreferences p, final Runnable changed) {
         if (!"on".equals(p.getString("weather", "off")) || running) return;
         final String lat = p.getString("weather_lat", null), lon = p.getString("weather_lon", null);
         if (lat == null || lon == null) return;
@@ -46,31 +58,40 @@ final class Weather {
         tried = now;
         running = true;
         new Thread(() -> {
+            Handler main = new Handler(Looper.getMainLooper());
             try {
                 JSONObject cur = new JSONObject(Updater.read("https://api.open-meteo.com/v1/forecast"
                         + "?current=temperature_2m,weather_code&latitude=" + lat + "&longitude=" + lon)).getJSONObject("current");
-                p.edit().putFloat("weather_temp", (float) cur.getDouble("temperature_2m"))
-                        .putInt("weather_code", cur.getInt("weather_code"))
-                        .putLong("weather_at", System.currentTimeMillis()).apply();
-                new Handler(Looper.getMainLooper()).post(changed);
+                float temp = (float) cur.getDouble("temperature_2m");
+                int code = cur.getInt("weather_code");
+                main.post(() -> {
+                    // A city may have been changed or cleared while the old forecast was in flight.
+                    if (!lat.equals(p.getString("weather_lat", null)) || !lon.equals(p.getString("weather_lon", null))) return;
+                    p.edit().putFloat("weather_temp", temp).putInt("weather_code", code)
+                            .putLong("weather_at", System.currentTimeMillis()).apply();
+                    changed.run();
+                });
             } catch (Exception e) {
                 // Offline or Open-Meteo is down: try again in a few minutes.
             } finally {
-                running = false;
+                main.post(() -> {
+                    running = false;
+                    if (tried == 0) refresh(p, changed); // the new city was waiting
+                });
             }
         }).start();
     }
 
-    // "Cloudy  12°C", or "" when weather is off, has no city yet or is too old to trust.
+    // "Cloudy  12°C", or "" when weather is off, has no city yet or is too old to trust. With the city
+    // name turned on in the settings, the city leads: "Paris  ·  Cloudy  12°C".
     static String line(SharedPreferences p) {
         if (!"on".equals(p.getString("weather", "off"))) return "";
         long at = p.getLong("weather_at", 0);
         if (at == 0 || System.currentTimeMillis() - at > STALE) return "";
         String unit = p.getString("temp", "auto");
-        boolean f = "f".equals(unit) || ("auto".equals(unit) && "US".equals(L.tv.getCountry()));
+        boolean f = "f".equals(unit) || ("auto".equals(unit) && "US".equals(L.tv().getCountry()));
         double c = p.getFloat("weather_temp", 0);
-        String temp = Math.round(f ? Wmo.toFahrenheit(c) : c) + (f ? "°F" : "°C");
-        String name = L.t(Wmo.describe(p.getInt("weather_code", -1)));
-        return name.isEmpty() ? temp : name + "  " + temp;
+        String city = "on".equals(p.getString("weather_cityname", "off")) ? p.getString("weather_city", "") : "";
+        return Wmo.line(city, p.getInt("weather_code", -1), c, f);
     }
 }

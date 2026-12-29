@@ -191,7 +191,7 @@ public class HomeScreen extends FrameLayout {
     boolean tv24Hours() {
         String set = android.provider.Settings.System.getString(ctx.getContentResolver(), android.provider.Settings.System.TIME_12_24);
         if ("12".equals(set) || "24".equals(set)) return "24".equals(set);
-        String usual = android.text.format.DateFormat.getBestDateTimePattern(L.tv, "jmm");
+        String usual = android.text.format.DateFormat.getBestDateTimePattern(L.tv(), "jmm");
         return usual.indexOf('H') >= 0 || usual.indexOf('k') >= 0;
     }
 
@@ -239,6 +239,9 @@ public class HomeScreen extends FrameLayout {
         // Under the clock: the date and the weather, if they're turned on in the settings.
         dateLine = new TextView(ctx);
         style(dateLine, 28, medium);
+        dateLine.setSingleLine();
+        dateLine.setMaxWidth(px(1200));
+        dateLine.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         dateLine.setAlpha(0.85f);
         dateLine.setShadowLayer(px(10), 0, px(1), 0x80000000);
         dateLine.setVisibility(View.GONE);
@@ -376,7 +379,7 @@ public class HomeScreen extends FrameLayout {
             }
         }
         if (w == null || !wall.choices().contains(w)) return;
-        if (Wallpapers.CUSTOM.equals(w)) { Wallpapers.cachedKey = null; Wallpapers.photoVersion++; } // a new photo under the same name
+        if (Wallpapers.CUSTOM.equals(w)) Wallpapers.photoVersion++; // a new photo under the same name
         prefs.edit().putString("wallpaper", w).apply();
     }
 
@@ -448,7 +451,7 @@ public class HomeScreen extends FrameLayout {
         if (!waiting) AppUpdates.check(this); // App updates
         if (reset) while (!layers.isEmpty()) closeLayer();
         if (!wall.wallpaperKey().equals(wall.shownWallpaper) || wall.seenPhotoVersion != Wallpapers.photoVersion) wall.showWallpaper(wall.wallpaperKey());
-        if ((appsChanged || seenDockVersion != dockVersion || builtTileW != tileW() || !dockLook().equals(builtLook)) && layers.isEmpty()) buildDock();
+        if (layers.isEmpty() && dockChanged()) buildDock();
         if (!layers.isEmpty() || dockRow.getChildCount() == 0) return;
         View f = findFocus();
         // Both copies keep focus on the same dock app or top button, so swapping one for the other can't be seen.
@@ -511,6 +514,7 @@ public class HomeScreen extends FrameLayout {
                     labels.put(p, r.activityInfo.applicationInfo.loadLabel(pm).toString());
             }
         }
+        if (!Inputs.available(ctx).isEmpty()) labels.put(HdmiPorts.TILE, L.t("Inputs"));
         List<String> names = new ArrayList<>(labels.keySet());
         Collections.sort(names, (a, b) -> labels.get(a).compareToIgnoreCase(labels.get(b)));
         Map<String, String> sorted = new LinkedHashMap<>();
@@ -536,6 +540,7 @@ public class HomeScreen extends FrameLayout {
     }
 
     boolean isSystem(String p) {
+        if (HdmiPorts.TILE.equals(p)) return true;
         try {
             return (pm.getApplicationInfo(p, 0).flags & ApplicationInfo.FLAG_SYSTEM) != 0;
         } catch (PackageManager.NameNotFoundException e) {
@@ -569,7 +574,23 @@ public class HomeScreen extends FrameLayout {
         for (String value : packages) { if (out.length() > 0) out.append(','); out.append(value); }
         return out.toString();
     }
-    String dockLook() { return prefs.getString("dock_style", "glass") + "," + iconMode() + "," + prefs.getString("icon_default_apps", ""); }
+    // Either copy can change these while the other is waiting for the remote.
+    String dockLook() {
+        return dockTiles() + "," + dockFit() + "," + dockCenter() + "," + prefs.getString("labels", "always")
+                + "," + L.code() + "," + iconMode() + "," + prefs.getString("icon_default_apps", "")
+                + ";" + prefs.getString("hidden_apps", "");
+    }
+
+    boolean dockChanged() {
+        return appsChanged || seenDockVersion != dockVersion || builtTileW != tileW() || !dockLook().equals(builtLook);
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        // An overlay menu can stay open after the activity resumes.
+        if (focused && ctx instanceof Activity && layers.isEmpty() && dockChanged()) buildDock();
+    }
+
     int dockGapPx() { return dockTiles() ? px(8) : 0; } // on each side of a tile
     int dockStepPx() { return px(tileW()) + 2 * dockGapPx(); }
     int dockVisible() { return Math.max(1, (px(1920) - 2 * px(70)) / dockStepPx()); } // 70 leaves the screen edges to the arrows
@@ -632,8 +653,11 @@ public class HomeScreen extends FrameLayout {
         dock = dockApps(apps);
         builtTileW = tileW();
         builtLook = dockLook();
-        layoutDock(dockBuilt);
+        layoutDock(dockBuilt && !waiting);
         dockBuilt = true;
+        // Removing the focused tile makes Android focus something else for a moment, a top button: that isn't the
+        // user going there, so without the remote (see onShown) lastTop is put back below.
+        int top = lastTop;
         dockRow.removeAllViews();
         for (String p : dock) {
             View t = p.startsWith(Folders.FOLDER_PREFIX) ? folders.folderTile(p, tileW(), tileH()) : tile(p, apps.get(p), tileW(), tileH(), DOCK, null);
@@ -645,14 +669,16 @@ public class HomeScreen extends FrameLayout {
             dockRow.addView(add, dockTileParams());
         }
         fixDockEdges();
-        if (layers.isEmpty() && ((onDock && hasWindowFocus()) || (focused == null && lastTop < 0))) {
+        if (layers.isEmpty() && (onDock || (focused == null && top < 0))) {
             snap = true;
             dockRow.getChildAt(Math.min(keep, dockRow.getChildCount() - 1)).requestFocus();
             snap = false;
         }
+        if (!hasWindowFocus()) lastTop = top;
     }
 
     boolean dockFit() { return "on".equals(prefs.getString("dock_fit", "off")); }
+    boolean dockCenter() { return "center".equals(prefs.getString("dock_align", "center")); }
 
     // Where a dock for this many tiles sits, in the 1920x1080 layout: the full width, or with "Dynamic dock" on,
     // centred and only as wide as its tiles. The quick menu uses it too, so both docks are the same size.
@@ -671,12 +697,18 @@ public class HomeScreen extends FrameLayout {
         glass.transparent = tiles;
         glass.invalidate();
         if (tiles) {
-            int side = (px(1920) - dockVisible() * dockStepPx()) / 2;
+            int visible = dockCenter() ? Math.min(dockVisible(), Math.max(1, dock.size())) : dockVisible();
+            int side = (px(1920) - visible * dockStepPx()) / 2;
             dockScroller.setPadding(side, 0, side, 0);
             dockScroller.setClipToPadding(true);
             dockRow.setPadding(0, px(15), 0, px(15)); // room for a focused tile to grow, inside the clip
         } else {
-            dockScroller.setPadding(px(15), px(15), px(15), px(15));
+            // Centred dock: the scroll view keeps a narrower row on the left, so the leftover space becomes
+            // padding on both sides. When the tiles don't fit, the padding goes back to the glass bar's edge.
+            int pad = px(15);
+            int content = Math.max(1, dock.size()) * px(tileW()); // glass tiles have no gap between them
+            int extra = dockCenter() ? Math.max(0, (px(box[2]) - 2 * pad - content) / 2) : 0;
+            dockScroller.setPadding(pad + extra, pad, pad + extra, pad);
             dockScroller.setClipToPadding(false);
             dockRow.setPadding(0, 0, 0, 0);
         }
@@ -768,9 +800,12 @@ public class HomeScreen extends FrameLayout {
         boolean appDefaultOverride = appUsesDefaultIcon(p);
         boolean defaultIcon = appDefaultOverride || (!forceMonochrome && "white".equals(iconMode()));
         boolean forceWhite = !appDefaultOverride && (forceMonochrome || "auto".equals(iconMode()));
-        boolean inColor = "color".equals(iconMode()) && !appUsesDefaultIcon(p);
-        String logo = (defaultIcon || appUsesDefaultIcon(p)) ? LOGOS.get(p) : null;
-        if (logo != null) {
+        boolean inColor = !forceMonochrome && !appDefaultOverride && colorIcons(); // the preview is always white
+        String logo = defaultIcon ? LOGOS.get(p) : null;
+        if (HdmiPorts.TILE.equals(p)) {
+            setInputIcon(icon);
+            col.addView(icon, new LinearLayout.LayoutParams(px(82), px(82)));
+        } else if (logo != null) {
             icon.setImageBitmap(logo(logo));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             col.addView(icon, new LinearLayout.LayoutParams(px(150), px(78)));
@@ -792,8 +827,18 @@ public class HomeScreen extends FrameLayout {
         name.setGravity(Gravity.CENTER);
         name.setMaxWidth(px(w - 36));
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
-        nlp.topMargin = px(22);
+        nlp.topMargin = px(forceMonochrome ? 10 : 22);
         col.addView(name, nlp);
+        if (forceMonochrome) {
+            t.setTag(p);
+            // Keep the override visible even if the app's name is long or hidden.
+            TextView marker = new TextView(ctx);
+            style(marker, 22, medium);
+            marker.setText(L.t("Default"));
+            marker.setAlpha(0.75f);
+            marker.setVisibility(appDefaultOverride ? View.VISIBLE : View.INVISIBLE);
+            col.addView(marker, new LinearLayout.LayoutParams(-2, -2));
+        }
         t.addView(col, new FrameLayout.LayoutParams(-1, -1));
         if (where == DOCK) {
             if (look.labelsOnFocus()) { // the name shows only while the tile is selected, and the icon fills the room
@@ -812,21 +857,32 @@ public class HomeScreen extends FrameLayout {
                 folders.pickApp(p, folder);
                 return;
             }
+            if (HdmiPorts.TILE.equals(p)) {
+                Inputs.choose(this, v);
+                return;
+            }
             if (where == FOLDER) closeLayer(); // the folder closes as the app opens
             launch(p, label);
         });
         t.setOnLongClickListener(v -> {
-            if (where == DOCK) move.startMove(v); // holding a dock tile picks it up
+            if (forceMonochrome) iconPreviewMenu(v, p, label);
+            else if (where == DOCK) move.startMove(v); // holding a dock tile picks it up
             else if (where != PICK) appMenu(v, p, where, folder);
             return true;
         });
         t.setOnKeyListener((v, k, e) -> {
             if (k != KeyEvent.KEYCODE_MENU) return false;
-            if (e.getAction() == KeyEvent.ACTION_UP && where == DOCK) move.startMove(v); // Menu does what holding OK does
+            if (e.getAction() == KeyEvent.ACTION_UP && forceMonochrome) iconPreviewMenu(v, p, label);
+            else if (e.getAction() == KeyEvent.ACTION_UP && where == DOCK) move.startMove(v); // Menu does what holding OK does
             else if (e.getAction() == KeyEvent.ACTION_UP && where != PICK) appMenu(v, p, where, folder);
             return true;
         });
         return t;
+    }
+
+    void setInputIcon(ImageView image) {
+        image.setImageResource(R.drawable.inputs);
+        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
     }
 
     void setLegacyMonochromeIcon(ImageView image, String packageName) {
@@ -1041,7 +1097,7 @@ public class HomeScreen extends FrameLayout {
             items.add(L.t("Create folder"));
             actions.add(() -> folders.createFolder(p));
         }
-        if (where != DOCK) {
+        if (where != DOCK && !HdmiPorts.TILE.equals(p)) {
             items.add(L.t("App info"));
             actions.add(() -> start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + p))));
         }
@@ -1183,6 +1239,7 @@ public class HomeScreen extends FrameLayout {
     }
 
     boolean isInstalled(String p) {
+        if (HdmiPorts.TILE.equals(p)) return !Inputs.available(ctx).isEmpty();
         try { pm.getPackageInfo(p, 0); return true; } catch (PackageManager.NameNotFoundException e) { return false; }
     }
 
@@ -1203,6 +1260,9 @@ public class HomeScreen extends FrameLayout {
             TextView t = new TextView(ctx);
             style(t, 28, medium);
             t.setText(items[i]);
+            t.setSingleLine();
+            t.setMaxWidth(px(1500));
+            t.setEllipsize(TextUtils.TruncateAt.END);
             t.setPadding(px(28), px(18), px(48), px(18));
             row.addView(t, new FrameLayout.LayoutParams(-2, -2));
             row.setOnClickListener(v -> { closeLayer(); pick.pick(which); });
@@ -1215,7 +1275,8 @@ public class HomeScreen extends FrameLayout {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2);
         lp.leftMargin = Math.max(px(40), Math.min(loc[0], screenW - box.getMeasuredWidth() - px(40)));
         int below = loc[1] + anchor.getHeight() + px(16);
-        lp.topMargin = below + box.getMeasuredHeight() < screenH - px(40) ? below : loc[1] - box.getMeasuredHeight() - px(16);
+        lp.topMargin = below + box.getMeasuredHeight() < screenH - px(40)
+                ? below : Math.max(px(40), loc[1] - box.getMeasuredHeight() - px(16));
         layer.addView(box, lp);
         openLayer(layer, anchor, first);
     }
@@ -1256,20 +1317,27 @@ public class HomeScreen extends FrameLayout {
     }
 
     void showIconProcessingPreview(View anchor) {
+        Map<String, String> apps = installed();
+        apps.remove(HdmiPorts.TILE); // FireFrame draws this icon itself
         showGrid(L.t("Icon processing preview"),
-                L.t("Preview of forced white icons. Long-press an app to revert it to its default icon."),
-                installed(), DRAWER, null, anchor, true);
+                L.t("Hold OK or press Menu to switch between white and default icons."),
+                apps, DRAWER, null, anchor, true);
     }
 
-    void iconPreviewMenu(View anchor, String packageName) {
+    void iconPreviewMenu(View anchor, String packageName, String label) {
         boolean overridden = appUsesDefaultIcon(packageName);
         String action = overridden ? "Use White (Beta) for this app" : "Revert to default app icon";
         menu(anchor, new String[] {L.t(action)}, which -> {
             setAppDefaultIcon(packageName, !overridden);
-            View settingsAnchor = layers.isEmpty() ? null : (View) layers.get(layers.size() - 1).getTag();
-            if (!layers.isEmpty()) closeLayer();
-            if (settingsAnchor != null && settingsAnchor.isAttachedToWindow()) {
-                showIconProcessingPreview(settingsAnchor);
+            // Update both copies if the app is also in Recents. Keep the same scroll position and focus.
+            GridLayout grid = (GridLayout) anchor.getParent();
+            for (int i = 0; i < grid.getChildCount(); i++) {
+                View old = grid.getChildAt(i);
+                if (!packageName.equals(old.getTag())) continue;
+                View updated = tile(packageName, label, 270, 196, DRAWER, null, true);
+                grid.removeViewAt(i);
+                grid.addView(updated, i, old.getLayoutParams());
+                if (old == anchor) updated.requestFocus();
             }
         });
     }
@@ -1302,16 +1370,12 @@ public class HomeScreen extends FrameLayout {
         }
         if (!recent.isEmpty()) gridHeader(grid, L.t("Recently used"));
         for (String r : recent) {
-            String previewLabel = forceMonochrome && appUsesDefaultIcon(r) ? apps.get(r) + " · " + L.t("Default") : apps.get(r);
-            View t = gridTile(grid, r, previewLabel, where, folder, forceMonochrome);
-            if (forceMonochrome) t.setOnLongClickListener(v -> { iconPreviewMenu(v, r); return true; });
+            View t = gridTile(grid, r, apps.get(r), where, folder, forceMonochrome);
             if (first == null) first = t;
         }
         if (!recent.isEmpty()) gridHeader(grid, L.t("All apps"));
         for (Map.Entry<String, String> a : apps.entrySet()) {
-            String previewLabel = forceMonochrome && appUsesDefaultIcon(a.getKey()) ? a.getValue() + " · " + L.t("Default") : a.getValue();
-            View t = gridTile(grid, a.getKey(), previewLabel, where, folder, forceMonochrome);
-            if (forceMonochrome) t.setOnLongClickListener(v -> { iconPreviewMenu(v, a.getKey()); return true; });
+            View t = gridTile(grid, a.getKey(), a.getValue(), where, folder, forceMonochrome);
             if (first == null) first = t;
         }
         if (where == FOLDER) { // the way to put more apps in

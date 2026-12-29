@@ -14,14 +14,14 @@ SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}
 BT=$SDK/build-tools/34.0.0; JAR=$SDK/platforms/android-34/android.jar
 [ -f "$JAR" ] && [ -d "$BT" ] || { echo "Android SDK not found. Set ANDROID_HOME, and install platforms;android-34 and build-tools;34.0.0." >&2; exit 1; }
 
-rm -rf out; mkdir -p out/classes out/dex
+rm -rf out; mkdir -p out/classes out/dex out/gen
 
 "$BT/aapt2" compile --dir app/res -o out/res.zip
 "$BT/aapt2" link -o out/base.apk -I "$JAR" --manifest app/AndroidManifest.xml -A app/assets \
-  --min-sdk-version 22 --target-sdk-version 34 out/res.zip
+  --java out/gen --custom-package com.fireframe.home --min-sdk-version 22 --target-sdk-version 34 out/res.zip
 # shellcheck disable=SC2046 # one argument per source file, on purpose
 javac -nowarn -Xlint:-options -encoding UTF-8 -source 1.8 -target 1.8 -bootclasspath "$JAR:$BT/core-lambda-stubs.jar" \
-  -d out/classes $(find app/src -name "*.java")
+  -d out/classes $(find app/src out/gen -name "*.java")
 # shellcheck disable=SC2046
 "$BT/d8" --min-api 22 --release --lib "$JAR" --output out/dex $(find out/classes -name '*.class')
 cp out/base.apk out/unsigned.apk
