@@ -318,7 +318,7 @@ if [ "$EMULATOR" = 0 ]; then
   case "$HUD_WAS" in Off|Aus|Désactivé) tv "am start -n $PKG/com.fireframe.home.MainActivity --es set hud=on" >/dev/null; sleep 3 ;; esac
   tv "am start -a com.amazon.device.settings.action.SHOW_HUD" >/dev/null; sleep 4
   check_rows "quick menu" "Profiles|Profile|Profils" "Apps|Applis" \
-    "Mirror display|Display duplizieren|Recopie de l'écran" "Settings|Einstellungen|Paramètres"
+    "Mirror display|Mirroring|Display duplizieren|Recopie de l'écran" "Settings|Einstellungen|Paramètres"
   if [ "$(tv getprop ro.build.version.sdk)" -ge 28 ]; then
     check "quick menu: Sleep" has_any "$rows" "Sleep|Ruhemodus|Veille"
   fi
