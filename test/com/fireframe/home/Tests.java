@@ -8,6 +8,12 @@ public class Tests {
         if (!ok) { failed++; System.out.println("FAIL  " + what); }
     }
 
+    // CsvList.merge with comma separated lists.
+    static String merge(String shown, java.util.List<String> saved, String keep) {
+        java.util.List<String> s = shown.isEmpty() ? new java.util.ArrayList<>() : java.util.Arrays.asList(shown.split(","));
+        return String.join(",", CsvList.merge(s, saved, java.util.Arrays.asList(keep.split(","))));
+    }
+
     public static void main(String[] args) {
         // Version.newer
         check("1.10.0 is newer than 1.9.2", Version.newer("1.10.0", "1.9.2"));
@@ -77,6 +83,17 @@ public class Tests {
         check("remove from the empty list", CsvList.remove("", "a").isEmpty());
         check("remove drops empty items", CsvList.remove("a,,b", "a").equals("b"));
         check("add then remove is empty", CsvList.remove(CsvList.add("", "x"), "x").isEmpty());
+
+        // CsvList.merge (saving the dock while some apps are hidden)
+        java.util.List<String> abc = java.util.Arrays.asList("a", "b", "c");
+        check("nothing hidden: the shown order", merge("c,a,b", abc, "").equals("c,a,b"));
+        check("a hidden first app stays first", merge("b,c", abc, "a").equals("a,b,c"));
+        check("a hidden app stays behind the one before it", merge("c,a", abc, "b").equals("c,a,b"));
+        check("two hidden neighbours keep their order", merge("a", abc, "b,c").equals("a,b,c"));
+        check("a removed app is gone, the hidden one behind it stays", merge("a", abc, "c").equals("a,c"));
+        check("a new app stays where it was put", merge("a,x,c", abc, "b").equals("a,b,x,c"));
+        check("everything hidden", merge("", abc, "a,b,c").equals("a,b,c"));
+        check("nothing saved yet", merge("a,b", java.util.Arrays.asList(""), "").equals("a,b"));
 
         // NightMath (the night schedule)
         check("23:00 is night from 22 to 6", NightMath.inWindow(23, 22, 6));

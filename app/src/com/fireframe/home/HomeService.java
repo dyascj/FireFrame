@@ -7,7 +7,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.PixelFormat;
+import android.os.Build;
 import android.os.SystemClock;
+import android.text.TextUtils;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -142,7 +144,10 @@ public class HomeService extends AccessibilityService {
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, HIDDEN, PixelFormat.OPAQUE);
         attach();
-        registerReceiver(homePressed, new IntentFilter("com.amazon.tv.launcher.HOME_PRESSED"));
+        IntentFilter home = new IntentFilter("com.amazon.tv.launcher.HOME_PRESSED");
+        // Android 14 (Fire OS 14) throws without a flag, and the sender is another app: exported.
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(homePressed, home, Context.RECEIVER_EXPORTED);
+        else registerReceiver(homePressed, home);
     }
 
     @Override
@@ -175,7 +180,7 @@ public class HomeService extends AccessibilityService {
             for (AccessibilityWindowInfo w : getWindows()) {
                 AccessibilityNodeInfo root = w.getRoot();
                 // The settings app has other screens too: only the quick menu has the clock id (needs flagReportViewIds).
-                if (root != null && HUD_PACKAGE.contentEquals(root.getPackageName())
+                if (isFrom(root, HUD_PACKAGE)
                         && !root.findAccessibilityNodeInfosByViewId(HUD_PACKAGE + ":id/hud_clock_hours").isEmpty()) {
                     openHud();
                     return;
@@ -267,11 +272,16 @@ public class HomeService extends AccessibilityService {
         if (which >= 0) overlay.postDelayed(() -> runHudChoice(which), 350);
     }
 
+    // A window's root can be gone already, or come without a package name.
+    static boolean isFrom(AccessibilityNodeInfo root, String pkg) {
+        return root != null && TextUtils.equals(pkg, root.getPackageName());
+    }
+
     // Presses a tile of Amazon's quick menu: the one whose label has this view id.
     boolean pressAmazonHud(String labelId) {
         for (AccessibilityWindowInfo w : getWindows()) {
             AccessibilityNodeInfo root = w.getRoot();
-            if (root == null || !HUD_PACKAGE.contentEquals(root.getPackageName())) continue;
+            if (!isFrom(root, HUD_PACKAGE)) continue;
             for (AccessibilityNodeInfo label : root.findAccessibilityNodeInfosByViewId(HUD_PACKAGE + ":id/" + labelId)) {
                 AccessibilityNodeInfo n = label;
                 while (n != null && !n.isClickable()) n = n.getParent();
@@ -284,7 +294,7 @@ public class HomeService extends AccessibilityService {
     boolean amazonMenuInFront() {
         for (AccessibilityWindowInfo w : getWindows()) {
             AccessibilityNodeInfo root = w.getRoot();
-            if (w.isFocused() && root != null && HUD_PACKAGE.contentEquals(root.getPackageName())) return true;
+            if (w.isFocused() && isFrom(root, HUD_PACKAGE)) return true;
         }
         return false;
     }
@@ -382,7 +392,7 @@ public class HomeService extends AccessibilityService {
         if (!showing || label == null) return false;
         for (AccessibilityWindowInfo w : getWindows()) {
             AccessibilityNodeInfo root = w.getRoot();
-            if (root == null || !AMAZON_HOME.contentEquals(root.getPackageName())) continue;
+            if (!isFrom(root, AMAZON_HOME)) continue;
             AccessibilityNodeInfo tile = find(root, label.toLowerCase());
             if (tile != null && tile.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
         }

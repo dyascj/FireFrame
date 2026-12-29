@@ -153,7 +153,10 @@ final class SettingsPages {
         s.prefs.edit().putString(st.key, next).apply();
         if (st.key.equals("lang")) { L.lang = next; s.buildDock(); } // folder names and labels come out in the new language
         if (st.key.equals("slide")) s.prefs.edit().putLong("slide_at", System.currentTimeMillis()).apply();
-        if (st.key.equals("weather") || st.key.equals("temp")) s.prefs.edit().putLong("weather_at", 0).apply(); // fetch again now
+        if (st.key.equals("weather")) { // fetch again now, also if the last fetch was a moment ago
+            s.prefs.edit().putLong("weather_at", 0).apply();
+            Weather.tried = 0;
+        }
         s.look.applyGlass();
         if (st.key.equals("dock_size") || st.key.equals("dock_fit") || st.key.equals("labels") || st.key.equals("dock_style") || st.key.equals("icons")) s.buildDock();
         if (st.key.equals("clock_size")) s.look.applyClockSize();

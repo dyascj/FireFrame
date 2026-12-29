@@ -25,6 +25,7 @@ import java.net.URL;
 // Releases are signed with the same key, so the update installs over the top and keeps everything.
 public class Updater extends BroadcastReceiver {
     static final long DAY = 24 * 60 * 60 * 1000L;
+    static final long RETRY = 60 * 60 * 1000L; // how long to wait after a check that failed
     static final int UP_TO_DATE = 0, AVAILABLE = 1, FAILED = 2;
 
     interface Result { void done(int state, String version); }
@@ -43,10 +44,14 @@ public class Updater extends BroadcastReceiver {
     static void check(final Context c, final Runnable found) {
         final SharedPreferences prefs = prefs(c);
         if ("off".equals(prefs.getString("update_check", "daily"))) return;
-        long now = System.currentTimeMillis();
+        final long now = System.currentTimeMillis();
         if (now - prefs.getLong("update_checked", 0) < DAY) return;
         prefs.edit().putLong("update_checked", now).apply();
-        ask(c, (state, version) -> { if (state == AVAILABLE) found.run(); });
+        ask(c, (state, version) -> {
+            if (state == AVAILABLE) found.run();
+            // Right after boot the Wi-Fi is often not up yet: that must not use up the day's check.
+            if (state == FAILED) prefs.edit().putLong("update_checked", now - DAY + RETRY).apply();
+        });
     }
 
     // Asks now, whatever the daily limit. r runs on the main thread.

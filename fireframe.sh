@@ -160,7 +160,8 @@ setup)
   say "FireFrame setup. Every step says what an option does. Enter skips a step and changes nothing."
   compat
   if ! tv pm list packages "$PKG" | grep -q -x "package:$PKG"; then
-    yes "FireFrame is not on this TV yet. Install it now?" y && do_install || exit 0
+    yes "FireFrame is not on this TV yet. Install it now?" y || exit 0
+    do_install # not after "&&": that would switch "set -e" off inside it, and a failed install would go unnoticed
   fi
 
   say "PART 1: Amazon's built-in apps. Nothing is deleted; apps are only turned off, and 'undo' turns them back on."
@@ -329,7 +330,7 @@ undo)
   else
     echo "No record of what was turned off, so turning on everything in debloat.txt."
     grep -v '^[[:space:]]*#' debloat.txt | while read -r tier pkg note; do
-      [ -n "$pkg" ] && tv pm enable "$pkg" >/dev/null 2>&1 && echo "turned on  $pkg" || true
+      [ -n "$pkg" ] && tv pm enable "$pkg" 2>&1 | grep -q "new state" && echo "turned on  $pkg" || true
     done
   fi
   for k in window_animation_scale transition_animation_scale animator_duration_scale; do tv settings put global $k 1; done

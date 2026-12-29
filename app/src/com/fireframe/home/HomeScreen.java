@@ -20,6 +20,7 @@ import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.provider.Settings;
@@ -54,6 +55,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -107,7 +109,7 @@ public class HomeScreen extends FrameLayout {
     static final String HIDDEN_TOKEN = "hidden"; // the grid of hidden apps; OK on one shows it again
 
     final DecelerateInterpolator ease = new DecelerateInterpolator(2f);
-    final Map<String, Bitmap> logoCache = new HashMap<>();
+    static final Map<String, Bitmap> logoCache = new HashMap<>(); // shared by both copies
     final List<ViewGroup> layers = new ArrayList<>();
 
     SharedPreferences prefs;
@@ -140,7 +142,7 @@ public class HomeScreen extends FrameLayout {
             String clockPref = prefs.getString("clock", "auto");
             boolean h24 = "24".equals(clockPref) || ("auto".equals(clockPref) && android.text.format.DateFormat.is24HourFormat(ctx));
             clock.setText(android.text.format.DateFormat.format(h24 ? "H:mm" : "h:mm", new java.util.Date()));
-            wall.maybeSlide();
+            if (isShown()) wall.maybeSlide(); // behind another app no photo is decoded: onShown catches up
             look.applyNight();
             wall.fetchDaily();
             look.updateDateLine();
@@ -166,6 +168,7 @@ public class HomeScreen extends FrameLayout {
     final BroadcastReceiver packagesChanged = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             appsChanged = true;
+            appList = null;
             if (hasWindowFocus() && layers.isEmpty()) buildDock();
         }
     };
@@ -293,6 +296,9 @@ public class HomeScreen extends FrameLayout {
         f.addAction(Intent.ACTION_PACKAGE_CHANGED);
         f.addDataScheme("package");
         ctx.registerReceiver(packagesChanged, f);
+        IntentFilter storage = new IntentFilter(Intent.ACTION_EXTERNAL_APPLICATIONS_AVAILABLE); // apps on a USB drive
+        storage.addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_UNAVAILABLE);
+        ctx.registerReceiver(packagesChanged, storage);
         IntentFilter time = new IntentFilter(Intent.ACTION_TIME_CHANGED); // the TV syncs its clock after boot
         time.addAction(Intent.ACTION_TIMEZONE_CHANGED);
         ctx.registerReceiver(timeChanged, time);
@@ -304,6 +310,7 @@ public class HomeScreen extends FrameLayout {
         ctx.unregisterReceiver(packagesChanged);
         ctx.unregisterReceiver(timeChanged);
         removeCallbacks(tick);
+        appList = null; // no longer hears of installs
         move.cancelMoveQuiet();
         super.onDetachedFromWindow();
     }
@@ -347,7 +354,7 @@ public class HomeScreen extends FrameLayout {
             }
         }
         if (w == null || !wall.choices().contains(w)) return;
-        if (Wallpapers.CUSTOM.equals(w)) { Wallpapers.cachedKey = null; Wallpapers.photoVersion++; } // a new photo under the same name
+        if (Wallpapers.CUSTOM.equals(w)) { Wallpapers.photoVersion++; } // a new photo under the same name
         prefs.edit().putString("wallpaper", w).apply();
     }
 
@@ -383,6 +390,7 @@ public class HomeScreen extends FrameLayout {
         look.applyGlass();
         look.applyNight();
         look.applyClockSize();
+        wall.maybeSlide();
         tick.run();
         Updater.check(ctx, () -> showCaption(String.format(L.t("FireFrame %s is out. Update it from Settings, top right."), Updater.available(ctx))));
         if (reset) while (!layers.isEmpty()) closeLayer();
@@ -438,8 +446,21 @@ public class HomeScreen extends FrameLayout {
         return shown;
     }
 
+    // Asking every app for its name is slow with many apps on a Fire TV Stick, and the dock, the drawer and the
+    // settings all need the list. So it is kept, for both copies, until an app or the TV's language changes.
+    static Map<String, String> appList;
+    static Locale appListLocale;
+
     // Every app that can be opened, hidden ones too.
     Map<String, String> installedAll() {
+        if (appList == null || !Locale.getDefault().equals(appListLocale)) {
+            appListLocale = Locale.getDefault();
+            appList = Collections.unmodifiableMap(queryApps());
+        }
+        return appList;
+    }
+
+    Map<String, String> queryApps() {
         final Map<String, String> labels = new HashMap<>();
         for (String cat : new String[] {Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
             for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(cat), 0)) {
@@ -532,12 +553,17 @@ public class HomeScreen extends FrameLayout {
     }
 
     void saveDock() {
-        // Hidden apps aren't in the shown dock, but they keep a place in the saved one: shown again, they are back on the dock.
-        List<String> saved = new ArrayList<>(dock);
-        for (String p : prefs.getString("dock", "").split(",")) {
-            if (!p.isEmpty() && !saved.contains(p) && CsvList.has(prefs.getString("hidden_apps", ""), p)) saved.add(p);
+        // Hidden apps, and folders with nothing but hidden apps, aren't in the shown dock, but they keep their place in
+        // the saved one: shown again, they are back where they were.
+        List<String> saved = Arrays.asList(prefs.getString("dock", "").split(",")), keep = new ArrayList<>();
+        String hidden = prefs.getString("hidden_apps", "");
+        for (String p : saved) {
+            if (CsvList.has(hidden, p)) keep.add(p);
+            else if (p.startsWith(Folders.FOLDER_PREFIX)) {
+                for (String m : folders.folderMembers(p)) if (CsvList.has(hidden, m)) { keep.add(p); break; }
+            }
         }
-        prefs.edit().putString("dock", TextUtils.join(",", saved)).apply();
+        prefs.edit().putString("dock", TextUtils.join(",", CsvList.merge(dock, saved, keep))).apply();
         dockVersion++;
     }
 
@@ -681,15 +707,16 @@ public class HomeScreen extends FrameLayout {
             icon.setImageBitmap(logo(logo));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             col.addView(icon, new LinearLayout.LayoutParams(px(150), px(78)));
-        } else if (colorIcons()) { // the app's own icon, uncropped and in colour, as big as the tile allows
+        } else if (colorIcons()) { // the app's own icon, whole and in colour, as big as the tile allows
             try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            roundIcon(icon);
             col.addView(icon, new LinearLayout.LayoutParams(px(w - 48), px(h - 84)));
         } else {
             try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
             icon.setColorFilter(grey());
             icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            rounded(icon, 20);
+            roundIcon(icon);
             col.addView(icon, new LinearLayout.LayoutParams(px(82), px(82)));
         }
         TextView name = new TextView(ctx);
@@ -1211,7 +1238,8 @@ public class HomeScreen extends FrameLayout {
     void showCaption(String text) {
         caption.setText(text);
         caption.animate().cancel();
-        caption.animate().alpha(1).setDuration(160).withEndAction(() ->
+        // The delay of the last fade-out stays set on the animator: without the 0 the next text would come 2.6 s late.
+        caption.animate().alpha(1).setStartDelay(0).setDuration(160).withEndAction(() ->
                 caption.animate().alpha(0).setStartDelay(2600).setDuration(400).start()).start();
     }
 
@@ -1223,10 +1251,22 @@ public class HomeScreen extends FrameLayout {
         }
     }
 
-    void rounded(View v, final int radius) {
+    static final float ICON_ROUNDING = 0.24f; // corner radius, as a part of the icon's shorter side
+
+    // Rounds an app icon's corners, by the same share at every size. An icon that is fitted into its view is rounded
+    // where it is drawn, not at the edge of the view.
+    void roundIcon(final ImageView v) {
         v.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View view, Outline o) {
-                o.setRoundRect(0, 0, view.getWidth(), view.getHeight(), px(radius));
+                int w = view.getWidth(), h = view.getHeight();
+                Drawable d = v.getDrawable();
+                if (v.getScaleType() == ImageView.ScaleType.FIT_CENTER && d != null && d.getIntrinsicWidth() > 0 && d.getIntrinsicHeight() > 0) {
+                    float k = Math.min((float) w / d.getIntrinsicWidth(), (float) h / d.getIntrinsicHeight());
+                    w = Math.round(d.getIntrinsicWidth() * k);
+                    h = Math.round(d.getIntrinsicHeight() * k);
+                }
+                int x = (view.getWidth() - w) / 2, y = (view.getHeight() - h) / 2;
+                o.setRoundRect(x, y, x + w, y + h, Math.min(w, h) * ICON_ROUNDING);
             }
         });
         v.setClipToOutline(true);

@@ -58,8 +58,8 @@ final class Folders {
                 } else {
                     icon.setColorFilter(s.grey());
                     icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                    s.rounded(icon, 8);
                 }
+                s.roundIcon(icon);
             }
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = s.px(mini);
@@ -119,11 +119,11 @@ final class Folders {
         return s.prefs.getString(token + ":name", L.t("Folder") + " " + token.substring(FOLDER_PREFIX.length()));
     }
 
-    // The lowest number no folder on the dock has, so the first folder is "Folder 1" again after the last was deleted.
+    // The lowest number no folder on the dock has (one with only hidden apps isn't shown, but is still saved), so the first folder is "Folder 1" again after the last was deleted.
     String newFolder() {
         for (int n = 1; ; n++) {
             String token = FOLDER_PREFIX + n;
-            if (s.dock.contains(token)) continue;
+            if (s.dock.contains(token) || CsvList.has(s.prefs.getString("dock", ""), token)) continue;
             s.prefs.edit().remove(token).remove(token + ":name").apply(); // nothing left over from an older folder
             return token;
         }

@@ -14,6 +14,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 // The wallpaper: the photos and the picture of the day, the slideshow, and the blur behind the glass.
 final class Wallpapers {
@@ -35,8 +38,29 @@ final class Wallpapers {
     int seenPhotoVersion;
 
     // The wallpaper and its blur, shared by the app and the overlay so they're decoded once.
-    static String cachedKey;
-    static Bitmap cachedPhoto, cachedBlur;
+    static volatile Decoded cached;
+
+    static final class Decoded {
+        final String key;
+        final int version; // the photoVersion it was decoded for: a new photo under the same name is decoded again
+        final Bitmap photo, blur;
+
+        Decoded(String key, int version, Bitmap photo, Bitmap blur) {
+            this.key = key;
+            this.version = version;
+            this.photo = photo;
+            this.blur = blur;
+        }
+
+        boolean is(String key, int version) { return this.key.equals(key) && this.version == version; }
+    }
+
+    // One photo at a time, for both copies: two at once would need twice the memory, and the second copy finds
+    // the first one's photo ready. The thread ends when there is nothing to do.
+    static final ThreadPoolExecutor DECODER = new ThreadPoolExecutor(1, 1, 10, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
+    static { DECODER.allowCoreThreadTimeOut(true); }
+    Bitmap fading; // the photo wallFade is fading in, or null
+    volatile int request; // counts showWallpaper calls: only the latest one's photo is shown
 
     final HomeScreen s;
 
@@ -98,7 +122,6 @@ final class Wallpapers {
                 to.delete();
             }
         }
-        cachedKey = null;
         photoVersion++;
         return n > 0;
     }
@@ -126,7 +149,6 @@ final class Wallpapers {
 
     // The source changed: start from its first picture, and fetch today's if it's a picture of the day.
     void newSource() {
-        cachedKey = null;
         photoVersion++;
         s.prefs.edit().putLong("daily_at_wiki", 0).putLong("daily_at_nasa", 0).apply();
         Daily.tried = 0;
@@ -140,7 +162,6 @@ final class Wallpapers {
         String src = s.prefs.getString("bg_source", "all");
         if (!src.equals("wiki") && !src.equals("nasa")) return;
         Daily.refresh(s.ctx, s.prefs, src, () -> {
-            cachedKey = null;
             photoVersion++;
             showWallpaper(wallpaperKey());
         });
@@ -157,44 +178,68 @@ final class Wallpapers {
         s.showCaption(credit);
     }
 
-    // Decoding a photo takes a moment on a Fire TV Stick, so it happens off the UI thread.
+    // Decoding a photo takes a moment on a Fire TV Stick, so it happens off the UI thread. When the next photo is
+    // asked for before this one is ready (the picture button pressed quickly), this one is skipped.
     void showWallpaper(final String key) {
         shownWallpaper = key;
-        seenPhotoVersion = photoVersion;
-        if (key.equals(cachedKey) && cachedPhoto != null) {
-            setPhoto(cachedPhoto);
-            blur = cachedBlur;
-            invalidateGlass(s.root);
+        final int version = seenPhotoVersion = photoVersion;
+        final int mine = ++request;
+        Decoded ready = cached;
+        if (ready != null && ready.is(key, version)) {
+            apply(ready);
             return;
         }
-        new Thread(() -> {
+        DECODER.execute(() -> {
+            if (mine != request) return;
+            Decoded d = cached;
+            if (d == null || !d.is(key, version)) { // else the other copy has just decoded it
+                d = load(key, version);
+                if (d == null) return; // no memory for any picture: the one on screen stays
+                cached = d;
+            }
+            final Decoded done = d;
+            s.post(() -> { if (mine == request) apply(done); });
+        });
+    }
+
+    // The photo and its blur, or the first built-in one if the photo can't be read. Null if that fails too.
+    Decoded load(String key, int version) {
+        try {
             Bitmap b = decode(key);
             if (b == null) b = decode(WALLPAPERS[0][0]);
-            final Bitmap photo = b, soft = blurred(b);
-            s.post(() -> {
-                cachedKey = key;
-                cachedPhoto = photo;
-                cachedBlur = soft;
-                setPhoto(photo);
-                blur = soft;
-                s.root.invalidate();
-                invalidateGlass(s.root);
-            });
-        }).start();
+            if (b == null) return null;
+            Bitmap soft = blurred(b);
+            b.prepareToDraw(); // sends it to the GPU now, not in the first frame that shows it
+            return new Decoded(key, version, b, soft);
+        } catch (OutOfMemoryError e) {
+            return null;
+        }
+    }
+
+    void apply(Decoded d) {
+        setPhoto(d.photo);
+        blur = d.blur;
+        invalidateGlass(s.root);
     }
 
     // Shows a photo as the wallpaper. When another one is on screen, the new one fades in over it.
     void setPhoto(final Bitmap photo) {
-        s.wallFade.animate().cancel(); // a fade still running ends first, and puts its photo in wallView
+        // A fade still running ends first. Cancelling it skips its end action, so its photo is put in wallView here:
+        // else the photo before it would flash up again.
+        s.wallFade.animate().cancel();
+        if (fading != null) s.wallView.setImageBitmap(fading);
+        fading = null;
         if (s.wallView.getDrawable() == null || !s.isShown()) {
             s.wallView.setImageBitmap(photo);
             s.wallFade.setImageDrawable(null);
             s.wallFade.setAlpha(0f);
             return;
         }
+        fading = photo;
         s.wallFade.setImageBitmap(photo);
         s.wallFade.setAlpha(0f);
         s.wallFade.animate().alpha(1f).setDuration(700).withEndAction(() -> {
+            fading = null;
             s.wallView.setImageBitmap(photo);
             s.wallFade.setImageDrawable(null);
             s.wallFade.setAlpha(0f);
